@@ -32,7 +32,7 @@ create_pseudobulk_summary_list <- function(metadata, glia = NULL, target_subtype
     m <- d@meta.data
     
     if (nrow(m) > 1) {
-      m <- summarize_metadata(m, metadata)
+      m <- summarize_metadata(m, metadata, glia)
       metalist1[[unique(m$GSM)]] <- m
       
       # glial cluster-wise sctype-score
@@ -91,8 +91,11 @@ return_target_glia_path <- function(glia = NULL) {
 
 
 
-summarize_metadata <- function(single.cell.metadata, dataset.metadata) {
-  single.cell.metadata <- single.cell.metadata %>% group_by(After_DDQC_Brain) %>%
+summarize_metadata <- function(single.cell.metadata, dataset.metadata, glia) {
+  paste0("GreenGS_", gsub(" ", "_", glia))
+  single.cell.metadata$Celltype <- single.cell.metadata[[annotation.column]][, 1]
+  
+  single.cell.metadata <- single.cell.metadata %>% group_by(Celltype) %>%
     summarise(GSM = unique(GSM),
               GSE = unique(GSE),
               nCell = length(nCount_RNA),
@@ -102,11 +105,10 @@ summarize_metadata <- function(single.cell.metadata, dataset.metadata) {
               Rps.percent = median(Rps.percent),
               Rpl.percent = median(Rpl.percent))
   
-  single.cell.metadata$After_DDQC_Brain <- as.character(single.cell.metadata$After_DDQC_Brain)
+  single.cell.metadata$Celltype <- as.character(single.cell.metadata$Celltype)
   single.cell.metadata$weeks_old <- dataset.metadata$weeks_old[dataset.metadata$GSM == unique(single.cell.metadata$GSM)]
   single.cell.metadata$sex <- dataset.metadata$sex[dataset.metadata$GSM == unique(single.cell.metadata$GSM)]
   single.cell.metadata$model <- dataset.metadata$generalized_model[dataset.metadata$GSM == unique(single.cell.metadata$GSM)]
-  
   
   return(single.cell.metadata)
 }
@@ -139,12 +141,12 @@ create_subglial_median_pseudobulk_count_list <- function(seurat_object, glia, ta
   marker.genes <- marker.genes[marker.genes$Gene %in% target_genes, ]
   
   
-  seurat_object@images <- list()
-  seurat_object$After_DDQC_Brain <- as.character(seurat_object$After_DDQC_Brain)
-  seurat_object <- seurat_object[rownames(seurat_object) %in% target_genes, ]
-  
-  
   annotation.column <- paste0("GreenGS_", gsub(" ", "_", glia))
+  
+  
+  seurat_object@images <- list()
+  seurat_object[[annotation.column]] <- as.character(seurat_object[[annotation.column]][, 1])
+  seurat_object <- seurat_object[rownames(seurat_object) %in% target_genes, ]
   
   
   if (target_celltype %in% seurat_object[[annotation.column]][, 1]) {

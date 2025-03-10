@@ -1212,3 +1212,223 @@ check_ddqc_sctype_quality <- function(d_before, d_after) {
 
 
 
+subtype_sctype_summary <- function(d1, target.glia = "microglia", target.subglia = "DAM1") {
+  color.list <- list(microglia = c("#DBA0B6", "#F4E0F3"),
+                     astrocyte = c("#4DBE8C", "#BFEAD1"),
+                     oligodendrocyte = c("#87C9F3", "#DFF1FD"))
+  
+  stat.list <- list(`microglia_DAM1` = data.frame(y = c(8, 9.5, 8, 11),
+                                                  x = c(0.75, 0.75, 1.75, 2.25),
+                                                  xend = c(1.25, 1.75, 2.25, 1.25),
+                                                  xtext = c(1, 1.25, 2, 1.75),
+                                                  label = c("***", "***", "***", "***")),
+                    `astrocyte_GFAP-low` = data.frame(y = c(5, 6, 7, 8),
+                                                      x = c(0.75, 0.75, 1.75, 2.25),
+                                                      xend = c(1.25, 1.75, 2.25, 1.25),
+                                                      xtext = c(1, 1.25, 2, 1.75),
+                                                      label = c("***", "***", "***", "***")),
+                    `astrocyte_Int.1` = data.frame(y = c(3.2, 3.7, 4.7, 4.2),
+                                                   x = c(0.75, 0.75, 1.75, 2.25),
+                                                   xend = c(1.25, 1.75, 2.25, 1.25),
+                                                   xtext = c(1, 1.25, 2, 1.75),
+                                                   label = c("***", "***", "***", "***")),
+                    `oligodendrocyte_Int.1` = data.frame(y = c(2.25, 2.75, 3, 3.5),
+                                                         x = c(0.75, 0.75, 1.75, 2.25),
+                                                         xend = c(1.25, 1.75, 2.25, 1.25),
+                                                         xtext = c(1, 1.25, 2, 1.75),
+                                                         label = c("***", "***", "***", "***")))
+  
+  layout_list <- list(`microglia_DAM1` = list(`g1_height` = c(10,0.5),
+                                              `g2_height` = c(10,0.1),
+                                              `g34_heigh5` = c(1, 2),
+                                              `g5_height` = c(3, 6, 0.1),
+                                              width = c(1, 0.8, 1.5)),
+                      `astrocyte_GFAP-low` = list(`g1_height` = c(10,0.7),
+                                                  `g2_height` = c(10,0.1),
+                                                  `g34_heigh5` = c(1, 2),
+                                                  `g5_height` = c(3, 6, 0.1),
+                                                  width = c(0.95, 0.85, 1.5)),
+                      `astrocyte_Int.1` = list(`g1_height` = c(10,0.5),
+                                               `g2_height` = c(10,0.1),
+                                               `g34_heigh5` = c(1, 2),
+                                               `g5_height` = c(3, 6, 0.1),
+                                               width = c(0.95, 0.85, 1.5)),
+                      `oligodendrocyte_Int.1` = list(`g1_height` = c(10,1.2),
+                                                     `g2_height` = c(10,0.2),
+                                                     `g34_heigh5` = c(1, 2),
+                                                     `g5_height` = c(3, 6, 0.1),
+                                                     width = c(1, 0.85, 1.5)))
+  
+  plot_parameter <- list(`microglia_DAM1` = list(`g2_legend` = c(1,0.625,1,0.5),
+                                                 `g2_nudgey` = c(0.4),
+                                                 `g3_legend` = c(1,1,1,0.75)),
+                               `astrocyte_GFAP-low` = list(`g2_legend` = c(0.8, 0.55, 1,0.5),
+                                                           `g2_nudgey` = c(0.25),
+                                                           `g3_legend` = c(1,1,1,0.75)),
+                               `astrocyte_Int.1` = list(`g2_legend` = c(0.8, 0.7, 1,0.5),
+                                                        `g2_nudgey` = c(0.1),
+                                                        `g3_legend` = c(1,1,1,0.75)),
+                               `oligodendrocyte_Int.1` = list(`g2_legend` = c(0.8,0.6,1,0.5),
+                                                              `g2_nudgey` = c(0.1),
+                                                              `g3_legend` = c(1,1,1,0.75)))
+  
+  
+  
+  colors <- color.list[[target.glia]]
+  stat.df <- stat.list[[paste0(target.glia, "_", target.subglia)]]
+  layout.list <- layout_list[[paste0(target.glia, "_", target.subglia)]]
+  plot.parameter <- plot_parameter[[paste0(target.glia, "_", target.subglia)]]
+  
+  
+  
+  sdf <- d1 %>% group_by(GSM) %>% mutate(Ratio = nCell / sum(nCell)) %>%
+    group_by(GSM, Celltype) %>% summarise(Ratio = sum(Ratio))
+  
+  # as not all datasets include all subtypes, create ratio 0 for subtypes that are not detected
+  sdf <- sdf %>% pivot_wider(names_from = Celltype, values_from = Ratio)
+  sdf[is.na(sdf)] <- 0
+  sdf <- sdf %>% pivot_longer(!GSM, names_to = "Celltype", values_to = "Ratio")
+  
+  sdf <- subset(sdf, Celltype != "Unknown")
+  
+  cdf <- sdf %>% group_by(Celltype) %>% summarise(position = max(Ratio), n = sum(Ratio > 0))
+  
+  set.seed(42)
+  g1 <- ggplot(sdf, aes(reorder(Celltype, Ratio), Ratio)) +
+    geom_jitter(width = 0.25, size = 0.1, alpha = 0.5) +
+    geom_boxplot(outlier.size = 0, outlier.colour = "white", alpha = 0, linewidth = 0.5) +
+    geom_text(aes(Celltype, position, label = n), cdf, nudge_y = 0.1, size = 3) +
+    theme_minimal() +
+    labs(x = "Identified microglial subtype", y = "Proportion", color = "Cell") +
+    theme(legend.position = "", 
+          panel.grid.major.y = element_blank(),
+          panel.grid.minor.x = element_blank()) +
+    coord_flip()
+  
+  
+  
+  # subtype sctype score violin plot
+  
+  df <- read.csv(paste0("data/figure_data/", 
+                        sub.project, "/2_", 
+                        gsub("\\.", "", target.subglia), "_", 
+                        target.glia, 
+                        "_median_sctype_score_summary.csv"))
+  
+  # stat.df.evidence <- read.csv(paste0("data/figure_data/", 
+  #                                     sub.project, "/2_", 
+  #                                     gsub("\\.", "", target.subglia), "_", 
+  #                                     target.glia, 
+  #                                     "_median_sctype_score_stat.csv"))
+  
+  
+  df$Cell <- gsub(" score", "\nscore", df$Cell)
+  n <- df %>% group_by(Celltype) %>% summarise(n = length(unique(GSM)))
+  label <- paste0(n$Celltype, "\nn=", n$n)
+  
+  
+  
+  set.seed(42)
+  g2 <- ggplot(df) +
+    geom_abline(slope = 0, intercept = 0, linewidth = 0.5, color = "gray30") +
+    geom_violin(aes(Cell, ScType_score, fill = Celltype, group = paste0(Celltype, Cell)),
+                width = 0.6, position = position_dodge(width = 0.75), scale = "width", linewidth = 0.25) +
+    geom_jitter(aes(Cell, ScType_score, fill = Celltype, group = paste0(Celltype, Cell)),
+                position = position_jitterdodge(jitter.width = 0.2, dodge.width = 0.75), size = 0.1, alpha = 0.5) +
+    geom_segment(aes(x, y, xend = xend, yend = y), stat.df) +
+    geom_text(aes(xtext, y, label = label), stat.df, nudge_y = plot.parameter$g2_nudgey[1]) +
+    theme_minimal() +
+    scale_fill_manual(values = colors, label = label) +
+    scale_x_discrete(name = element_blank()) +
+    theme(panel.grid.minor = element_blank(),
+          panel.grid.major.x = element_blank(),
+          legend.position = c(plot.parameter$g2_legend[1], plot.parameter$g2_legend[2]),
+          legend.justification = c(plot.parameter$g2_legend[3], plot.parameter$g2_legend[4])) +
+    labs(y = "Median ScType Score", fill = element_blank())
+  
+  
+  
+  
+  # normalized pseudo count comparison
+  # only dataset that had both DAM1 and non DAM1 are extracted
+  d3 <- read.csv(paste0("data/figure_data/", sub.project, "/1_",
+                        gsub("\\.", "", target.subglia), "_", 
+                        target.glia, "_pseudocount_marker_genes.csv"))
+  
+  d4 <- subset(d3, Celltype == target.subglia)
+  d4$FC <- log(d4$Count / subset(d3, Celltype != target.subglia)$Count, base = 2)
+  
+  
+  n <- d3 %>% group_by(Gene, Celltype) %>% summarise(n = length(unique(GSM)))
+  n <- n %>% group_by(Celltype) %>% summarise(n = paste0(min(n), "~", max(n)))
+  # 68 ~ 101
+  
+  d3$Celltype <- paste0(d3$Celltype, "\nn=", n$n[1])
+  
+  ord <- d3 %>% group_by(Gene) %>% summarise(count = mean(Count))
+  ord <- ord[order(-ord$count), ]$Gene
+  
+  d3$Gene <- factor(d3$Gene, levels = ord)
+  
+  g3 <- ggplot(d3, aes(Gene, Count, fill = Celltype)) +
+    geom_split_violin(scale = "width", linewidth = 0.25, width = 0.8) +
+    geom_jitter(aes(group = Celltype), position = position_jitterdodge(jitter.width = 0.1, dodge.width = 0.5),
+                size = 0.025) +
+    scale_y_continuous(trans=scales::pseudo_log_trans(base = 10),
+                       breaks=c(1, 10, 100, 1000, 10000, 100000), 
+                       labels = expression(1, 10, 10^2, 10^3, 10^4, 10^5)) +
+    scale_fill_manual(values = colors) +
+    theme_minimal() +
+    scale_x_discrete(name = paste0(target.subglia, " marker gene")) +
+    theme(panel.grid.major.x = element_blank(),
+          panel.grid.minor.y = element_blank(),
+          legend.position = c(plot.parameter$g3_legend[1], plot.parameter$g3_legend[2]),
+          legend.justification = c(plot.parameter$g3_legend[3],plot.parameter$g3_legend[4]),
+          axis.text.x = element_text(angle = 30, hjust = 1)) +
+    guides(fill = guide_legend(ncol = 2)) +
+    labs(y = "Median exp. lvl",
+         fill = element_blank())
+  
+  
+  d4$Gene <- factor(d4$Gene, levels = ord)
+  set.seed(42)
+  g4 <- ggplot(d4, aes(Gene, FC)) +
+    geom_abline(slope = 0, intercept = 0, color = "gray30", linewidth = 0.1) +
+    geom_violin(scale = "width", width = 0.7) +
+    geom_jitter(size = 0.025, width = 0.1) +
+    theme_classic() +
+    ylab(expression(Log[2]~FC)) + 
+    theme(axis.title.x = element_blank(), axis.text.x = element_blank(), 
+          axis.ticks.x = element_blank(), axis.line.x = element_blank())
+  
+  g5 <- (g4/g3) + plot_layout(heights = layout.list$g34_heigh5)
+  
+  (((g1/plot_spacer())+plot_layout(heights = layout.list$g1_height))|
+      ((g2/plot_spacer())+plot_layout(heights = layout.list$g2_height))|
+      ((g5/plot_spacer())+plot_layout(heights = layout.list$g5_height))) +
+    plot_layout(widths = layout.list$width)
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

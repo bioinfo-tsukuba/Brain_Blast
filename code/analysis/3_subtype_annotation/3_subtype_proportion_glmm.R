@@ -1,133 +1,41 @@
 library(dplyr)
 library(tidyverse)
 
-install.packages("lme4")
+# install.packages("lme4")
 library(lme4)
 
-
-setwd("~/brain_blast/folder_for_paper/metadata")
-metadata <- read.csv("3_all_criteria_true_datasets.csv")
-
-
-setwd("~/brain_blast/folder_for_paper/figures/data/3_subtype_analysis")
-d <- read.csv("3_1_sub_microglia_RNA_count_meta_information.csv")
-colnames(d)[1] <- "Celltype"
-d$sex[d$sex == "unspecified"] <- "Unknown"
-d$scsn <- metadata$cell_or_nuclei[match(d$GSM, metadata$GSM)]
+# define which sub project you are running !!!
+# otherwise, you will import wrong codes
+sub.project <- "3_subtype_annotation"
+STEP <- 3
 
 
-ncell <- d %>% group_by(GSM) %>% summarise(n = sum(nCell))
+setwd("~/Projects/Brain_Blast")
+source(paste0("code/function/", sub.project, "/", STEP, "_function_analysis.R"))
 
-d <- subset(d, Celltype == "DAM1")
-d$total <- ncell$n[match(d$GSM, ncell$GSM)]
 
-set.seed(42)
-m <- glmer(
-  cbind(nCell, total - nCell) ~ weeks_old * model + 
-    (1|GSE) + (1|sex) + (1|scsn) + (1|GSM), 
-  family = binomial,
-  data = d
-)
+metadata <- read.csv(paste0("data/metadata/1_dataset_curation/0_10X_mouse_cortex.csv"))
+metadata$weeks_old <- as.numeric(metadata$weeks_old)
 
-list <- list(original_data = d,
-             model_data = m)
-
-setwd("~/brain_blast/folder_for_paper/figures/data/3_subtype_analysis")
-saveRDS(list, "3_3_DAM1_proportion_change_over_time.rds")
+d <- read.csv(paste0("data/figure_data/", sub.project, "/1_sub_microglia_RNA_count_meta_information.csv"))
+output.list <- proportion_glmm(d, metadata, "DAM1")
+saveRDS(output.list, paste0("data/figure_data/", sub.project, "/", STEP, "_DAM1_microglia_proportion_change_over_time.rds"))
 
 
 
 
-setwd("~/brain_blast/folder_for_paper/figures/data/3_subtype_analysis")
-d <- read.csv("3_1_sub_astrocyte_RNA_count_meta_information.csv")
+d <- read.csv(paste0("data/figure_data/", sub.project, "/1_sub_astrocyte_RNA_count_meta_information.csv"))
+output.list <- proportion_glmm(d, metadata, "GFAP-low")
+saveRDS(output.list, paste0("data/figure_data/", sub.project, "/", STEP, "_GFAP-low_astrocyte_proportion_change_over_time.rds"))
 
-colnames(d)[1] <- "Celltype"
-d$sex[d$sex == "unspecified"] <- "Unknown"
-d$scsn <- metadata$cell_or_nuclei[match(d$GSM, metadata$GSM)]
-
-ncell <- d %>% group_by(GSM) %>% summarise(n = sum(nCell))
-
-d <- subset(d, Celltype == "GFAP-low")
-d$total <- ncell$n[match(d$GSM, ncell$GSM)]
-
-set.seed(42)
-m <- glmer(
-  cbind(nCell, total - nCell) ~ weeks_old * model + 
-    (1|GSE) + (1|sex) + (1|scsn) + (1|GSM), 
-  family = binomial,
-  data = d
-)
-
-list <- list(original_data = d,
-             model_data = m)
-
-setwd("~/brain_blast/folder_for_paper/figures/data/3_subtype_analysis")
-saveRDS(list, "3_3_GFAP-low_proportion_change_over_time.rds")
+output.list <- proportion_glmm(d, metadata, "Int.1")
+saveRDS(output.list, paste0("data/figure_data/", sub.project, "/", STEP, "_Int1_astrocyte_proportion_change_over_time.rds"))
 
 
 
-
-
-
-
-setwd("~/brain_blast/folder_for_paper/figures/data/3_subtype_analysis")
-d <- read.csv("3_1_sub_astrocyte_RNA_count_meta_information.csv")
-
-colnames(d)[1] <- "Celltype"
-d$sex[d$sex == "unspecified"] <- "Unknown"
-d$scsn <- metadata$cell_or_nuclei[match(d$GSM, metadata$GSM)]
-
-ncell <- d %>% group_by(GSM) %>% summarise(n = sum(nCell))
-
-d <- subset(d, Celltype == "Int.1")
-d$total <- ncell$n[match(d$GSM, ncell$GSM)]
-
-set.seed(42)
-m <- glmer(
-  cbind(nCell, total - nCell) ~ weeks_old * model + 
-    (1|GSE) + (1|sex) + (1|scsn) + (1|GSM), 
-  family = binomial,
-  data = d
-)
-
-list <- list(original_data = d,
-             model_data = m)
-
-setwd("~/brain_blast/folder_for_paper/figures/data/3_subtype_analysis")
-saveRDS(list, "3_3_Int.1_astrocyte_proportion_change_over_time.rds")
-
-
-
-
-
-
-setwd("~/brain_blast/folder_for_paper/figures/data/3_subtype_analysis")
-d <- read.csv("3_1_sub_oligodendrocyte_RNA_count_meta_information.csv")
-
-colnames(d)[1] <- "Celltype"
-d$sex[d$sex == "unspecified"] <- "Unknown"
-d$scsn <- metadata$cell_or_nuclei[match(d$GSM, metadata$GSM)]
-
-ncell <- d %>% group_by(GSM) %>% summarise(n = sum(nCell))
-
-d <- subset(d, Celltype == "Int.1")
-d$total <- ncell$n[match(d$GSM, ncell$GSM)]
-
-set.seed(42)
-m <- glmer(
-  cbind(nCell, total - nCell) ~ weeks_old * model + 
-    (1|GSE) + (1|sex) + (1|scsn) + (1|GSM), 
-  family = binomial,
-  data = d
-)
-
-list <- list(original_data = d,
-             model_data = m)
-
-setwd("~/brain_blast/folder_for_paper/figures/data/3_subtype_analysis")
-saveRDS(list, "3_3_Int.1_proportion_change_over_time.rds")
-
-
+d <- read.csv(paste0("data/figure_data/", sub.project, "/1_sub_oligodendrocyte_RNA_count_meta_information.csv"))
+output.list <- proportion_glmm(d, metadata, "Int.1")
+saveRDS(output.list, paste0("data/figure_data/", sub.project, "/", STEP, "_Int1_oligodendrocyte_proportion_change_over_time.rds"))
 
 
 

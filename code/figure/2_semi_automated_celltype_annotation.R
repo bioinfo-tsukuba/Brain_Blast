@@ -89,6 +89,9 @@ ggsave("figure/2_semi_automated_celltype_annotation/3_glia_proportion_GLMM.png",
 
 
 
+## after you got GO-related genes
+
+
 setwd("~/brain_blast/folder_for_paper/figures/data/2_semi_automated_celltype_annotation")
 df <- read.csv("2_4_pseudocount_GFAP-low_GO_genes.csv")
 

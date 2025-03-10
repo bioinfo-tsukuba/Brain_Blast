@@ -15,7 +15,7 @@ hp <- hp %>% group_by(Genes) %>% mutate(scaled_TPM = (nTPM - min(nTPM)) / (max(n
 
 hp$Genes <- factor(hp$Genes, gene.levels)
 
-g1 <- ggplot(hp, aes(reorder(Cells, -scaled_TPM), 
+ggplot(hp, aes(reorder(Cells, -scaled_TPM), 
                      Genes, 
                      fill = scaled_TPM)) +
   geom_tile() +
@@ -25,6 +25,5 @@ g1 <- ggplot(hp, aes(reorder(Cells, -scaled_TPM),
   ylab("Min-max scaled normalized TPM in Brain region of Human Protein Atlas")
 
 
-setwd("~/brain_blast/folder_for_paper/figures/output/2_semi_automated_celltype_annotation")
-ggsave("2_4_5_7_HPA_heatmap.pdf",
+ggsave("figure/5_glmm_sub_glia/0_GFAP-low_HPA_heatmap.pdf",
        width = 3.8, height = 6.4)

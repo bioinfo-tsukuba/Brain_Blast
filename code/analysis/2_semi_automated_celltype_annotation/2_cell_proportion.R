@@ -43,7 +43,7 @@ Olg.path <- "~/brain_blast/All_oligodendrocyte"
 target.cells <- c("Astrocytes", "Microglial cells", "Oligodendrocyte precursor cells",
                   "Oligodendrocytes", "Endothelial cells", "GABAergic neurons", "Glutamatergic neurons")
 
-target_genes <- read.csv(paste0("data/metadata/", sub.project, "/0_reference_genes.csv"))
+target_genes <- read.csv(paste0("data/metadata/0_reference_genes.csv"))
 target_genes <- unique(target_genes$x)
 
 gsms <- unlist(lapply(strsplit(target.files, "_"), function(x) x[2]))
