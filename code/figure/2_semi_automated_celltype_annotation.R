@@ -1,0 +1,455 @@
+library(ggplot2)
+library(dplyr)
+library(tidyverse)
+library(patchwork)
+
+library(ComplexHeatmap)
+
+# install.packages("sjPlot")
+library(sjPlot)
+
+
+setwd("~/Projects/Brain_Blast")
+source("code/function/figure_function.R")
+
+
+# https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
+colorBlindGrey8   <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#F0E442")
+
+
+# split neurons to excitatory neurons and inhibitory neurons
+
+d <- read.csv("data/figure_data/2_semi_automated_celltype_annotation/2_celltype_RNA_count_meta_information.csv")
+
+neural_transcriptome_meta_figures(d)
+
+ggsave("figure/2_semi_automated_celltype_annotation/2_celltype_UMI_population_violin_box.pdf",
+       width = 12.5, height = 3)
+ggsave("figure/2_semi_automated_celltype_annotation/2_celltype_UMI_population_violin_box.png",
+       width = 12.5, height = 3)
+
+
+
+
+
+d <- read.csv("data/figure_data/2_semi_automated_celltype_annotation/2_celltype_median_sctype_score.csv")
+g1 <- sctype_violin(d)
+
+d <- read.csv("data/figure_data/2_semi_automated_celltype_annotation/2_pseudocount_marker_genes.csv")
+g2 <- marker_violin(d)
+
+
+g3 <- (g2 / plot_spacer()) + plot_layout(heights = c(50, 0.5))
+g4 <- (g1 / plot_spacer()) + plot_layout(heights = c(50, 1.5))
+(g4 | g3) + plot_layout(widths = c(1, 1.25))
+
+ggsave("figure/2_semi_automated_celltype_annotation/2_celltype_sctype_score_marker_gene_violin.pdf",
+       width = 12, height = 4.8)
+ggsave("figure/2_semi_automated_celltype_annotation/2_celltype_sctype_score_marker_gene_violin.png",
+       width = 12, height = 4.8)
+
+
+
+
+# check quality of DDQC and ScType in UMAP space 
+# for GSM5341444 in GSE175546 as it contains c("IN", "EN", "OPC", "Astrocytes", "Microglia", "ODC", "EC")
+
+
+d_before <- readRDS("data/figure_data/2_semi_automated_celltype_annotation/1_GSE175546_GSM5341444_Before_DDQC.rds")
+d_after <- readRDS("data/figure_data/2_semi_automated_celltype_annotation/1_GSE175546_GSM5341444_After_DDQC.rds")
+
+check_ddqc_sctype_quality(d_before, d_after)
+
+ggsave("figure/2_semi_automated_celltype_annotation/2_celltype_mt_rp_umap.pdf",
+       width = 14.2, height = 3.5)
+ggsave("figure/2_semi_automated_celltype_annotation/2_celltype_mt_rp_umap.png",
+       width = 14.2, height = 3.5)
+
+
+
+
+# Subtype proportion AD vs WT
+
+list <- readRDS("data/figure_data/2_semi_automated_celltype_annotation/3_astrocyte_proportion_change_over_time.rds")
+g1 <- plot_predict(list, print.summary = F)
+
+list <- readRDS("data/figure_data/2_semi_automated_celltype_annotation/3_microglia_proportion_change_over_time.rds")
+g2 <- plot_predict(list, print.summary = F)
+
+list <- readRDS("data/figure_data/2_semi_automated_celltype_annotation/3_oligodendrocyte_proportion_change_over_time.rds")
+g3 <- plot_predict(list, print.summary = F)
+
+g1 | g2 | g3
+
+ggsave("figure/2_semi_automated_celltype_annotation/3_glia_proportion_GLMM.pdf",
+       width = 12, height = 2.7)
+ggsave("figure/2_semi_automated_celltype_annotation/3_glia_proportion_GLMM.png",
+       width = 12, height = 2.7)
+
+
+
+
+setwd("~/brain_blast/folder_for_paper/figures/data/2_semi_automated_celltype_annotation")
+df <- read.csv("2_4_pseudocount_GFAP-low_GO_genes.csv")
+
+
+df$Celltype[df$Celltype == "Oligodendrocyte precursor cells"] <- "OPC"
+df$Celltype[df$Celltype == "Microglial cells"] <- "MG"
+df$Celltype[df$Celltype == "GABAergic neurons"] <- "IN"
+df$Celltype[df$Celltype == "Astrocytes"] <- "Ast"
+df$Celltype[df$Celltype == "Glutamatergic neurons"] <- "EN"
+df$Celltype[df$Celltype == "Oligodendrocytes"] <- "ODC"
+df$Celltype[df$Celltype == "Endothelial cells"] <- "EC"
+
+
+s <- df %>% group_by(Celltype) %>%
+  summarise(len = length(unique(GSM)))
+s <- s %>% group_by(Celltype) %>% summarise(n = paste0("n=", max(len))) # min and max were same
+label <- paste0(s$Celltype, "\n", s$n)
+label <- label[c(1, 7, 4, 3, 6, 5, 2)]
+
+df$Celltype <- factor(df$Celltype, levels = c("Ast", "OPC", "IN", "EN", "ODC", "MG", "EC"))
+df$Gene <- factor(df$Gene, c(as.character(gene.levels)[20:1], "Lncpint"))
+
+df <- df %>% group_by(Gene) %>% mutate(Scaled_count = (Count - min(Count)) / (max(Count) - min(Count)))
+df <- df[order(df$Celltype), ]
+
+p1 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("Ast", "OPC")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "OPC")
+p2 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("Ast", "IN")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "IN")
+p3 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("Ast", "EN")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "EN")
+p4 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("Ast", "ODC")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "ODC")
+p5 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("Ast", "MG")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "MG")
+p6 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("Ast", "EC")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "EC")
+
+p <- rbind(p1,p2,p3,p4,p5,p6)
+p$q <- p.adjust(p$p, method = "BH")
+
+p.wide <- pivot_wider(p[, -2], names_from = "Cells", values_from = "q")
+
+for (i in 2 : 7) {
+  for (k in 1 : 21) {
+    x <- p.wide[k, i]
+    star <- paste(c("*", "*", "*", "")[c(1, 2, 3, 4)[which(c(x < 0.001, x < 0.01, x < 0.05, x >= 0.05))]], collapse = "")
+    
+    if (i == 2 & k == 1) {
+      stat.df <- data.frame(star = star, Cell = colnames(p.wide)[i], Gene = p.wide$Gene[k], x = (i - 2) / 5 / 2 + 0.325, Celltype = "Ast")
+    } else {
+      stat.df <- rbind(stat.df, data.frame(star = star, Cell = colnames(p.wide)[i], Gene = p.wide$Gene[k], x = (i - 2) / 5 / 2 + 0.325, Celltype = "Ast"))
+    }
+  }
+}
+
+stat.df$Celltype <- factor(stat.df$Celltype, levels = c("Ast", "OPC", "IN", "EN", "ODC", "MG", "EC"))
+stat.df$Cell <- factor(stat.df$Cell, levels = c("Ast", "OPC", "IN", "EN", "ODC", "MG", "EC"))
+
+# https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
+colorBlindGrey8   <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#F0E442")
+
+
+df1 <- subset(df, Gene %in% c(gene.levels[1 : 10], "Lncpint"))
+df2 <- subset(df, Gene %in% gene.levels[11 : 20])
+stat.df1 <- subset(stat.df, Gene %in% c(gene.levels[1 : 10], "Lncpint"))
+stat.df2 <- subset(stat.df, Gene %in% gene.levels[11 : 20])
+
+
+
+g2 <- ggplot(df1, 
+             aes(y = Scaled_count, fill = Celltype)) +
+  geom_abline(slope = 0, intercept = 0, linewidth = 0.5, color = "gray30") +
+  geom_violin(aes(0.5), scale = "width", linewidth = 0.1, width = 0.5) +
+  geom_text(aes(x, 1.5, label = star, color = Cell), stat.df1, angle = 90, size = 3.5) +
+  scale_color_manual(values = colorBlindGrey8[c(3, 2, 1, 6, 5, 7)]) +
+  theme_classic() +
+  scale_y_continuous(breaks = c(0, 1), label = c("Min", "Max"), 
+                     expand = expansion(mult = c(0.1, 0.3))) +
+  scale_x_continuous(expand = expansion(mult = c(0.2, 0.2)),
+                     position = "top") +
+  scale_fill_manual(values = colorBlindGrey8[c(4, 3, 2, 1, 6, 5, 7)]) +
+  theme(axis.text.x = element_blank(),
+        panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank()) +
+  facet_grid(Gene~Celltype, scales = "free_y", space='free_x', switch = "y") +
+  theme(strip.placement = "outside", legend.position = "none",
+        axis.line.x = element_blank(), axis.ticks.x = element_blank(),
+        strip.background = element_rect(color = NA),
+        strip.text.y.left = element_text(angle = 0, hjust = 1),
+        axis.title.y = element_blank()) +
+  labs(x = "Celltype")
+
+
+
+g3 <- ggplot(df2, 
+             aes(y = Scaled_count, fill = Celltype)) +
+  geom_abline(slope = 0, intercept = 0, linewidth = 0.5, color = "gray30") +
+  geom_violin(aes(0.5), scale = "width", linewidth = 0.1, width = 0.5) +
+  geom_text(aes(x, 1.5, label = star, color = Cell), stat.df2, angle = 90, size = 3.5) +
+  scale_color_manual(values = colorBlindGrey8[c(3, 2, 1, 6, 5, 7)]) +
+  theme_classic() +
+  scale_y_continuous(breaks = c(0, 1), label = c("Min", "Max"), 
+                     expand = expansion(mult = c(0.1, 0.3))) +
+  scale_x_continuous(expand = expansion(mult = c(0.2, 0.2)),
+                     position = "top") +
+  scale_fill_manual(values = colorBlindGrey8[c(4, 3, 2, 1, 6, 5, 7)]) +
+  theme(axis.text.x = element_blank(),
+        panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank()) +
+  facet_grid(Gene~Celltype, scales = "free_y", space='free_x', switch = "y") +
+  theme(strip.placement = "outside", legend.position = "none",
+        axis.line.x = element_blank(), axis.ticks.x = element_blank(),
+        strip.background = element_rect(color = NA),
+        strip.text.y.left = element_text(angle = 0, hjust = 1)) +
+  labs(x = "Celltype", y = "Min-max scaled median normalized count")
+
+(g1 | g3 | g2) + plot_layout(widths = c(0.65, 1, 1.05))
+
+setwd("~/brain_blast/folder_for_paper/figures/output/2_semi_automated_celltype_annotation")
+ggsave("2_4_GFAP-low_target_gene_count_and_HPA_heatmap.pdf",
+       width = 12.3, height = 6.4)
+
+
+
+
+
+
+
+
+setwd("~/brain_blast/folder_for_paper/figures/data/2_semi_automated_celltype_annotation")
+df <- read.csv("2_7_pseudocount_nb_GFAP-low_GO_genes.csv")
+
+
+df$Celltype[df$Celltype == "Oligodendrocyte precursor cells"] <- "OPC"
+df$Celltype[df$Celltype == "Microglial cells"] <- "MG"
+df$Celltype[df$Celltype == "GABAergic neurons"] <- "IN"
+df$Celltype[df$Celltype == "Astrocytes"] <- "Ast"
+df$Celltype[df$Celltype == "Glutamatergic neurons"] <- "EN"
+df$Celltype[df$Celltype == "Oligodendrocytes"] <- "ODC"
+df$Celltype[df$Celltype == "Endothelial cells"] <- "EC"
+
+
+s <- df %>% group_by(Celltype) %>%
+  summarise(len = length(unique(GSM)))
+s <- s %>% group_by(Celltype) %>% summarise(n = paste0("n=", max(len))) # min and max were same
+label <- paste0(s$Celltype, "\n", s$n)
+label <- label[c(1, 7, 4, 3, 6, 5, 2)]
+
+df$Celltype <- factor(df$Celltype, levels = c("Ast", "OPC", "IN", "EN", "ODC", "MG", "EC"))
+
+
+df <- df %>% group_by(Gene) %>% 
+  mutate(Scaled_count = (Count - min(Count, na.rm = T)) / (max(Count, na.rm = T) - min(Count, na.rm = T)))
+df <- df[order(df$Celltype), ]
+
+p1 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("Ast", "OPC")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "OPC")
+p2 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("Ast", "IN")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "IN")
+p3 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("Ast", "EN")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "EN")
+p4 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("Ast", "ODC")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "ODC")
+p5 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("Ast", "MG")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "MG")
+p6 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("Ast", "EC")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "EC")
+
+p <- rbind(p1,p2,p3,p4,p5,p6)
+p$q <- p.adjust(p$p, method = "BH")
+
+p.wide <- pivot_wider(p[, -2], names_from = "Cells", values_from = "q")
+
+for (i in 2 : 7) {
+  for (k in 1 : 20) {
+    x <- p.wide[k, i]
+    star <- paste(c("*", "*", "*", "")[c(1, 2, 3, 4)[which(c(x < 0.001, x < 0.01, x < 0.05, x >= 0.05))]], collapse = "")
+    
+    if (i == 2 & k == 1) {
+      stat.df <- data.frame(star = star, Cell = colnames(p.wide)[i], Gene = p.wide$Gene[k], x = (i - 2) / 5 / 2 + 0.325, Celltype = "Ast")
+    } else {
+      stat.df <- rbind(stat.df, data.frame(star = star, Cell = colnames(p.wide)[i], Gene = p.wide$Gene[k], x = (i - 2) / 5 / 2 + 0.325, Celltype = "Ast"))
+    }
+  }
+}
+
+stat.df$Celltype <- factor(stat.df$Celltype, levels = c("Ast", "OPC", "IN", "EN", "ODC", "MG", "EC"))
+stat.df$Cell <- factor(stat.df$Cell, levels = c("Ast", "OPC", "IN", "EN", "ODC", "MG", "EC"))
+
+# https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
+colorBlindGrey8   <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#F0E442")
+
+gene.levels <- unique(df$Gene)
+
+df1 <- subset(df, Gene %in% c(gene.levels[1 : 10]))
+df2 <- subset(df, Gene %in% gene.levels[11 : 20])
+stat.df1 <- subset(stat.df, Gene %in% c(gene.levels[1 : 10]))
+stat.df2 <- subset(stat.df, Gene %in% gene.levels[11 : 20])
+
+
+
+g2 <- ggplot(df1, 
+             aes(y = Scaled_count, fill = Celltype)) +
+  geom_abline(slope = 0, intercept = 0, linewidth = 0.5, color = "gray30") +
+  geom_violin(aes(0.5), scale = "width", linewidth = 0.1, width = 0.5) +
+  geom_text(aes(x, 1.5, label = star, color = Cell), stat.df1, angle = 90, size = 3.5) +
+  scale_color_manual(values = colorBlindGrey8[c(3, 2, 1, 6, 5, 7)]) +
+  theme_classic() +
+  scale_y_continuous(breaks = c(0, 1), label = c("Min", "Max"), 
+                     expand = expansion(mult = c(0.1, 0.3))) +
+  scale_x_continuous(expand = expansion(mult = c(0.2, 0.2)),
+                     position = "top") +
+  scale_fill_manual(values = colorBlindGrey8[c(4, 3, 2, 1, 6, 5, 7)]) +
+  theme(axis.text.x = element_blank(),
+        panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank()) +
+  facet_grid(Gene~Celltype, scales = "free_y", space='free_x', switch = "y") +
+  theme(strip.placement = "outside", legend.position = "none",
+        axis.line.x = element_blank(), axis.ticks.x = element_blank(),
+        strip.background = element_rect(color = NA),
+        strip.text.y.left = element_text(angle = 0, hjust = 1)) +
+  labs(x = "Celltype", y = "Min-max scaled median normalized count")
+
+g2
+setwd("~/brain_blast/folder_for_paper/figures/output/2_semi_automated_celltype_annotation")
+ggsave("2_7_GFAP-low_target_gene_count_1.pdf",
+       width = 4.2, height = 6.4)
+
+
+
+g3 <- ggplot(df2, 
+             aes(y = Scaled_count, fill = Celltype)) +
+  geom_abline(slope = 0, intercept = 0, linewidth = 0.5, color = "gray30") +
+  geom_violin(aes(0.5), scale = "width", linewidth = 0.1, width = 0.5) +
+  geom_text(aes(x, 1.5, label = star, color = Cell), stat.df2, angle = 90, size = 3.5) +
+  scale_color_manual(values = colorBlindGrey8[c(3, 2, 1, 6, 5, 7)]) +
+  theme_classic() +
+  scale_y_continuous(breaks = c(0, 1), label = c("Min", "Max"), 
+                     expand = expansion(mult = c(0.1, 0.3))) +
+  scale_x_continuous(expand = expansion(mult = c(0.2, 0.2)),
+                     position = "top") +
+  scale_fill_manual(values = colorBlindGrey8[c(4, 3, 2, 1, 6, 5, 7)]) +
+  theme(axis.text.x = element_blank(),
+        panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank()) +
+  facet_grid(Gene~Celltype, scales = "free_y", space='free_x', switch = "y") +
+  theme(strip.placement = "outside", legend.position = "none",
+        axis.line.x = element_blank(), axis.ticks.x = element_blank(),
+        strip.background = element_rect(color = NA),
+        strip.text.y.left = element_text(angle = 0, hjust = 1)) +
+  labs(x = "Celltype", y = "Min-max scaled median normalized count")
+
+g3
+
+setwd("~/brain_blast/folder_for_paper/figures/output/2_semi_automated_celltype_annotation")
+ggsave("2_7_GFAP-low_target_gene_count_2.pdf",
+       width = 4.2, height = 6.4)
+
+
+
+
+
+
+
+
+
+
+setwd("~/brain_blast/folder_for_paper/analysis/data/4_glmm_all_glia")
+effect <- read.csv("4_5_all_glia_age_model_related_genes.csv")
+
+setwd("~/brain_blast/folder_for_paper/figures/data/2_semi_automated_celltype_annotation")
+df <- read.csv("2_5_pseudocount_all_glia_age_model_effect_genes.csv")
+
+
+df$Celltype[df$Celltype == "Oligodendrocyte precursor cells"] <- "OPC"
+df$Celltype[df$Celltype == "Microglial cells"] <- "MG"
+df$Celltype[df$Celltype == "GABAergic neurons"] <- "IN"
+df$Celltype[df$Celltype == "Astrocytes"] <- "Ast"
+df$Celltype[df$Celltype == "Glutamatergic neurons"] <- "EN"
+df$Celltype[df$Celltype == "Oligodendrocytes"] <- "ODC"
+df$Celltype[df$Celltype == "Endothelial cells"] <- "EC"
+
+
+df <- df %>% group_by(Celltype, Gene) %>% 
+  summarise(Count = mean(Count))
+df <- df %>% group_by(Gene) %>% 
+  mutate(Scaled_count = (Count - min(Count)) / (max(Count) - min(Count)))
+df$Celltype <- factor(df$Celltype, levels = c("Ast", "OPC", "IN", "EN", "ODC", "MG", "EC"))
+
+
+
+a <- subset(df, Celltype == "Ast")
+df$Gene <- factor(df$Gene, levels = unique(a$Gene)[order(-a$Scaled_count)])
+e <- effect[effect$Celltype == "astrocyte", ]
+p1 <- my_venn(e, "none")
+g1 <- my_heatmap(df, e)
+
+
+a <- subset(df, Celltype == "MG")
+df$Gene <- factor(df$Gene, levels = unique(a$Gene)[order(-a$Scaled_count)])
+e <- effect[effect$Celltype == "microglia", ]
+p2 <- my_venn(e, "none")
+g2 <- my_heatmap(df, e)
+
+
+a <- subset(df, Celltype == "ODC")
+df$Gene <- factor(df$Gene, levels = unique(a$Gene)[order(-a$Scaled_count)])
+e <- effect[effect$Celltype == "oligodendrocyte", ]
+p3 <- my_venn(e, "none")
+g3 <- my_heatmap(df, e)
+
+
+((p1+g1+plot_layout(widths = c(1, 3.5))) / 
+    (p2+g2+plot_layout(widths = c(1, 3.5))) / 
+    (p3+g3+plot_layout(widths = c(1, 3.5)))) 
+
+setwd("~/brain_blast/folder_for_paper/figures/output/2_semi_automated_celltype_annotation")
+ggsave("2_4_4_5_glia_effect_heatmap.pdf",
+       width = 7.3, height = 7.5)
+
+
+
+
+
+# statistical test for astrocyte
+setwd("~/brain_blast/folder_for_paper/figures/data/2_semi_automated_celltype_annotation")
+df <- read.csv("2_5_pseudocount_all_glia_age_model_effect_genes.csv")
+
+df$Celltype[df$Celltype == "Oligodendrocyte precursor cells"] <- "OPC"
+df$Celltype[df$Celltype == "Microglial cells"] <- "MG"
+df$Celltype[df$Celltype == "GABAergic neurons"] <- "IN"
+df$Celltype[df$Celltype == "Astrocytes"] <- "Ast"
+df$Celltype[df$Celltype == "Glutamatergic neurons"] <- "EN"
+df$Celltype[df$Celltype == "Oligodendrocytes"] <- "ODC"
+df$Celltype[df$Celltype == "Endothelial cells"] <- "EC"
+
+df$Celltype <- factor(df$Celltype, levels = c("Ast", "OPC", "IN", "EN", "ODC", "MG", "EC"))
+df <- df %>% group_by(Gene) %>% mutate(Scaled_count = (Count - min(Count)) / (max(Count) - min(Count)))
+
+
+target.genes <- c("Efr3b", "Prnp", "Selenos", "Slc25a3", "mt-Co3")
+my_wilcox.test(df, "Ast", target.genes = target.genes)
+
+setwd("~/brain_blast/folder_for_paper/figures/output/2_semi_automated_celltype_annotation")
+ggsave("2_4_astrocyte_effect_genes_high_specificity.pdf",
+       width = 4.5, height = 3)
+
+
+
+
+# for microglia
+
+target.genes <- c("0610040J01Rik", "Cfh", "Csmd3", "Dock4", "Fcgr1", "Fhit", "Ftl1", "H2-Aa",
+                  "Hspa1b", "Mitf", "Nfkbiz", "Pabpc1", "Rps24", "Rps28", "Sgk1", "Unc93b1")
+my_wilcox.test(df, "MG", target.genes = target.genes)
+
+
+setwd("~/brain_blast/folder_for_paper/figures/output/2_semi_automated_celltype_annotation")
+ggsave("2_4_microglia_effect_genes_high_specificity.pdf",
+       width = 4.5, height = 9)
+
+
+# for oligodendrocyte
+
+target.genes <- c("Cdh20", "Grm3", "Itpk1", "Magi2", "Mrfap1", "Ninj2", "Plekhg1", "Psat1",
+                  "Ptgds", "Rnf7", "Sept4", "Sox2ot", "Spcs1", "Syt11", "Tmem151a")
+my_wilcox.test(df, "ODC", target.genes = target.genes)
+
+
+setwd("~/brain_blast/folder_for_paper/figures/output/2_semi_automated_celltype_annotation")
+ggsave("2_4_oligodendrocyte_effect_genes_high_specificity.pdf",
+       width = 4.5, height = 9)
+
+
+

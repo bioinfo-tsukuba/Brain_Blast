@@ -1,17 +1,22 @@
 
 
-SankeyArrow <- function(values, label, gap = 0.05, size = 4) {
+SankeyArrow <- function(values, label, gap = 0.05, size = 4, force = F) {
   inputs <- values[1]
   outputs <- values[-1]
+  
+  if (inputs != sum(outputs) & !force) {
+    stop("outputs != inputs")
+  } else {
+    inputs <- sum(outputs)
+    values[1] <- inputs
+  }
+  
   labels <- paste0(label, "(", values, ")")
   labels <- c(labels[1], labels[length(labels)], labels[(length(labels) - 1) : 2])
   
   text_y <- 0.5
   text_x <- -0.32 - gap
   
-  if (inputs != sum(outputs)) {
-    stop("outputs != inputs")
-  }
   
   op <- outputs / inputs
   op_bottom <- 1 - cumsum(outputs) / inputs
@@ -156,4 +161,1054 @@ geom_split_violin <- function(mapping = NULL, data = NULL, stat = "ydensity", po
         position = position, show.legend = show.legend, inherit.aes = inherit.aes, 
         params = list(trim = trim, scale = scale, draw_quantiles = draw_quantiles, na.rm = na.rm, ...))
 }
+
+
+
+
+
+
+
+
+
+########## FUNCTIONS ##############
+
+
+sanity.violin <- function(data, tissue = "Brain", group.by = "Before_DDQC_Brain") {
+  set.name <- paste0("ScType_", tissue, "_geneset")
+  geneset <- data@images[[set.name]]
+  g <- lapply(geneset, function(x){
+    x <- intersect(x, rownames(data))
+    z <- unlist(lapply(x, function(y) {sum(data@assays$RNA@data[y, ]) > 0}))
+    x <- x[z]
+    
+    if (length(x) > 1) {
+      p <- VlnPlot(data, features = x, stack = T, flip = T, group.by = group.by)
+    } else if (length(x) == 1) {
+      p <- VlnPlot(data, features = x, group.by = group.by)
+    } else {
+      p <- NULL
+    }
+    return(p)
+  })
+  
+  return(g)
+}
+
+
+
+plot.ggsankey <- function(data, 
+                          ann1 = "Before_DDQC_ScType_Score",
+                          ann2 = "After_DDQC_ScType_Score") {
+  df <- data.frame(as.character(data[[ann1]][, 1]),
+                   as.character(data[[ann2]][, 1]),
+                   1)
+  colnames(df) <- c("node1", "node2", "value")
+  
+  df <- df %>%
+    group_by(node1, node2) %>%
+    summarise(freq = n()) %>%
+    ungroup()
+  rownames(df) <- 1 : nrow(df)
+  
+  df <- df  %>%
+    gather_set_data(1:2) %>%
+    arrange(x, node1, desc(node2))
+  
+  df$x <- rep(c(ann1, ann2), each = nrow(df) / 2)
+  df$x <- factor(df$x, levels = c(ann1, ann2))
+  
+  ggplot() +
+    geom_parallel_sets(data = df,
+                       mapping = aes(x = x, id = id, split = y, 
+                                     value = freq, fill = node2), 
+                       color = "gray70", linewidth = 0.1,
+                       alpha = 0.5, axis.width = 0.05, n = 100, strength = 0.5) +
+    geom_parallel_sets_axes(data = df,
+                            mapping = aes(x = x, id = id, split = y, value = freq),
+                            axis.width = 0.05, fill = "gray95",
+                            color = "gray30", linewidth = 0.15) +
+    geom_parallel_sets_labels(data = subset(df, x == ann1),
+                              mapping = aes(x = x, id = id, split = y, value = freq),
+                              colour = 'gray35', size = 3, angle = 0,
+                              nudge_x = -0.05, hjust = 1) +
+    geom_parallel_sets_labels(data = subset(df, x == ann2),
+                              mapping = aes(x = x, id = id, split = y, value = freq),
+                              colour = 'gray35', size = 3, angle = 0,
+                              nudge_x = 0.05, hjust = 0) +
+    theme_minimal() +
+    theme(
+      legend.position = "none",
+      panel.grid.major = element_blank(),
+      panel.grid.minor = element_blank(),
+      axis.text.y = element_blank(),
+      axis.text.x = element_text(size = 8, face = "bold"),
+      axis.title.x  = element_blank()
+    )
+}
+
+
+
+DDQC.ScType <- function(data,
+                        annotation = "Before_DDQC_",
+                        run.DDQC = TRUE,
+                        filter.RNA.patterns = c("^mt-", "^Rps", "^Rpl"),
+                        filter.range = 2,
+                        hvg.method = "vst",
+                        hvg.nfeatures = 2000,
+                        SNN.resolution = 0.5,
+                        by = "PCA",
+                        database = "Brain",
+                        database.path = "./annotationdb/ScTypeDB_mouse_v2.xlsx",
+                        assay = "RNA",
+                        db.gene.human = F,
+                        confidence.parameter = 4,
+                        source_db = "ScType") {
+  
+  if (length(data@images) == 0) {
+    image.list <- list()
+  } else {
+    image.list <- data@images
+    data@images <- list()
+  }
+  
+  # refer Seurat tutorial
+  # https://satijalab.org/seurat/articles/pbmc3k_tutorial
+  
+  annotation.slot <- paste0(annotation, database)
+  annotation.slot <- gsub(" ", "_", annotation.slot)
+  
+  DefaultAssay(data) <- assay
+  
+  if ("DDQC" %in% colnames(data@meta.data)) {
+    data <- subset(data, DDQC != T)
+    data$DDQC <- NULL
+  }
+  
+  print("preprocessing...")
+  data <- NormalizeData(data, verbose = F)
+  hvg <- FindVariableFeatures(data,
+                              selection.method = hvg.method,
+                              nfeatures = hvg.nfeatures,
+                              verbose = F)
+  
+  
+  # prepare gene sets
+  
+  # library(openxlsx)
+  xl <- read.xlsx(database.path)
+  xl <- subset(xl, tissueType == database & databasename == source_db)
+  
+  gs_positive <- as.list(apply(xl, 1, function(x) strsplit(x[3], ",")[[1]]))
+  num <- as.numeric(which(is.na(gs_positive)))
+  for (i in num) {
+    gs_positive[[i]] <- as.character(NULL)
+  }
+  names(gs_positive) <- xl$cellName
+  
+  gs_negative <- as.list(apply(xl, 1, function(x) strsplit(x[4], ",")[[1]]))
+  num <- as.numeric(which(is.na(gs_negative)))
+  for (i in num) {
+    gs_negative[[i]] <- as.character(NULL)
+  }
+  names(gs_negative) <- xl$cellName
+  
+  gene_set_list <- list(gs_positive = gs_positive, 
+                        gs_negative = gs_negative)
+  
+  markers <- c(unique(unlist(gs_positive)), unique(unlist(gs_negative)))
+  
+  hvg <- c(hvg[[assay]]@var.features, markers)
+  
+  data[[assay]]@var.features <- intersect(rownames(data), unique(hvg))
+  data <- ScaleData(data, verbose = F)
+  
+  # calculate cell type score
+  cell_type_score <- sctype_score(scRNAseqData = data[[assay]]@scale.data, scaled = TRUE, 
+                                  gs = gene_set_list$gs_positive, 
+                                  gs2 = gene_set_list$gs_negative,
+                                  gene_names_to_uppercase = db.gene.human)
+  
+  # put ScType score for each cell in latent space, in reduction slot
+  image.list[[paste0("ScType_", database, "_by_cell_matrix")]] <- cell_type_score
+  
+  # perform clustering and UMAP
+  print("Clustering and UMAP")
+  
+  data <- RunPCA(data,
+                 features = VariableFeatures(object = data),
+                 npcs = 30,
+                 verbose = F)
+  data <- FindNeighbors(data, dims = 1:30, verbose = F)
+  data <- FindClusters(data, resolution = SNN.resolution, verbose = F)
+  data <- RunUMAP(data, dims = 1:30, verbose = F)
+  
+  
+  # perform DDQC based on the identified clusters
+  
+  if (run.DDQC) {
+    data$DDQC <- 0
+    rna <- gsub("[^a-zA-Z]", "", filter.RNA.patterns)
+    
+    for (i in 1 : length(filter.RNA.patterns)) {
+      data <- ddqc(data, 
+                   filter.RNA.patterns = filter.RNA.patterns[i],
+                   filter.range = filter.range)
+      
+      filter.slot <- paste0(rna[i], ".filter")
+      pct.slot <- paste0(rna[i], ".percentage")
+      
+      # embed TRUE if DDQC result of the cell is within the threshold
+      data$DDQC[data[[filter.slot]][, 1]] <- 
+        data$DDQC[data[[filter.slot]][, 1]] + 1
+    }
+    
+    # make DDQC result logical
+    # if a cell meets all metrics, it has TRUE, otherwise FALSE
+    data$DDQC <- data$DDQC == i
+  }
+  
+  print("ScType...")
+  list <- ScType(data, 
+                 annotation.slot = annotation.slot,
+                 cell_type_score = cell_type_score,
+                 confidence.parameter = confidence.parameter)
+  data <- list[[1]]
+  
+  image.list[[paste0("ScType_", database, "_celltypescore")]] <- list[[2]]
+  image.list[[paste0("ScType_", database, "_geneset")]] <- gene_set_list$gs_positive
+  
+  data@images <- image.list
+  
+  return(data)
+}
+
+
+ddqc <- function(data, filter.RNA.patterns = "^mt-", filter.range = 2) {
+  # measure percentage of interest mRNA and make a dataframe of that and cell ID
+  df <- data.frame(PercentageFeatureSet(data, pattern = filter.RNA.patterns),
+                   colnames(data))
+  
+  # name colname as below
+  colnames(df) <- c("percentage", "cellID")
+  
+  # extract alphabets
+  rna <- gsub("[^a-zA-Z]", "", filter.RNA.patterns)
+  
+  pct_name <- paste0(rna, ".percent")
+  filter_name <- paste0(rna, ".filter")
+  
+  # convert the dataframe to list by seurat clusters
+  list <- split(df, data$seurat_clusters)
+  
+  # calculate median absolute deviation (mad) and thresholding by median and mad
+  list <- lapply(list, function(x){
+    med <- median(x$percentage, na.rm = T) # median
+    mad <- mad(x$percentage, na.rm = T) # median absolute deviation
+    
+    if (mad > 0) {
+      lower.co <- min(med - filter.range * mad) # lower threshold to subset
+      upper.co <- max(med + filter.range * mad) # upper threshold to subset
+      
+      # logically represent filter or not
+      x$filter <- x$percentage >= lower.co & x$percentage <= upper.co
+      return(x)
+    } else {
+      x$filter <- F
+      return(x)
+    }
+  })
+  
+  # bind each dataframe in the list by row
+  df <- do.call(rbind.data.frame, list)
+  rownames(df) <- df$cellID
+  
+  # embed percentage and filtering information in original data
+  data[[pct_name]] <- df[colnames(data), "percentage"]
+  data[[filter_name]] <- df[colnames(data), "filter"]
+  
+  return(data)
+}
+
+
+ScType <- function(data, 
+                   based.cluster = "seurat_clusters",
+                   annotation.slot = "",
+                   cell_type_score = NULL,
+                   confidence.parameter = 4) {
+  
+  # print("ok1")
+  
+  # merge cell type score by cluster
+  cell_type_score_list <- lapply(unique(data@meta.data[[based.cluster]]), function(each_cluster){
+    cells_in_the_cluster <- colnames(data[, data[[based.cluster]] == as.character(each_cluster)])
+    cell_type_score_cluster <- sort(rowSums(cell_type_score[, cells_in_the_cluster]), decreasing = TRUE)
+    df <- data.frame(cluster = each_cluster, 
+                     type = names(cell_type_score_cluster), 
+                     scores = cell_type_score_cluster, 
+                     ncells = length(cells_in_the_cluster))
+    df[order(df$type), ]
+  })
+  
+  # print("ok2")
+  
+  # merge by cluster
+  sctype_resutls <- do.call("rbind", cell_type_score_list)
+  sctype_scores <- sctype_resutls %>% 
+    group_by(cluster) %>% 
+    top_n(n = 1, wt = scores)
+  
+  # print("ok3")
+  
+  # set low-confident (low ScType score) clusters to "unknown"
+  unknown_location <- which(as.numeric(as.character(sctype_scores$scores)) < sctype_scores$ncells / confidence.parameter)
+  sctype_scores$type[unknown_location] <- "Unknown"
+  
+  # make new meta data about sctype result
+  data[[annotation.slot]] <- ""
+  for(i in unique(sctype_scores$cluster)){
+    cl_type <- sctype_scores[sctype_scores$cluster == i,]
+    data[[annotation.slot]][data[[based.cluster]] == i] = as.character(cl_type$type[1])
+  }
+  
+  data[[annotation.slot]] <- factor(data[[annotation.slot]][, 1],
+                                    levels = sort(unique(data[[annotation.slot]][, 1])))
+  
+  sctype.score.list <- cell_type_score_list
+  
+  cluster.num <- unlist(lapply(sctype.score.list, function(x) unique(x$cluster)))
+  names(sctype.score.list) <- cluster.num
+  
+  cluster.score <- lapply(sctype.score.list, function(x){
+    y <- x$scores
+    y[y < (unique(x$ncells) / confidence.parameter)] <- NA
+    names(y) <- x$type
+    return(y)
+  })
+  cluster.score <- do.call(rbind, cluster.score)
+  
+  cluster.score.all <- lapply(sctype.score.list, function(x){
+    y <- x$scores
+    names(y) <- x$type
+    return(y)
+  })
+  cluster.score.all <- do.call(rbind, cluster.score.all)
+  
+  
+  cluster.score.df <- data.frame(score = matrix(cluster.score, ncol = 1),
+                                 cluster = rep(rownames(cluster.score), ncol(cluster.score)),
+                                 celltype = rep(colnames(cluster.score), each = nrow(cluster.score)))
+  cluster.score.all.df <- data.frame(score = matrix(cluster.score.all, ncol = 1),
+                                     cluster = rep(rownames(cluster.score.all), ncol(cluster.score.all)),
+                                     celltype = rep(colnames(cluster.score.all), each = nrow(cluster.score.all)))
+  
+  cluster.score.all.df$cluster <- factor(cluster.score.all.df$cluster,
+                                         levels = levels(data[[based.cluster]][, 1]))
+  cluster.score.all.df$celltype <- factor(cluster.score.all.df$celltype,
+                                          levels = unique(cluster.score.all.df$celltype))
+  cluster.score.df$cluster <- factor(cluster.score.df$cluster,
+                                     levels = levels(data[[based.cluster]][, 1]))
+  cluster.score.df$celltype <- factor(cluster.score.df$celltype,
+                                      levels = unique(cluster.score.df$celltype))
+  
+  cell_type_score_list <- list(score = cluster.score.df,
+                               all.score = cluster.score.all.df)
+  
+  return(list(data, cell_type_score_list))
+}
+
+
+sctype.heatmap <- function(data, 
+                           tissue = "Brain",
+                           all = F,
+                           annotation.slot = "Before_DDQC_Brain",
+                           low = "lightblue",
+                           mid = "gray92",
+                           high = "orange",
+                           NAcolor = "white",
+                           grid.color = "gray80",
+                           text.size = 4,
+                           highlight = "#",
+                           x.angle = 0,
+                           confidence.parameter = 4) {
+  slot <- paste0("ScType_", tissue, "_celltypescore")
+  
+  if (all) {
+    sctype.score <- data@images[[slot]][["all.score"]]
+  } else {
+    sctype.score <- data@images[[slot]][["score"]]
+  }
+  
+  sctype.score$label <- ""
+  
+  cluster.celltype <- unlist(lapply(split(data[[annotation.slot]][, 1], data$seurat_clusters), 
+                                    unique))
+  cluster.celltype <- paste0(names(cluster.celltype), cluster.celltype)
+  
+  sctype.score[paste0(sctype.score$cluster, sctype.score$celltype) %in%
+                 cluster.celltype, "label"] <- highlight
+  
+  if (all) {
+    g <- ggplot(sctype.score, aes(cluster, celltype, fill = score, label = label)) +
+      geom_tile(color = grid.color) +
+      scale_fill_gradient2(low = low, high = high, mid = mid,
+                           name = "Score") +
+      geom_text(size = text.size) +
+      theme(plot.background = element_blank(),
+            panel.grid.minor = element_blank(),
+            panel.grid.major = element_blank(),
+            panel.background = element_blank(),
+            axis.line = element_blank(),
+            axis.ticks = element_blank(),
+            strip.background = element_rect(fill = "white", colour = "white"),
+            axis.text.x = element_text(angle = x.angle, vjust = 1)) +
+      ylab(annotation.slot)
+  } else {
+    new.score <- log2(sctype.score$score)
+    new.score <- as.numeric(quantile(new.score[!is.na(new.score)], c(0.01, 0.5, 0.99)))
+    new.score <- c(new.score[1], 
+                   (new.score[1] + new.score[2]) / 2,
+                   new.score[2],
+                   (new.score[3] + new.score[2]) / 2,
+                   new.score[3])
+    label <- round(2 ^ new.score)
+    
+    g <- ggplot(sctype.score, aes(cluster, celltype, fill = log2(score), label = label)) +
+      geom_tile(color = grid.color) +
+      scale_fill_gradient2(low = low, high = high, mid = mid,
+                           midpoint = new.score[3],
+                           na.value = NAcolor,
+                           breaks = new.score,
+                           label = label,
+                           name = "Score") +
+      geom_text(size = text.size) +
+      theme(plot.background = element_blank(),
+            panel.grid.minor = element_blank(),
+            panel.grid.major = element_blank(),
+            panel.background = element_blank(),
+            axis.line = element_blank(),
+            axis.ticks = element_blank(),
+            strip.background = element_rect(fill = "white", colour = "white"),
+            axis.text.x = element_text(angle = x.angle, vjust = 1)) +
+      ylab(annotation.slot)
+  }
+  
+  return(g)
+}
+
+
+
+DimPlot.filter <- function(data, 
+                           filter.color = "gray95", 
+                           cluster = "seurat_clusters", 
+                           size = 0.5,
+                           size.out = 0.1,
+                           label = F,
+                           label.cluster = "seurat_clusters",
+                           label.size = 4,
+                           color = NULL) {
+  if (!("DDQC" %in% colnames(data@meta.data))) {
+    stop("the data should be before DDQC filtering")
+  }
+  df <- data.frame(data@reductions$umap@cell.embeddings[, 1],
+                   data@reductions$umap@cell.embeddings[, 2],
+                   data$DDQC,
+                   data[[cluster]],
+                   data[[label.cluster]])
+  colnames(df) <- c("UMAP1", "UMAP2", "filter", "cluster", "label_cluster")
+  df1 <- subset(df, filter == T)
+  df2 <- subset(df, filter == F)
+  
+  df$cluster <- as.factor(df$cluster)
+  
+  g <- ggplot() +
+    geom_point(data = df1, mapping = aes(UMAP1, UMAP2, color = cluster),
+               size = size) +
+    geom_point(data = df2, mapping = aes(UMAP1, UMAP2), 
+               color = filter.color, size = size.out) +
+    theme_classic() + guides(colour = guide_legend(override.aes = list(size=3))) +
+    labs(color = "Celltype")
+  
+  if (label) {
+    df3 <- df %>% group_by(label_cluster) %>%
+      summarise(UMAP1 = median(UMAP1), UMAP2 = median(UMAP2))
+    s <- df1 %>% group_by(label_cluster) %>% 
+      summarise(mode = names(sort(table(cluster), decreasing = TRUE))[1])
+    s <- s %>% group_by(mode) %>%
+      summarise(new_label = paste0(unique(mode), " (", paste(label_cluster, collapse = ","), ")"))
+    
+    s <- as.data.frame(s)
+    rownames(s) <- s$mode
+    s <- s[levels(df$cluster), ]
+    
+    new_label <- s$new_label
+    
+    g <- g + geom_text(aes(UMAP1, UMAP2, label = label_cluster), df3, size = label.size)
+  } else {
+    new_label <- as.character(levels(df$cluster))
+  }
+  
+  if (!is.null(color)) {
+    g <- g + scale_color_manual(values = color, label = new_label)
+  } 
+  
+  return(g)
+}
+
+
+segmented.violin.QC <- function(data, 
+                                rna = "mt", 
+                                cluster = "seurat_clusters",
+                                fill.cluster = "seurat_clusters",
+                                fill.color = NULL) {
+  
+  if (!("DDQC" %in% colnames(data@meta.data))) {
+    stop("the data should be before DDQC filtering")
+  }
+  
+  cn <- levels(data[[cluster]][, 1])
+  
+  if (cluster != fill.cluster) {
+    ord <- levels(data[[fill.cluster]][, 1])
+    m <- data@meta.data[data$DDQC, c(cluster, fill.cluster)]
+    
+    colnames(m) <- c("cluster", "fill.cluster")
+    
+    s <- m %>% group_by(cluster) %>% 
+      summarise(mode = names(sort(table(fill.cluster), decreasing = TRUE))[1])
+    n <- as.numeric(unlist(sapply(ord, function(x) {
+      s$cluster[s$mode == x]
+    })))
+    cn <- cn[n]
+  }
+  
+  pct <- paste0(rna, ".percent")
+  fil <- paste0(rna, ".filter")
+  
+  df <- data.frame(data[[pct]], data[[fil]], data[[cluster]], data[[fill.cluster]])
+  colnames(df) <- c("percent", "filter", "cluster", "fill.cluster")
+  
+  df$x <- as.numeric(match(df$cluster, cn)) - 1
+  
+  li <- split(df, df$cluster)
+  li <- lapply(li, function(x){
+    n <- unique(x$x)
+    thre <- x$percent[x$filter]
+    thre.top <- max(thre)
+    thre.bot <- min(thre)
+    
+    y <- density(x$percent)
+    y$central <- y$x >= thre.bot & y$x <= thre.top
+    
+    ri <- data.frame(x = y$y, y = y$x, central = y$central)
+    ri$x <- ri$x / max(ri$x) * 0.42
+    ri$y[ri$y < min(x$percent)] <- min(x$percent)
+    ri$y[ri$y > max(x$percent)] <- max(x$percent)
+    
+    le <- ri[nrow(ri) : 1, ]
+    le$x <- 0 - le$x
+    
+    density_dat <-  rbind.data.frame(ri, le)
+    density_dat$cluster <- unique(x$cluster)
+    density_dat$fill.cluster <- names(sort(table(x$fill.cluster), decreasing = TRUE))[1]
+    density_dat$x <- density_dat$x + n
+    
+    return(density_dat)
+  })
+  
+  df2 <- do.call(rbind.data.frame, li)
+  df2$cluster <- factor(df2$cluster, cn)
+  df2$fill.cluster <- factor(df2$fill.cluster, levels(data[[fill.cluster]][, 1]))
+  
+  df_sub <- subset(df2, central == T)
+  
+  g <- ggplot() +
+    geom_polygon(data = df_sub, 
+                 mapping = aes(x, y, group = cluster, fill = fill.cluster)) +
+    geom_path(data = df2, mapping = aes(x, y, group = cluster)) +
+    scale_x_continuous(breaks = 1:length(unique(df2$cluster)) - 1,
+                       label = cn) +
+    scale_y_continuous(expand = expansion(mult = c(0.01, 0.05))) +
+    theme_classic() +
+    xlab("Cluster") + ylab(paste0("% of ", rna)) +
+    facet_grid(~fill.cluster, scales = "free_x", space = "free", switch = "x") +
+    theme(axis.ticks.x = element_blank(), legend.position = "none",
+          strip.placement = "outside",
+          strip.background = element_rect(color = NA))
+  
+  if (!is.null(fill.color)) {
+    g <- g + scale_fill_manual(values = fill.color)
+  }
+  
+  return(g)
+}
+
+
+
+
+
+plot_predict <- function(list, print.summary = T) {
+  d <- list$original_data
+  celltype <- unique(d$Celltype)
+  
+  s <- summary(list$model_data)
+  
+  if (print.summary) {
+    print(s)
+  }
+  
+  s <- as.data.frame(coefficients(s))
+  s$q <- p.adjust(s$`Pr(>|z|)`, method = "BH")
+  s <- round(s[-1, c(1, 5)], 3)
+  rownames(s) <- c("Age", "WT", "Age x WT")
+  tag <- paste0(rownames(s), ": ", s$Estimate, " (q=", s$q, ")")
+  tag <- paste(c("Effect size", tag), collapse = "\n")
+  
+  
+  g <- plot_model(list$model_data, type = "pred", 
+                  terms = c("weeks_old [all]", "model"))
+  
+  g <- ggplot_build(g)$data
+  
+  d1 <- d[, c("nCell", "total", "weeks_old", "model")]
+  d1$Ratio <- d1$nCell / d1$total
+  d2 <- data.frame(Ratio = g[[1]]$y,
+                   weeks_old = g[[1]]$x,
+                   model = g[[1]]$fill,
+                   ymax = g[[2]]$ymax,
+                   ymin = g[[2]]$ymin)
+  d2$model <- c("AD", "WT")[match(d2$model, unique(d2$model))]
+  
+  label <- as.data.frame(table(d1$model))
+  label <- paste0(label$Var1, " (n=", label$Freq, ")")
+  
+  ggplot(mapping = aes(weeks_old, Ratio, group = model)) +
+    geom_ribbon(aes(ymax = ymax, ymin = ymin, fill = model), 
+                d2, alpha = 0.15) +
+    geom_line(aes(color = model), d2, size = 1.25) +
+    geom_point(aes(color = model), d1, size = 1) +
+    theme_bw() +
+    labs(x = "Age (weeks)", y = "Proportion",
+         fill = "Mouse model", color = "Mouse model",
+         tag = tag) + 
+    ggtitle(celltype) +
+    scale_y_continuous(labels = scales::percent) +
+    scale_color_discrete(label = label) +
+    scale_fill_discrete(label = label) +
+    theme(legend.justification = "top",
+          plot.tag.position = c(.7, .3),
+          plot.tag = element_text(hjust = 0, size = 8),
+          plot.margin = unit(c(0.5, 2.5, 0.5, 0.5), "lines"))
+}
+
+
+
+
+my_venn <- function(e, lp = "right") {
+  lab <- apply(e[, 2:4], 1, function(x) {
+    paste(c(paste0("A", c("", "*")[1 + 1 * (x[2] < 0.05)]),
+            paste0("W", c("", "*")[1 + 1 * (x[3] < 0.05)]),
+            paste0("I", c("", "*")[1 + 1 * (x[4] < 0.05)])),
+          collapse = "")
+  })
+  
+  levels <- c("A*W*I*", "A*WI*", "AW*I*", "A*W*I", "AWI*", "AW*I", "A*WI")
+  col <- c("#D55E00", "#0072B2", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#F0E442")
+  
+  num <- c(7, 4, 1, 2, 6, 3, 5)
+  
+  p <- ggVennDiagram(list(Age = e$Gene[e$Q_Younger < 0.05], 
+                          WT = e$Gene[e$Q_WT < 0.05], 
+                          `Age:WT` = e$Gene[e$Q_Younger.WT < 0.05]),
+                     label_alpha = 0, edge_size = 0.25, label = "count",
+                     label_size = 4, set_size = 3) +
+    scale_fill_gradient(low = NA, high = NA) +
+    theme(legend.position = "")
+  
+  p <- ggplot_build(p)
+  
+  p.data <- p$data
+  
+  ggplot() +
+    geom_polygon(aes(x, -y, group = group, fill = as.character(group)), p.data[[1]]) +
+    scale_fill_manual(values = col[num], labels = levels[num], name = "Statistics") +
+    geom_path(aes(x, -y, group = group), p.data[[2]], linewidth = 0.25) +
+    geom_text(aes(x, -y + 0.5, label = label), p.data[[3]], size = 3) +
+    geom_label(aes(x, -y, label = label), p.data[[4]], size = 3, color = "white", alpha = 0.75) +
+    geom_label(aes(x, -y, label = label), p.data[[4]], size = 3, fill = NA) +
+    theme_void() +
+    theme(plot.margin = unit(c(1, 1, 1, 1), "lines"), 
+          legend.position = lp)
+}
+
+
+
+
+my_heatmap <- function(df, e) {
+  
+  lab <- apply(e[, 2:4], 1, function(x) {
+    paste(c(paste0("A", c("", "*")[1 + 1 * (x[1] < 0.05)]),
+            paste0("W", c("", "*")[1 + 1 * (x[2] < 0.05)]),
+            paste0("I", c("", "*")[1 + 1 * (x[3] < 0.05)])),
+          collapse = "")
+  })
+  
+  levels <- c("A*W*I*", "A*WI*", "AW*I*", "A*W*I", "AWI*", "AW*I", "A*WI", "AWI")
+  col <- c("#D55E00", "#0072B2", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#F0E442")
+  
+  e$stat <- lab
+  e$color <- col[match(e$stat, levels)]
+  
+  plot.df <- subset(df, Gene %in% e$Gene)
+  genes <- levels(plot.df$Gene)[levels(plot.df$Gene) %in% unique(plot.df$Gene)]
+  
+  colors <- e$color[match(e$Gene, genes)]
+  
+  
+  ggplot(plot.df, 
+         aes(Gene, Celltype, fill = Scaled_count)) +
+    geom_tile() +
+    theme_minimal() +
+    theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, color = colors, face = "bold.italic"),
+          plot.title = element_text(hjust = 0.5),
+          axis.title.x = element_blank(),
+          panel.grid = element_blank()) +
+    scale_fill_viridis_c(option = "E", breaks = c(0, 1), labels = c("Min", "Max"),
+                         name = "Scaled mean\npseudo count") +
+    ggtitle(str_to_title(unique(e$Celltype)))
+}
+
+
+
+
+my_wilcox.test <- function(df, target = "MG", target.genes = NULL) {
+  c1 <- target
+  c2 <- as.character(unique(df$Celltype))
+  c2 <- c2[c2 != c1]
+  
+  cell.levels <- levels(df$Celltype)
+  
+  
+  # control statistics direction
+  alt <- rep("greater", length(c2))
+  if (which(cell.levels == c1) != 1) {
+    alt[1 : (which(cell.levels == c1) - 1)] <- "less"
+  }
+  
+  
+  cell.levels <- cell.levels[cell.levels %in% c2]
+  names(alt) <- cell.levels
+  
+  
+  p_list <- lapply(c2, function(i) {
+    p <- df %>% group_by(Gene) %>% filter(Celltype %in% c(c1, i)) %>% 
+      summarise(p = wilcox.test(Count ~ Celltype, alternative = alt[i])$p.value, Cells = i)
+  })
+  
+  p <- do.call(rbind, p_list)
+  p$q <- p.adjust(p$p, method = "BH")
+  
+  p.wide <- pivot_wider(p[, -2], names_from = "Cells", values_from = "q")
+  
+  
+  for (i in c2) {
+    for (k in 1 : nrow(p.wide)) {
+      x <- p.wide[k, i]
+      star <- paste(c("*", "*", "*", "")[c(1, 2, 3, 4)[which(c(x < 0.001, x < 0.01, x < 0.05, x >= 0.05))]], collapse = "")
+      
+      if (i == c2[1] & k == 1) {
+        stat.df <- data.frame(star = star, Cell = i, Gene = p.wide$Gene[k], x = (which(cell.levels == i) - 2) / 5 / 2 + 0.38, Celltype = c1)
+      } else {
+        stat.df <- rbind(stat.df, data.frame(star = star, Cell = i, Gene = p.wide$Gene[k], x = (which(cell.levels == i) - 2) / 5 / 2 + 0.38, Celltype = c1))
+      }
+    }
+  }
+  
+  
+  stat.df$Celltype <- factor(stat.df$Celltype, levels = levels(df$Celltype))
+  stat.df$Cell <- factor(stat.df$Cell, levels = cell.levels)
+  
+  
+  if (!is.null(target.genes)) {
+    stat.df <- subset(stat.df, Gene %in% target.genes)
+    df1 <- subset(df, Gene %in% unique(stat.df$Gene))
+  } else {
+    df1 <- df
+  }
+  
+  # https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
+  colorBlindGrey8   <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#F0E442")
+  
+  
+  fill.color <- colorBlindGrey8[c(4, 3, 2, 1, 6, 5, 7)]
+  names(fill.color) <- levels(df$Celltype)
+  text.color <- fill.color[levels(stat.df$Cell)]
+  
+  
+  ggplot(df1, 
+         aes(y = Scaled_count, fill = Celltype)) +
+    geom_abline(slope = 0, intercept = 0, linewidth = 0.5, color = "gray30") +
+    geom_violin(aes(0.5), scale = "width", linewidth = 0.1, width = 0.5) +
+    geom_text(aes(x, 1.5, label = star, color = Cell), stat.df, angle = 90, size = 3.5) +
+    scale_color_manual(values = text.color) +
+    theme_classic() +
+    scale_y_continuous(breaks = c(0, 1), label = c("Min", "Max"), 
+                       expand = expansion(mult = c(0.1, 0.3))) +
+    scale_x_continuous(expand = expansion(mult = c(0.2, 0.2)),
+                       position = "top") +
+    scale_fill_manual(values = fill.color) +
+    theme(axis.text.x = element_blank(),
+          panel.grid.minor = element_blank(),
+          panel.grid.major.x = element_blank()) +
+    facet_grid(Gene~Celltype, scales = "free_y", space='free_x', switch = "y") +
+    theme(strip.placement = "outside", legend.position = "none",
+          axis.line.x = element_blank(), axis.ticks.x = element_blank(),
+          strip.background = element_rect(color = NA),
+          strip.text.y.left = element_text(angle = 0, hjust = 1),
+          axis.title.y = element_blank()) +
+    labs(x = "Celltype")
+  
+}
+
+
+
+
+neural_transcriptome_meta_figures <- function(d) {
+  colnames(d)[1] <- "Celltype"
+  
+  d$Celltype[d$Celltype == "Oligodendrocyte precursor cells"] <- "OPC"
+  d$Celltype[d$Celltype == "Microglial cells"] <- "MG"
+  d$Celltype[d$Celltype == "GABAergic neurons"] <- "IN"
+  d$Celltype[d$Celltype == "Glutamatergic neurons"] <- "EN"
+  d$Celltype[d$Celltype == "Oligodendrocytes"] <- "ODC"
+  d$Celltype[d$Celltype == "Endothelial cells"] <- "EC"
+  d$Celltype[d$Celltype == "Astrocytes"] <- "AST"
+  
+  
+  df <- d %>% filter(Celltype %in% c("IN", "EN", "OPC", "AST", "MG", "ODC", "EC"))
+  
+  s <- df %>% group_by(Celltype) %>%
+    summarise(len = length(unique(GSM)))
+  s <- s %>% group_by(Celltype) %>% summarise(n = paste0(" (n=", max(len), ")")) # min and max were same
+  label <- paste0(s$Celltype, s$n)
+  label <- label[c(3, 4, 7, 1, 5, 6, 2)]
+  
+  set.seed(42)
+  g0 <- ggplot(df, aes(reorder(Celltype, -nCount_RNA), nCount_RNA)) +
+    geom_jitter(aes(color = reorder(Celltype, -nCount_RNA)), width = 0.25, size = 0.5, alpha = 0.5) +
+    geom_boxplot(outlier.size = 0, outlier.colour = "white", alpha = 0, linewidth = 0.75) +
+    scale_color_manual(values = colorBlindGrey8[1:7], label = label) +
+    theme_minimal() +
+    labs(x = "Celltype", y = "UMI", color = "Celltype") +
+    scale_y_continuous(trans = "log10") +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  
+  
+  
+  df <- df %>% group_by(GSM) %>%
+    mutate(filter = sum(c("IN", "EN", "OPC", "AST", "MG", "ODC", "EC") %in% Celltype) == 7) %>%
+    filter(filter == T)
+  
+  sdf <- df %>% group_by(GSM) %>% mutate(Ratio = nCell / sum(nCell)) %>%
+    group_by(GSM, Celltype) %>% summarise(Ratio = sum(Ratio))
+  
+  sdf$Celltype <- factor(sdf$Celltype, 
+                         levels = c("EN", "IN", "OPC", "AST", "MG", "ODC", "EC"))
+  
+  set.seed(42)
+  g1 <- ggplot(sdf, aes(Celltype, Ratio)) +
+    geom_jitter(aes(color = Celltype), width = 0.25, size = 0.5, alpha = 0.5) +
+    geom_boxplot(outlier.size = 0, outlier.colour = "white", alpha = 0, linewidth = 0.75) +
+    scale_color_manual(values = colorBlindGrey8[1:7]) +
+    theme_minimal() +
+    labs(x = "Celltype", y = "Proportion", color = "Cell") +
+    scale_y_continuous(trans = "log10", breaks = c(0.01, 0.03, 0.1, 0.3, 0.9), expand = expansion(mult = c(0.1, 0.1))) +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1),
+          legend.position = "")
+  
+  
+  cdf <- df %>% group_by(GSM) %>% summarise(Count = sum(nCell))
+  cdf <- cdf[order(-cdf$Count), ]
+  
+  sdf$GSM <- factor(sdf$GSM, levels = cdf$GSM)
+  cdf$GSM <- factor(cdf$GSM, levels = cdf$GSM)
+  
+  
+  g2 <- ggplot(sdf, aes(GSM, Ratio, fill = Celltype)) +
+    geom_bar(stat = "identity", width = 1) +
+    scale_fill_manual(values = colorBlindGrey8[1:7]) +
+    theme_minimal() +
+    theme(axis.text.x = element_blank(),
+          panel.grid = element_blank()) +
+    labs(x = "71 GSM ID ordered by ranked cell count",
+         fill = "Celltype\n  n=71")
+  
+  g3 <- ggplot(cdf, aes(GSM, Count, group = 1)) +
+    geom_line(linewidth = 1.5) +
+    scale_y_continuous(trans = "log10") +
+    theme_minimal() +
+    theme(axis.text.x = element_blank(),
+          panel.grid = element_blank(),
+          axis.title.x = element_blank()) +
+    ylab("Cell count")
+  
+  g4 <- (g3 / g2 / plot_spacer()) + plot_layout(heights = c(1, 2, 0.1))
+  g6 <- (g0 / plot_spacer()) + plot_layout(heights = c(3, 0.1))
+  g5 <- (g1 / plot_spacer()) + plot_layout(heights = c(3, 0.1))
+  
+  g6|g5|g4
+}
+
+
+
+sctype_violin <- function(d) {
+  
+  d$Celltype[d$Celltype == "Oligodendrocyte precursor cells"] <- "OPC"
+  d$Celltype[d$Celltype == "Microglial cells"] <- "MG"
+  d$Celltype[d$Celltype == "GABAergic neurons"] <- "IN"
+  d$Celltype[d$Celltype == "Glutamatergic neurons"] <- "EN"
+  d$Celltype[d$Celltype == "Oligodendrocytes"] <- "ODC"
+  d$Celltype[d$Celltype == "Endothelial cells"] <- "EC"
+  d$Celltype[d$Celltype == "Astrocytes"] <- "AST"
+  
+  d$Cell[d$Cell == "Oligodendrocyte precursor cells"] <- "OPC"
+  d$Cell[d$Cell == "Microglial cells"] <- "MG"
+  d$Cell[d$Cell == "GABAergic neurons"] <- "IN"
+  d$Cell[d$Cell == "Glutamatergic neurons"] <- "EN"
+  d$Cell[d$Cell == "Oligodendrocytes"] <- "ODC"
+  d$Cell[d$Cell == "Endothelial cells"] <- "EC"
+  d$Cell[d$Cell == "Astrocytes"] <- "AST"
+  
+  
+  df <- d %>% filter(Celltype %in% c("IN", "EN", "OPC", "AST", "MG", "ODC", "EC") & 
+                       Cell %in% c("IN", "EN", "OPC", "AST", "MG", "ODC", "EC"))
+  
+  s <- df %>% group_by(Celltype, Cell) %>%
+    summarise(len = length(unique(GSM)))
+  s <- s %>% group_by(Celltype) %>% summarise(n = paste0("n=", max(len))) # min and max were same
+  label <- paste0(s$Celltype, "\n", s$n)
+  label <- label[c(3, 4, 7, 1, 5, 6, 2)]
+  
+  df$Cell <- factor(df$Cell, levels = c("EN", "IN", "OPC", "AST", "MG", "ODC", "EC"))
+  df$Celltype <- factor(df$Celltype, levels = c("EN", "IN", "OPC", "AST", "MG", "ODC", "EC"))
+  
+  
+  set.seed(42)
+  ggplot(df, 
+         aes(y = ScType_score, fill = Celltype)) +
+    geom_abline(slope = 0, intercept = 0, linewidth = 0.5, color = "gray30") +
+    geom_jitter(aes(0.8), width = 0.15, size = 0.05, alpha = 0.5) +
+    geom_violin(aes(0.3), scale = "width", linewidth = 0.1, width = 0.5) +
+    scale_fill_manual(values = colorBlindGrey8,
+                      label = label) +
+    theme_classic() +
+    scale_x_continuous(expand = expansion(mult = c(0.2, 0.2)),
+                       position = "top") +
+    scale_y_continuous(breaks = seq(-5, 25, 5)) +
+    theme(axis.text.x = element_blank(),
+          panel.grid.minor = element_blank(),
+          panel.grid.major.x = element_blank()) +
+    facet_grid(Celltype~Cell, scales = "free_y", space='free_x', switch = "y") +
+    theme(strip.placement = "outside", legend.position = "top",
+          axis.line.x = element_blank(), axis.ticks.x = element_blank(),
+          strip.background = element_rect(color = NA)) +
+    labs(x = "Target celltype", y = "Median ScType score in identified celltype")
+}
+
+
+
+marker_violin <- function(d, target_celltype = c("Microglia", "Astrocytes", "Oligodendrocytes")) {
+  
+  d$Celltype <- target_celltype[
+    match(d$Celltype, unique(d$Celltype))
+  ]
+  d$Cell <- target_celltype[
+    match(d$Cell, unique(d$Cell))
+  ]
+  
+  d <- d[!is.na(d$Count), ]
+  
+  s <- d %>% group_by(Celltype, Gene) %>%
+    summarise(len = length(unique(GSM)))
+  s <- s %>% group_by(Celltype) %>% summarise(n = paste0("\nn=", min(len), "~", max(len)))
+  label <- paste0(s$Celltype, s$n)
+  
+  ggplot(d, aes(reorder(Gene, -Count), Count, fill = Celltype)) +
+    geom_violin(scale = "width", linewidth = 0.1) +
+    scale_fill_manual(values = colorBlindGrey8[4:6],
+                      label = label) +
+    theme_minimal() +
+    scale_y_continuous(trans = "log10", expand = expansion(mult = c(0, 0))) +
+    theme(axis.text.x = element_text(angle = 90, hjust = 1, size = 8, vjust = 0.5),
+          panel.grid.minor = element_blank(),
+          panel.grid.major.x = element_blank()) +
+    facet_grid(Celltype~paste0(Cell, " markers"), scales = "free_x", space='free', switch = "y") +
+    theme(strip.placement = "outside", legend.position = "top",
+          axis.title.x = element_blank()) +
+    labs(y = "Median normalized count")
+}
+
+
+
+
+check_ddqc_sctype_quality <- function(d_before, d_after) {
+  
+  d_before$Celltype <- "Unknown"
+  d_before$Celltype[colnames(d2)] <- as.character(d_after$After_DDQC_Brain)
+  
+  d_before$Celltype[d_before$Celltype == "Oligodendrocyte precursor cells"] <- "OPC"
+  d_before$Celltype[d_before$Celltype == "Microglial cells"] <- "MG"
+  d_before$Celltype[d_before$Celltype == "GABAergic neurons"] <- "IN"
+  d_before$Celltype[d_before$Celltype == "Glutamatergic neurons"] <- "EN"
+  d_before$Celltype[d_before$Celltype == "Oligodendrocytes"] <- "ODC"
+  d_before$Celltype[d_before$Celltype == "Astrocytes"] <- "AST"
+  d_before$Celltype[d_before$Celltype == "Endothelial cells"] <- "EC"
+  d_before$Celltype[d_before$Celltype == "Mature neurons"] <- "Mature\nneurons"
+  d_before$Celltype[d_before$Celltype == "Immune system cells"] <- "Immune system\ncells"
+  
+  
+  colors   <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E69F00",
+                "#F0E442", "purple", "gray30")
+  d_before$Celltype <- factor(d_before$Celltype, levels = c("EN", "IN", "OPC", "AST", "MG", "ODC", "EC",
+                                              "Mature\nneurons", "Immune system\ncells", "Unknown"))
+  
+  g1 <- DimPlot.filter(d_before, size = 0.1, cluster = "Celltype", label = T, label.cluster = "seurat_clusters", 
+                       color = colors, label.size = 3)
+  
+  
+  g2 <- segmented.violin.QC(d_before, "mt", fill.cluster = "Celltype", fill.color = colors)
+  g3 <- segmented.violin.QC(d_before, "Rps", fill.cluster = "Celltype", fill.color = colors) +
+    theme(axis.title.x = element_blank(), 
+          axis.text = element_blank(),
+          strip.text.x = element_blank())
+  g4 <- segmented.violin.QC(d_before, "Rpl", fill.cluster = "Celltype", fill.color = colors) +
+    theme(axis.title.x = element_blank(), 
+          axis.text = element_blank(),
+          strip.text.x = element_blank())
+  
+  
+  
+  d_after$Celltype <- "Unknown"
+  d_after$Celltype[d_after$After_DDQC_Brain == "Oligodendrocyte precursor cells"] <- "OPC"
+  d_after$Celltype[d_after$After_DDQC_Brain == "Microglial cells"] <- "MG"
+  d_after$Celltype[d_after$After_DDQC_Brain == "Astrocytes"] <- "AST"
+  d_after$Celltype[d_after$After_DDQC_Brain == "GABAergic neurons"] <- "IN"
+  d_after$Celltype[d_after$After_DDQC_Brain == "Glutamatergic neurons"] <- "EN"
+  d_after$Celltype[d_after$After_DDQC_Brain == "Oligodendrocytes"] <- "ODC"
+  d_after$Celltype[d_after$After_DDQC_Brain == "Endothelial cells"] <- "EC"
+  d_after$Celltype[d_after$After_DDQC_Brain == "Mature neurons"] <- "Mature\nneurons"
+  d_after$Celltype[d_after$After_DDQC_Brain == "Immune system cells"] <- "Immune system\ncells"
+  
+  d_after$Celltype <- factor(d_after$Celltype, levels = c("EN", "IN", "OPC", "Astrocytes", "Microglia", "ODC", "EC",
+                                                "Mature\nneurons", "Immune system\ncells", "Unknown"))
+  
+  g5 <- DimPlot(d_after, pt.size = 0.01, group.by = "Celltype", cols = colors, label = T, repel = T, alpha = 0.25) +
+    theme_classic() + theme(legend.position = "", plot.title = element_blank()) +
+    labs(x = "UMAP1", y = "UMAP2")
+  
+  
+  (g1 | (g3 / g4 / g2) | g5) + plot_layout(widths = c(0.95, 2, 1))
+}
+
+
+
 

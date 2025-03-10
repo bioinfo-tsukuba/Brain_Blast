@@ -52,6 +52,44 @@ ggsave(paste0("figure/1_data_curation/", "3_GSM_count_WT_AD_Sankey_arrow.png"),
 
 
 
+d <- read.csv("data/figure_data/1_dataset_curation/3_dataset_count_step_by_step.csv")
+
+s0_count <- d$Count[d$Class == "GSE" & d$Step == "Step 0"]
+s1_count <- d$Count[d$Class == "GSE" & d$Step == "Step 1"]
+s2_count <- d$Count[d$Class == "GSE" & d$Step == "Step 2"]
+s3_count <- d$Count[d$Class == "GSE" & d$Step == "Step 3"]
+
+
+SankeyArrow(c(s0_count, s0_count - s1_count, s1_count - s2_count, s2_count - s3_count, s3_count),
+            c("All GSE\n", "Not mouse, RNA ", "No RNA, cortex\n", "Not 10X, cortex\n", "Target "))
+
+ggsave(paste0("figure/1_data_curation/", "3_GSE_count_step_by_step.pdf"),
+       width = 7.6, height = 3)
+ggsave(paste0("figure/1_data_curation/", "3_GSE_count_step_by_step.png"),
+       width = 7.6, height = 3)
+
+
+
+
+
+
+d <- read.csv("data/figure_data/1_dataset_curation/3_dataset_count_step_by_step.csv")
+
+s0_count <- d$Count[d$Class == "GSM" & d$Step == "Step 0"]
+s1_count <- d$Count[d$Class == "GSM" & d$Step == "Step 1"]
+s2_count <- d$Count[d$Class == "GSM" & d$Step == "Step 2"]
+s3_count <- d$Count[d$Class == "GSM" & d$Step == "Step 3"]
+
+
+SankeyArrow(c(s1_count, s1_count - s2_count, s2_count - s3_count, s3_count),
+            c("Mouse, RNA\n", "No RNA, cortex\n", "Not 10X, cortex\n", "Target "))
+
+ggsave(paste0("figure/1_data_curation/", "3_GSM_count_step1_to_step3.pdf"),
+       width = 6, height = 3)
+ggsave(paste0("figure/1_data_curation/", "3_GSM_count_step1_to_step3.png"),
+       width = 6, height = 3)
+
+
 
 d <- read.csv("data/metadata/1_dataset_curation/0_10X_mouse_cortex.csv")
 f <- list.files("~/brain_blast/All_seurat_object")
@@ -148,7 +186,6 @@ ggsave(paste0("figure/1_data_curation/", "0_WT_GSM_count_experimental_model_bar_
 
 
 
-
 d <- read.csv("data/metadata/1_dataset_curation/0_10X_mouse_cortex.csv")
 f <- list.files("~/brain_blast/All_seurat_object")
 gsm <- unlist(lapply(strsplit(f, "_"), function(x) x[2]))
@@ -173,11 +210,21 @@ ggsave(paste0("figure/1_data_curation/", "0_AD_GSM_count_experimental_model_bar_
 ggsave(paste0("figure/1_data_curation/", "0_AD_GSM_count_experimental_model_bar_plot.png"),
        width = 6.36, height = 3.7)
 
+a$weeks_old <- as.numeric(a$weeks_old)
+ggplot(a, aes(weeks_old, fill = genotype)) +
+  geom_histogram(color = "black", linewidth = 0.25) +
+  theme_minimal() +
+  theme(legend.position = "top", 
+        legend.text = element_text(size = 5), 
+        legend.title = element_blank(),
+        legend.key.size = unit(0.5, 'line'),
+        panel.grid.minor.y = element_blank()) +
+  ylab("GSM count")
 
-
-
-
-
+ggsave(paste0("figure/1_data_curation/", "0_AD_GSM_age_genotype_histogram.pdf"),
+       width = 7.6, height = 2.5)
+ggsave(paste0("figure/1_data_curation/", "0_AD_GSM_age_genotype_histogram.png"),
+       width = 7.6, height = 2.5)
 
 
 
