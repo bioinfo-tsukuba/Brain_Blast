@@ -1,71 +1,6 @@
-library(lme4)
-library(dplyr)
-library(tidyverse)
-
-library(foreach)
-library(doParallel)
 
 
-# for microglia
-
-setwd("~/brain_blast/folder_for_paper/analysis/data/4_glmm_all_glia")
-l <- readRDS("4_1_microglia_pseudobulk_list.rds")
-
-d <- l$pseudo.count
-m <- l$metadata
-
-m$Age <- c(0, 1)[1 + 1 * (m$weeks_old > 30)]
-output1 <- Age_Model(d, m)
-
-m$Age <- m$weeks_old
-output2 <- Age_Model(d, m)
-
-write.csv(output1, "4_2_microglia_binarized_Age_Model.csv", row.names = F)
-write.csv(output2, "4_2_microglia_Weeks_old_Model.csv", row.names = F)
-
-
-
-# for astrocyte
-
-setwd("~/brain_blast/folder_for_paper/analysis/data/4_glmm_all_glia")
-l <- readRDS("4_1_astrocyte_pseudobulk_list.rds")
-
-d <- l$pseudo.count
-m <- l$metadata
-
-m$Age <- c(0, 1)[1 + 1 * (m$weeks_old > 30)]
-output1 <- Age_Model(d, m)
-
-m$Age <- m$weeks_old
-output2 <- Age_Model(d, m)
-
-write.csv(output1, "4_2_astrocyte_binarized_Age_Model.csv", row.names = F)
-write.csv(output2, "4_2_astrocyte_Weeks_old_Model.csv", row.names = F)
-
-
-
-# for oligodendrocyte
-
-setwd("~/brain_blast/folder_for_paper/analysis/data/4_glmm_all_glia")
-l <- readRDS("4_1_oligodendrocyte_pseudobulk_list.rds")
-
-d <- l$pseudo.count
-m <- l$metadata
-
-m$Age <- c(0, 1)[1 + 1 * (m$weeks_old > 30)]
-output1 <- Age_Model(d, m)
-
-m$Age <- m$weeks_old
-output2 <- Age_Model(d, m)
-
-write.csv(output1, "4_2_oligodendrocyte_binarized_Age_Model.csv", row.names = F)
-write.csv(output2, "4_2_oligodendrocyte_Weeks_old_Model.csv", row.names = F)
-
-
-
-
-
-Age_Model <- function(d, m) {
+Age_Model_nb <- function(d, m) {
   disp.genes <- apply(d, 1, function(x){
     (var(x, na.rm=TRUE)-mean(x, na.rm=TRUE))/(mean(x, na.rm=TRUE)**2)
   })
@@ -100,7 +35,7 @@ Age_Model <- function(d, m) {
                         
                         # Extract coefficients
                         c <- coefficients(s)[-1, c(1, 4)]
-                        c <- matrix(c, nrow = 1, dimnames = list(i, paste0(rep(c("E_", "P_"), each = 3), rep(c("Younger", "WT", "Younger:WT"), 2))))
+                        c <- matrix(c, nrow = 1, dimnames = list(i, paste0(rep(c("E_", "P_"), each = 3), rep(c("Age", "WT", "Age:WT"), 2))))
                         
                         # Extract AIC
                         a <- t(as.matrix(s$AICtab))

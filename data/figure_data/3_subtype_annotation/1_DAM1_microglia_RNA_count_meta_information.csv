@@ -1,4 +1,4 @@
-"GreenGS_Microglial_cells","GSM","GSE","nCell","nCount_RNA","nFeature_RNA","mt.percent","Rps.percent","Rpl.percent","weeks_old","sex","model"
+"Celltype","GSM","GSE","nCell","nCount_RNA","nFeature_RNA","mt.percent","Rps.percent","Rpl.percent","weeks_old","sex","model"
 "DAM1","GSM3904816","GSE133283",221,3995,1663,0.753734411401946,3.95859814781188,4.62541704579921,9,"female","WT"
 "Homeostatic","GSM3904816","GSE133283",209,4646,1936,0.564681724845996,2.86995515695067,3.66280635604632,9,"female","WT"
 "Unknown","GSM3904816","GSE133283",154,1397.5,793,0.71328454304255,0.823353293413174,1.20993242531064,9,"female","WT"

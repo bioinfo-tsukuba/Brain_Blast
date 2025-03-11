@@ -12,6 +12,9 @@ STEP <- 3
 
 
 setwd("~/Projects/Brain_Blast")
+source(paste0("code/function/", sub.project, "/", STEP, "_function_analysis.R"))
+
+
 
 metadata <- read.csv(paste0("data/metadata/1_dataset_curation/0_10X_mouse_cortex.csv"))
 metadata$weeks_old <- as.numeric(metadata$weeks_old)
@@ -22,8 +25,7 @@ colnames(d)[1] <- "Celltype"
 d$sex[d$sex == "unspecified"] <- "Unknown"
 d$scsn <- metadata$cell_or_nuclei[match(d$GSM, metadata$GSM)]
 
-target.cells <- c("Astrocytes", "Microglial cells", "Oligodendrocyte precursor cells",
-                  "Oligodendrocytes", "Endothelial cells", "GABAergic neurons", "Glutamatergic neurons")
+target.cells <- c("Microglial cells", "Astrocytes", "Oligodendrocytes")
 
 d <- d %>% filter(Celltype %in% c("Microglial cells", "Astrocytes", "Oligodendrocytes")) %>%
   mutate(filter = sum(target.cells %in% Celltype) == length(target.cells)) %>%

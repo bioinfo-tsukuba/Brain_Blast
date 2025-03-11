@@ -1,4 +1,4 @@
-"GreenGS_Oligodendrocytes","GSM","GSE","nCell","nCount_RNA","nFeature_RNA","mt.percent","Rps.percent","Rpl.percent","weeks_old","sex","model"
+"Celltype","GSM","GSE","nCell","nCount_RNA","nFeature_RNA","mt.percent","Rps.percent","Rpl.percent","weeks_old","sex","model"
 "Int.4","GSM3904817","GSE133283",14,7285,2556,1.05853830918125,2.06909655451275,2.51508941733221,9,"female","WT"
 "Int.6","GSM3904817","GSE133283",13,6844,2383,1.15869017632242,2.00291815890702,2.49258811902932,9,"female","WT"
 "Oli.2","GSM3904817","GSE133283",18,7109.5,2473.5,1.12326327594442,2.00505875020707,2.60387039377326,9,"female","WT"

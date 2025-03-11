@@ -1153,7 +1153,7 @@ marker_violin <- function(d, target_celltype = c("Microglia", "Astrocytes", "Oli
 check_ddqc_sctype_quality <- function(d_before, d_after) {
   
   d_before$Celltype <- "Unknown"
-  d_before$Celltype[colnames(d2)] <- as.character(d_after$After_DDQC_Brain)
+  d_before$Celltype[colnames(d_after)] <- as.character(d_after$After_DDQC_Brain)
   
   d_before$Celltype[d_before$Celltype == "Oligodendrocyte precursor cells"] <- "OPC"
   d_before$Celltype[d_before$Celltype == "Microglial cells"] <- "MG"

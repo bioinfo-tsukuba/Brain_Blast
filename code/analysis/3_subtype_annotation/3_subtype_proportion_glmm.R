@@ -17,14 +17,14 @@ source(paste0("code/function/", sub.project, "/", STEP, "_function_analysis.R"))
 metadata <- read.csv(paste0("data/metadata/1_dataset_curation/0_10X_mouse_cortex.csv"))
 metadata$weeks_old <- as.numeric(metadata$weeks_old)
 
-d <- read.csv(paste0("data/figure_data/", sub.project, "/1_sub_microglia_RNA_count_meta_information.csv"))
+d <- read.csv(paste0("data/figure_data/", sub.project, "/1_DAM1_microglia_RNA_count_meta_information.csv"))
 output.list <- proportion_glmm(d, metadata, "DAM1")
 saveRDS(output.list, paste0("data/figure_data/", sub.project, "/", STEP, "_DAM1_microglia_proportion_change_over_time.rds"))
 
 
 
 
-d <- read.csv(paste0("data/figure_data/", sub.project, "/1_sub_astrocyte_RNA_count_meta_information.csv"))
+d <- read.csv(paste0("data/figure_data/", sub.project, "/1_GFAP-low_astrocyte_RNA_count_meta_information.csv"))
 output.list <- proportion_glmm(d, metadata, "GFAP-low")
 saveRDS(output.list, paste0("data/figure_data/", sub.project, "/", STEP, "_GFAP-low_astrocyte_proportion_change_over_time.rds"))
 
@@ -33,7 +33,7 @@ saveRDS(output.list, paste0("data/figure_data/", sub.project, "/", STEP, "_Int1_
 
 
 
-d <- read.csv(paste0("data/figure_data/", sub.project, "/1_sub_oligodendrocyte_RNA_count_meta_information.csv"))
+d <- read.csv(paste0("data/figure_data/", sub.project, "/1_Int1_oligodendrocyte_RNA_count_meta_information.csv"))
 output.list <- proportion_glmm(d, metadata, "Int.1")
 saveRDS(output.list, paste0("data/figure_data/", sub.project, "/", STEP, "_Int1_oligodendrocyte_proportion_change_over_time.rds"))
 

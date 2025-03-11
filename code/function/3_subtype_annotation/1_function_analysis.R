@@ -80,7 +80,7 @@ return_target_glia_path <- function(glia = NULL) {
   }
   path.list <- list(`Microglial cells` = "~/brain_blast/All_microglia",
                     Astrocytes = "~/brain_blast/All_astrocyte",
-                    Oligodendrocyte = "~/brain_blast/All_oligodendrocyte")
+                    Oligodendrocytes = "~/brain_blast/All_oligodendrocyte")
   
   if (!(glia %in% names(path.list))) {
     stop(paste0("not correct glia name. it should be one of the followings: '", paste(names(path.list), collapse = "', '"), "'"))
@@ -92,8 +92,8 @@ return_target_glia_path <- function(glia = NULL) {
 
 
 summarize_metadata <- function(single.cell.metadata, dataset.metadata, glia) {
-  paste0("GreenGS_", gsub(" ", "_", glia))
-  single.cell.metadata$Celltype <- single.cell.metadata[[annotation.column]][, 1]
+  annotation.column <- paste0("GreenGS_", gsub(" ", "_", glia))
+  single.cell.metadata$Celltype <- single.cell.metadata[[annotation.column]]
   
   single.cell.metadata <- single.cell.metadata %>% group_by(Celltype) %>%
     summarise(GSM = unique(GSM),
@@ -158,53 +158,55 @@ create_subglial_median_pseudobulk_count_list <- function(seurat_object, glia, ta
     names(pseudo.count2) <- target_genes
     
     d1 <- seurat_object[, seurat_object[[annotation.column]][, 1] == target_celltype]
+    d2 <- seurat_object[, seurat_object[[annotation.column]][, 1] != target_celltype] # for other sub glia
     
-    log.norm.count <- d1@assays[["RNA"]]@data
-    count <- apply(log.norm.count, 1, median)
-    count <- exp(count)
-    
-    pseudo.count[names(count)] <- count
-    
-    pseudo.df <- as.matrix(pseudo.count)
-    colnames(pseudo.df) <- target_celltype
-    
-    
-    pseudo.df.sub <- as.data.frame(pseudo.df[marker.genes$Gene, ])
-    colnames(pseudo.df.sub) <- "Count"
-    pseudo.df.sub <- cbind(pseudo.df.sub, marker.genes)
-    rownames(pseudo.df.sub) <- 1:nrow(pseudo.df.sub)
-    pseudo.df.sub$Celltype <- target_celltype
-    pseudo.df.sub$GSM <- unique(seurat_object$GSM)
-    
-    
-    # for other than GFAP-low
-    
-    d2 <- seurat_object[, seurat_object[[annotation.column]][, 1] != target_celltype]
-    
-    log.norm.count <- d2@assays[["RNA"]]@data
-    count <- apply(log.norm.count, 1, median)
-    count <- exp(count)
-    
-    pseudo.count2[names(count)] <- count
-    
-    pseudo.df2 <- as.matrix(pseudo.count2)
-    colnames(pseudo.df2) <- paste0("non ", target_celltype)
-    
-    pseudo.df.sub2 <- as.data.frame(pseudo.df2[marker.genes$Gene, ])
-    colnames(pseudo.df.sub2) <- "Count"
-    pseudo.df.sub2 <- cbind(pseudo.df.sub2, marker.genes)
-    rownames(pseudo.df.sub2) <- 1:nrow(pseudo.df.sub2)
-    pseudo.df.sub2$Celltype <- paste0("non ", target_celltype)
-    pseudo.df.sub2$GSM <- unique(seurat_object$GSM)
-    
-    
-    # merge pseudo bulk data
-    pseudo.df <- cbind(pseudo.df, pseudo.df2)
-    pseudo.df.sub <- rbind(pseudo.df.sub, pseudo.df.sub2)
-    
-    pseudo.df.sub <- subset(pseudo.df.sub, !is.na(Count))
-    
-    return(list(pseudobulk_all_gene = pseudo.df, paseudpobulk_marker_gene = pseudo.df.sub))
+    if (nrow(d1) > 30 & nrow(d2) > 30) {
+      log.norm.count <- d1@assays[["RNA"]]@data
+      count <- apply(log.norm.count, 1, median)
+      count <- exp(count)
+      
+      pseudo.count[names(count)] <- count
+      
+      pseudo.df <- as.matrix(pseudo.count)
+      colnames(pseudo.df) <- target_celltype
+      
+      
+      pseudo.df.sub <- as.data.frame(pseudo.df[marker.genes$Gene, ])
+      colnames(pseudo.df.sub) <- "Count"
+      pseudo.df.sub <- cbind(pseudo.df.sub, marker.genes)
+      rownames(pseudo.df.sub) <- 1:nrow(pseudo.df.sub)
+      pseudo.df.sub$Celltype <- target_celltype
+      pseudo.df.sub$GSM <- unique(seurat_object$GSM)
+      
+      
+      
+      log.norm.count <- d2@assays[["RNA"]]@data
+      count <- apply(log.norm.count, 1, median)
+      count <- exp(count)
+      
+      pseudo.count2[names(count)] <- count
+      
+      pseudo.df2 <- as.matrix(pseudo.count2)
+      colnames(pseudo.df2) <- paste0("non ", target_celltype)
+      
+      pseudo.df.sub2 <- as.data.frame(pseudo.df2[marker.genes$Gene, ])
+      colnames(pseudo.df.sub2) <- "Count"
+      pseudo.df.sub2 <- cbind(pseudo.df.sub2, marker.genes)
+      rownames(pseudo.df.sub2) <- 1:nrow(pseudo.df.sub2)
+      pseudo.df.sub2$Celltype <- paste0("non ", target_celltype)
+      pseudo.df.sub2$GSM <- unique(seurat_object$GSM)
+      
+      
+      # merge pseudo bulk data
+      pseudo.df <- cbind(pseudo.df, pseudo.df2)
+      pseudo.df.sub <- rbind(pseudo.df.sub, pseudo.df.sub2)
+      
+      pseudo.df.sub <- subset(pseudo.df.sub, !is.na(Count))
+      
+      return(list(pseudobulk_all_gene = pseudo.df, paseudpobulk_marker_gene = pseudo.df.sub))
+    } else {
+      return(NULL)
+    }
   } else {
     return(NULL)
   }

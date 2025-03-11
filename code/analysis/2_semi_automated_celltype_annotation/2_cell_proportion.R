@@ -84,9 +84,8 @@ write.csv(meta1, paste0("data/figure_data/", sub.project, "/", STEP, "_celltype_
 write.csv(meta3, paste0("data/figure_data/", sub.project, "/", STEP, "_pseudocount_marker_genes.csv"), row.names = F)
 
 
-setwd("~/brain_blast/folder_for_paper/analysis/data/2_semi_automated_celltype_annotation")
 saveRDS(metalist2, paste0("data/processed_data/", sub.project, "/", STEP, "_celltype_median_sctype_score.rds"))
-saveRDS(pseudobulk.list, paste0("data/processed_data/", sub.project, "/", STEP, "_celltype_median_count.rds"))
+saveRDS(pseudobulk.list, paste0("data/processed_data/", sub.project, "/", STEP, "_all_celltype_median_count.rds"))
 
 
 m <- readRDS(paste0("data/processed_data/", sub.project, "/", STEP, "_celltype_median_sctype_score.rds"))

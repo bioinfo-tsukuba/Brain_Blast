@@ -1,32 +1,3 @@
-setwd("~/brain_blast/folder_for_paper/metadata")
-genes <- read.csv("reference_genes.csv", row.names = 1)
-genes <- genes$x
-
-
-setwd("~/brain_blast/folder_for_paper/metadata")
-metadata <- read.csv("3_all_criteria_true_datasets.csv")
-metadata$weeks_old <- as.numeric(metadata$weeks_old)
-metadata$sex[metadata$sex == "unspecified"] <- "Unknown"
-
-
-setwd("~/brain_blast/folder_for_paper/analysis/data/2_semi_automated_celltype_annotation")
-
-d <- readRDS("2_2_celltype_median_count.rds")
-
-# for microglia
-pm <- pseudo.bulk.list(d, "Microglial cells", genes, metadata)
-pa <- pseudo.bulk.list(d, "Astrocytes", genes, metadata)
-po <- pseudo.bulk.list(d, "Oligodendrocytes", genes, metadata)
-
-
-setwd("~/brain_blast/folder_for_paper/analysis/data/4_glmm_all_glia")
-saveRDS(pm, "4_1_microglia_pseudobulk_list.rds")
-saveRDS(pa, "4_1_astrocyte_pseudobulk_list.rds")
-saveRDS(po, "4_1_oligodendrocyte_pseudobulk_list.rds")
-
-
-
-
 
 pseudo.bulk.list <- function(d, target.cells, genes, metadata) {
   l <- do.call(cbind, lapply(d, function(x) {
@@ -57,5 +28,4 @@ pseudo.bulk.list <- function(d, target.cells, genes, metadata) {
   
   return(list(pseudo.count = l, metadata = m))
 }
-
 

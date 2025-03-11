@@ -61,30 +61,32 @@ create_glial_median_pseudobulk_count_list <- function(seurat_object, target_cell
         
         ss <- subset(s, After_DDQC_Brain == cells)
         
-        log.norm.count <- ss@assays[["RNA"]]@data
-        count <- apply(log.norm.count, 1, median)
-        count <- exp(count)
-        
-        pseudo.count[names(count)] <- count
-        
-        df <- as.matrix(pseudo.count)
-        colnames(df) <- cells
-        
-        df.sub <- as.data.frame(df[marker.genes$Gene, ])
-        colnames(df.sub) <- "Count"
-        df.sub <- cbind(df.sub, marker.genes)
-        rownames(df.sub) <- 1:nrow(df.sub)
-        df.sub$Celltype <- cells
-        df.sub$GSM <- unique(seurat_object$GSM)
-        
-        if (counter == 0) {
-          pseudo.df <- df
-          pseudo.df.sub <- df.sub
-        } else {
-          pseudo.df <- cbind(pseudo.df, df)
-          pseudo.df.sub <- rbind(pseudo.df.sub, df.sub)
+        if (nrow(ss) > 30) { 
+          log.norm.count <- ss@assays[["RNA"]]@data
+          count <- apply(log.norm.count, 1, median)
+          count <- exp(count)
+          
+          pseudo.count[names(count)] <- count
+          
+          df <- as.matrix(pseudo.count)
+          colnames(df) <- cells
+          
+          df.sub <- as.data.frame(df[marker.genes$Gene, ])
+          colnames(df.sub) <- "Count"
+          df.sub <- cbind(df.sub, marker.genes)
+          rownames(df.sub) <- 1:nrow(df.sub)
+          df.sub$Celltype <- cells
+          df.sub$GSM <- unique(seurat_object$GSM)
+          
+          if (counter == 0) {
+            pseudo.df <- df
+            pseudo.df.sub <- df.sub
+          } else {
+            pseudo.df <- cbind(pseudo.df, df)
+            pseudo.df.sub <- rbind(pseudo.df.sub, df.sub)
+          }
+          counter <- counter + 1
         }
-        counter <- counter + 1
       }
     }
   }
