@@ -3,7 +3,7 @@
 ## Overview
 This study focus is connect glial transcriptomic profiles and mouse metadata 
 
-<img src="image/0_GFAP-low_FC_GO_network.gif" alt="Figure 1" width="48%"> 
+<img src="image/0_graphical_abstract.png" alt="Figure 1" width="96%"> 
 
 The [Google Drive](https://drive.google.com/drive/u/1/folders/1viGr-zKJfxd4XX0qW3RDQldQL1XAYzpo) contains research records. Below are links to documents summarizing the study trajectories:
 
