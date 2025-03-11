@@ -21,4 +21,6 @@ saveRDS(result, paste0("data/processed_data/", sub.project, "/", STEP, "_GFAP-lo
 list <- create_edge_node_list(result)
 
 write.csv(list$node_df, paste0("data/figure_data/", sub.project, "/", STEP, "_GFAP-low_FC_GO_node.csv"), row.names = F)
-write.csv(list$edge_df, paste0("data/figure_data/", sub.project, "/", STEP, "_GFAP-low_FC_GO_edde.csv"), row.names = F)
+write.csv(list$edge_df, paste0("data/figure_data/", sub.project, "/", STEP, "_GFAP-low_FC_GO_edge.csv"), row.names = F)
+
+

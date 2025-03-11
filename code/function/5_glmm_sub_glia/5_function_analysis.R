@@ -1,7 +1,7 @@
 
 
 
-GO_genes_jaccard_to_ricci_network <- function(ego, background.gene.pvalue = 0.01, highlight.gene.qvalue = 0.05,
+GO_genes_jaccard_to_ricci_network <- function(ego, background.gene.pvalue = 0.01,
                                               total_iteration = 500, initial_surgery_threshold = 0.4, dt = 0.1, surgery_step = 5) {
   ego <- ego@result
   ego <- subset(ego, pvalue < background.gene.pvalue)
