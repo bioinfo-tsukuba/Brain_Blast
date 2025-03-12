@@ -1,0 +1,17 @@
+# to avoid export data which are typically huge
+data/original_data
+
+# to avoid export data which are typically huge
+data/processed_data
+
+# as pdf is not viewed in github
+*.pdf
+
+# to avoid share automated git command which may include private information
+git_auto.sh
+
+# as it is typically large
+*.rds
+
+# messy data
+report/*/data/
