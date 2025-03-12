@@ -21,7 +21,7 @@ get_GSM_data_description <- function(paper_list_using_mice_RNA) {
     descriptions <- unlist(x)
     
     dummy_list[names(x)] <- descriptions
-    return(l)
+    return(dummy_list)
   }))
   
   df <- as.data.frame(t(df))

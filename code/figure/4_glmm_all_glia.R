@@ -4,11 +4,65 @@ library(sjPlot)
 # install.packages("glmmTMB")
 library(glmmTMB)
 
+library(patchwork)
+library(ggplot2)
+library(igraph)
+
+install.packages("ggVennDiagram")
+library(ggVennDiagram)
+install.packages("ggtext")
+library(ggtext)
+
+
+
 
 sub.project <- "4_glmm_all_glia"
 
 setwd("~/Projects/Brain_Blast")
 source("code/function/figure_function.R")
+
+
+
+
+glmm_summary_list <- readRDS(paste0("data/figure_data/", sub.project, "/5_astrocyte_glmm_significant_gene_function.rds"))
+
+integrate_venn_heatmap(glmm_summary_list, width.layout = c(1, 1, 5))
+
+ggsave(paste0("figure/", sub.project, "/5_astrocyte_glmm_venn_heatmap.png"),
+       width = 12.9, height = 2.9)
+ggsave(paste0("figure/", sub.project, "/5_astrocyte_glmm_venn_heatmap.pdf"),
+       width = 12.9, height = 2.9)
+
+
+
+
+glmm_summary_list <- readRDS(paste0("data/figure_data/", sub.project, 
+                                    "/5_microglia_glmm_significant_gene_function.rds"))
+
+integrate_venn_heatmap(glmm_summary_list, width.layout = c(1, 1, 5))
+
+ggsave(paste0("figure/", sub.project, "/5_microglia_glmm_venn_heatmap.png"),
+       width = 12.9, height = 2.9)
+ggsave(paste0("figure/", sub.project, "/5_microglia_glmm_venn_heatmap.pdf"),
+       width = 12.9, height = 2.9)
+
+
+
+glmm_summary_list <- readRDS(paste0("data/figure_data/", sub.project, 
+                                    "/5_oligodendrocyte_glmm_significant_gene_function.rds"))
+
+integrate_venn_heatmap(glmm_summary_list, width.layout = c(1, 1, 5))
+
+ggsave(paste0("figure/", sub.project, "/5_oligodendrocyte_glmm_venn_heatmap.png"),
+       width = 12.9, height = 3.4)
+ggsave(paste0("figure/", sub.project, "/5_oligodendrocyte_glmm_venn_heatmap.pdf"),
+       width = 12.9, height = 3.4)
+
+
+
+
+
+
 
 
 genes <- c("Bmpr1b", "Tox", "Egfr", "Vcl", "Cdh2", "Tcf7l2", "Znrf3")

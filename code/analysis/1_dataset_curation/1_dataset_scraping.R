@@ -17,9 +17,6 @@ source(paste0("code/function/", sub.project, "/", STEP, "_function_analysis.R"))
 
 
 
-setwd("~/brain_blast/folder_for_paper/metadata")
-folder <- "10x_mouse_cortex"
-
 # Define terms related to papers you want to investigate
 and_terms <- c("cortex", "single")
 or_terms <- list(c("sequencing", "transcriptome"))

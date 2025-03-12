@@ -804,21 +804,16 @@ plot_predict <- function(list, print.summary = T) {
 
 
 my_venn <- function(e, lp = "right") {
-  lab <- apply(e[, 2:4], 1, function(x) {
-    paste(c(paste0("A", c("", "*")[1 + 1 * (x[2] < 0.05)]),
-            paste0("W", c("", "*")[1 + 1 * (x[3] < 0.05)]),
-            paste0("I", c("", "*")[1 + 1 * (x[4] < 0.05)])),
-          collapse = "")
-  })
+  lab <- e$stat
   
   levels <- c("A*W*I*", "A*WI*", "AW*I*", "A*W*I", "AWI*", "AW*I", "A*WI")
   col <- c("#D55E00", "#0072B2", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#F0E442")
   
   num <- c(7, 4, 1, 2, 6, 3, 5)
   
-  p <- ggVennDiagram(list(Age = e$Gene[e$Q_Younger < 0.05], 
-                          WT = e$Gene[e$Q_WT < 0.05], 
-                          `Age:WT` = e$Gene[e$Q_Younger.WT < 0.05]),
+  p <- ggVennDiagram(list(Age = e$gene[e$Q_age < 0.05], 
+                          WT = e$gene[e$Q_WT < 0.05], 
+                          `Age:WT` = e$gene[e$Q_inter < 0.05]),
                      label_alpha = 0, edge_size = 0.25, label = "count",
                      label_size = 4, set_size = 3) +
     scale_fill_gradient(low = NA, high = NA) +
@@ -842,40 +837,87 @@ my_venn <- function(e, lp = "right") {
 
 
 
-
-my_heatmap <- function(df, e) {
-  
-  lab <- apply(e[, 2:4], 1, function(x) {
-    paste(c(paste0("A", c("", "*")[1 + 1 * (x[1] < 0.05)]),
-            paste0("W", c("", "*")[1 + 1 * (x[2] < 0.05)]),
-            paste0("I", c("", "*")[1 + 1 * (x[3] < 0.05)])),
-          collapse = "")
-  })
+my_heatmap <- function(pseudobulk.df, sub.df, split = F) {
   
   levels <- c("A*W*I*", "A*WI*", "AW*I*", "A*W*I", "AWI*", "AW*I", "A*WI", "AWI")
   col <- c("#D55E00", "#0072B2", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#F0E442")
   
-  e$stat <- lab
-  e$color <- col[match(e$stat, levels)]
+  # align gene and color 
+  sub.df$color <- col[match(sub.df$stat, levels)]
   
-  plot.df <- subset(df, Gene %in% e$Gene)
-  genes <- levels(plot.df$Gene)[levels(plot.df$Gene) %in% unique(plot.df$Gene)]
+  plot.df <- subset(pseudobulk.df, Gene %in% sub.df$gene)
+  genes <- levels(sub.df$gene)
   
-  colors <- e$color[match(e$Gene, genes)]
+  # align gene level and corresponding color
+  colors <- sub.df$color[match(genes, sub.df$gene)]
+  plot.df$Gene <- factor(plot.df$Gene, levels = genes)
   
   
-  ggplot(plot.df, 
-         aes(Gene, Celltype, fill = Scaled_count)) +
+  label_map <- setNames(
+    # Gene 名を <span style='color:...'>Gene名</span> で囲む
+    paste0("<span style='color:", colors, "'>", genes, "</span>"),
+    genes
+  )
+  
+  
+  g <- ggplot(plot.df, 
+         aes(Gene, Celltype, fill = Count)) +
     geom_tile() +
     theme_minimal() +
-    theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, color = colors, face = "bold.italic"),
+    scale_x_discrete(labels = label_map) +
+    theme(axis.text.x = element_markdown(angle = 90, hjust = 1, vjust = 0.5, face = "bold.italic"),
           plot.title = element_text(hjust = 0.5),
           axis.title.x = element_blank(),
           panel.grid = element_blank()) +
     scale_fill_viridis_c(option = "E", breaks = c(0, 1), labels = c("Min", "Max"),
-                         name = "Scaled mean\npseudo count") +
-    ggtitle(str_to_title(unique(e$Celltype)))
+                         name = "Scaled mean\npseudo count")
+  
+  if (split) {
+    g <- g + 
+      facet_grid(~Split.by, scales = "free_x", space = "free_x")
+  }
+  
+  return(g)
 }
+
+
+
+
+
+integrate_venn_heatmap <- function(glmm_summary_list, width.layout = c(1, 1, 3)) {
+  
+  g1 <- my_venn(glmm_summary_list$significant_genes, lp = "none")
+  g2 <- my_venn(glmm_summary_list$significant_specific_genes)
+  
+  
+  sub.df <- glmm_summary_list$significant_specific_genes
+  
+  gene.levels <- glmm_summary_list$Gene_function$Gene
+  gene.levels <- gene.levels[gene.levels %in% sub.df$gene]
+  gene.levels <- c(gene.levels, unique(sub.df$gene)[!(unique(sub.df$gene) %in% gene.levels)])
+  
+  sub.df$gene <- factor(sub.df$gene, levels = gene.levels)
+  gene.function <- glmm_summary_list$Gene_function
+  
+  pseudobulk.df <- glmm_summary_list$pseudobulk_df
+  pseudobulk.df$Split.by <- gene.function$Function[
+    match(pseudobulk.df$Gene, gene.function$Gene)
+  ]
+  pseudobulk.df$Split.by[is.na(pseudobulk.df$Split.by)] <- "Else"
+  
+  
+  split.level <- unique(pseudobulk.df$Split.by)
+  split.level <- c(split.level[-grep("Else", split.level)], "Else")
+  pseudobulk.df$Split.by <- factor(pseudobulk.df$Split.by, split.level)
+  
+  
+  g3 <- my_heatmap(pseudobulk.df, sub.df, split = T)
+
+  (g1 | g2 | g3) + plot_layout(widths = width.layout)
+}
+
+
+
 
 
 

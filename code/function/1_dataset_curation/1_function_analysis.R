@@ -36,9 +36,9 @@ etract_GSM_information <- function(k, df2) {
 }
 
 
-etract_GEO_information <- function(gds_url) {
+etract_GEO_information <- function(gds_url, connection.timeout = 30) {
   Sys.sleep(5) # be respectful
-  geo.summary <- GET(gds_url, timeout(30)) %>% content("text", encoding = "UTF-8")
+  geo.summary <- GET(gds_url, config = list(timeout(30), connecttimeout = connection.timeout)) %>% content("text", encoding = "UTF-8")
   
   # extract title text
   Title <- position(geo.summary, "<title>", " -  - GEO DataSets - NCBI")
@@ -87,13 +87,7 @@ etract_GEO_information <- function(gds_url) {
   return(df)
 }
 
-
-collect_scRNA_seq_data_information <- function(and_terms = c("cortex", "single"),
-                                               or_terms = list(c("sequencing", "transcriptome")),
-                                               from_year = "2020",
-                                               to_year = "3000",
-                                               max_ID = 5000,
-                                               organism = "Mus+musculus") {
+check_generated_term <- function(and_terms, or_terms, organisms, from_year, to_year, max_ID) {
   if (is.list(or_terms)) {
     or_terms <- unlist(lapply(or_terms, function(x) {
       paste0("(", paste(x, collapse = "+OR+"), ")")
@@ -107,6 +101,17 @@ collect_scRNA_seq_data_information <- function(and_terms = c("cortex", "single")
                   paste0(from_year, "[PDAT]:", to_year, "[PDAT]")),
                 collapse = "+AND+")
   term <- paste0(term, "&retmax=", max_ID)
+  
+  return(term)
+}
+
+collect_scRNA_seq_data_information <- function(and_terms = c("cortex", "single"),
+                                               or_terms = list(c("sequencing", "transcriptome")),
+                                               from_year = "2020",
+                                               to_year = "3000",
+                                               max_ID = 5000,
+                                               organism = "Mus+musculus") {
+  term <- check_generated_term(and_terms, or_terms, organisms, from_year, to_year, max_ID)
   base_url <- paste0('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=gds&term=',
                      term)
   
@@ -124,20 +129,67 @@ collect_scRNA_seq_data_information <- function(and_terms = c("cortex", "single")
     ID <- i
     gds_url <- paste0("https://www.ncbi.nlm.nih.gov/gds/?term=", ID)
     
-    # perform scraping
-    d <- etract_GEO_information(gds_url)
+    # Wrap the scraping in tryCatch to catch timeouts or other errors
+    tmp <- tryCatch({
+      d <- etract_GEO_information(gds_url)
+      sub.df <- etract_GSM_information(d$GSM, d)
+      cbind.data.frame(d, sub.df)
+    }, error = function(e) {
+      message("Error for ID: ", ID, " - ", e)
+      failed_ids <<- c(failed_ids, ID)
+      NULL  # Return NULL if an error occurs
+    })
     
-    sub.df <- etract_GSM_information(d$GSM, d)
-    
-    d <- cbind.data.frame(d, sub.df)
-    
-    if (starti == 1) {
-      df <- d
-    } else {
-      df <- rbind.data.frame(df, d)
+    # Only rbind if tmp is not NULL (i.e., no error occurred)
+    if (!is.null(tmp)) {
+      if (starti == 1 && is.null(df)) {
+        df <- tmp
+      } else {
+        df <- rbind.data.frame(df, tmp)
+      }
+      
+      starti <- starti + 1
     }
+  }
+  
+  return(df)
+}
+
+
+recuration <- function(failed_ids, connection.timeout = 3600) {
+  
+  id <- failed_ids
+  failed_ids <<- c()
+  starti <- 1
+  df <- NULL
+  
+  for (i in id) {
+    cat("processing...", starti, " / ", length(id), "\n")
     
-    starti <- starti + 1
+    ID <- i
+    gds_url <- paste0("https://www.ncbi.nlm.nih.gov/gds/?term=", ID)
+    
+    # Wrap the scraping in tryCatch to catch timeouts or other errors
+    tmp <- tryCatch({
+      d <- etract_GEO_information(gds_url, connection.timeout = connection.timeout)
+      sub.df <- etract_GSM_information(d$GSM, d)
+      cbind.data.frame(d, sub.df)
+    }, error = function(e) {
+      message("Error for ID: ", ID, " - ", e)
+      failed_ids <<- c(failed_ids, ID)
+      NULL  # Return NULL if an error occurs
+    })
+    
+    # Only rbind if tmp is not NULL (i.e., no error occurred)
+    if (!is.null(tmp)) {
+      if (starti == 1 && is.null(df)) {
+        df <- tmp
+      } else {
+        df <- rbind.data.frame(df, tmp)
+      }
+      
+      starti <- starti + 1
+    }
   }
   
   return(df)
@@ -149,6 +201,13 @@ position <- function(txt, start, end, add.start = T) {
     t <- nchar(start)
   } else {
     t <- 0
+  }
+  
+  if (grepl("\\(", start)) {
+    start <- gsub("\\(", "\\\\(", start)
+  }
+  if (grepl("\\)", start)) {
+    start <- gsub("\\)", "\\\\)", start)
   }
   
   # extract sample name
@@ -215,7 +274,7 @@ obtain_sub_datasets <- function(data) {
   
   for (i in 1 : length(url)) {
     Sys.sleep(2) # be respectful
-    gse.summary <- GET(url[i]) %>% content("text", encoding = "UTF-8")
+    gse.summary <- GET(url[i], timeout(30)) %>% content("text", encoding = "UTF-8")
     
     # extract sample information
     gsm_pos <- gregexpr("acc=GSM", gse.summary)[[1]]
@@ -242,3 +301,28 @@ obtain_sub_datasets <- function(data) {
   
   return(result)
 }
+
+
+
+attach_brief_seq_method_info <- function(df) {
+  
+  # evaluate if each dataset is about sc/snRNA-seq and its preparation protocol
+  new_df <- df
+  results <- pmap(
+    list(new_df$Summary, new_df$Design, new_df$Preparation),
+    detect_sequencing_protocol_v2
+  )
+  
+  results <- do.call(rbind.data.frame, results)
+  colnames(results) <- c("seq", "type")
+  
+  l <- cbind.data.frame(df, results)
+  
+  return(l)
+}
+
+
+
+
+
+
