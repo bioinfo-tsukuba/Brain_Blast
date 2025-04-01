@@ -88,3 +88,97 @@ ggplot(mapping = aes(x, y)) +
 
 ggsave("figure/5_glmm_sub_glia/5_GFAP-low_astrocyte_GO_network.pdf", width = 5.3, height = 4.3)
 ggsave("figure/5_glmm_sub_glia/5_GFAP-low_astrocyte_GO_network.png", width = 5.3, height = 4.3)
+
+
+
+
+df <- read.csv(paste0("data/figure_data/", sub.project, "/6_median_pseudobulk_of_astrocyte_specific_genes.csv"))
+stat.df <- read.csv(paste0("data/figure_data/", sub.project, "/6_median_pseudobulk_statistics_astrocyte_specific_genes.csv"))
+
+# https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
+colorBlindGrey8   <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#F0E442")
+
+
+
+ggplot(df, aes(y = Scaled_count, fill = Celltype)) +
+  geom_abline(slope = 0, intercept = 0, linewidth = 0.5, color = "gray30") +
+  geom_violin(aes(0.5), scale = "width", linewidth = 0.1, width = 0.5) +
+  geom_text(aes(x, 1.5, label = star, color = Cell), stat.df, angle = 90, size = 3.5) +
+  scale_color_manual(values = colorBlindGrey8[c(3, 2, 1, 6, 5, 7)]) +
+  theme_classic() +
+  scale_y_continuous(breaks = c(0, 1), label = c("Min", "Max"), 
+                     expand = expansion(mult = c(0.1, 0.3))) +
+  scale_x_continuous(expand = expansion(mult = c(0.2, 0.2)),
+                     position = "top") +
+  scale_fill_manual(values = colorBlindGrey8[c(4, 3, 2, 1, 6, 5, 7)]) +
+  theme(axis.text.x = element_blank(),
+        panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank()) +
+  facet_grid(Gene~Celltype, scales = "free_y", space='free_x', switch = "y") +
+  theme(strip.placement = "outside", legend.position = "none",
+        axis.line.x = element_blank(), axis.ticks.x = element_blank(),
+        strip.background = element_rect(color = NA),
+        strip.text.y.left = element_text(angle = 0, hjust = 1)) +
+  labs(x = "Celltype", y = "Min-max scaled normalized median pseudobulk count")
+
+ggsave("figure/5_glmm_sub_glia/6_GHAP-low_GO_gene_astrocyte_specific_violin.pdf", width = 4.6, height = 4.2)
+ggsave("figure/5_glmm_sub_glia/6_GHAP-low_GO_gene_astrocyte_specific_violin.png", width = 4.6, height = 4.2)
+
+
+
+
+
+gfap_expression <- read.csv(paste0("data/figure_data/", sub.project, 
+                                   "/7_GFAP-low_astrocyte_target_gene_pseudobulk.csv"))
+gfap_glmm_stat <- read.csv(paste0("data/figure_data/", sub.project, 
+                                  "/7_GFAP-low_astrocyte_target_gene_predicted.csv"))
+
+
+ggplot(mapping = aes(Age, Count)) +
+  geom_ribbon(aes(fill = Model, ymin = Low_CI, ymax = High_CI), gfap_glmm_stat, alpha = 0.15) +
+  geom_line(aes(color = Model), gfap_glmm_stat, size = 1) +
+  geom_point(aes(color = Model), gfap_expression, size = 0.5) +
+  theme_minimal() +
+  facet_wrap(~Stat, scales = "free_y", nrow = 1) +
+  theme(
+    strip.text.x = element_text(
+      size = 7,  # 小さめのフォントサイズ
+      hjust = 0  # 左揃え
+    )
+  ) + labs(x = "Age (weeks)", y = "log2 FC")
+
+ggsave("figure/5_glmm_sub_glia/7_GFAP-low_GO_gene_expression.pdf", 
+       width = 12, height = 2)
+ggsave("figure/5_glmm_sub_glia/7_GFAP-low_GO_gene_expression.png",
+       width = 12, height = 2)
+
+
+
+
+gfap_expression <- read.csv(paste0("data/figure_data/", sub.project, 
+                                   "/7_Int1_astrocyte_target_gene_pseudobulk.csv"))
+gfap_glmm_stat <- read.csv(paste0("data/figure_data/", sub.project, 
+                                  "/7_Int1_astrocyte_target_gene_predicted.csv"))
+
+
+ggplot(mapping = aes(Age, Count)) +
+  geom_ribbon(aes(fill = Model, ymin = Low_CI, ymax = High_CI), gfap_glmm_stat, alpha = 0.15) +
+  geom_line(aes(color = Model), gfap_glmm_stat, size = 1) +
+  geom_point(aes(color = Model), gfap_expression, size = 0.5) +
+  theme_minimal() +
+  facet_wrap(~Stat, scales = "free_y", nrow = 1) +
+  theme(
+    strip.text.x = element_text(
+      size = 7,  # 小さめのフォントサイズ
+      hjust = 0  # 左揃え
+    )
+  ) + labs(x = "Age (weeks)", y = "log2 FC")
+
+ggsave("figure/5_glmm_sub_glia/7_Int1_GO_gene_expression.pdf", 
+       width = 12, height = 2)
+ggsave("figure/5_glmm_sub_glia/7_Int1_GO_gene_expression.png",
+       width = 12, height = 2)
+
+
+
+
