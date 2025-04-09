@@ -2,6 +2,8 @@ library(patchwork)
 library(ggplot2)
 library(igraph)
 library(clusterProfiler)
+library(dplyr)
+library(doParallel)
 
 
 # define which sub project you are running !!!

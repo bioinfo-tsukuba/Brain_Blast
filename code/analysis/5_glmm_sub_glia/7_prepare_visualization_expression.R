@@ -1,4 +1,6 @@
+install.packages("glmmTMB")
 library(glmmTMB)
+install.packages("ggeffects")
 library(ggeffects)
 library(dplyr)
 
@@ -16,7 +18,7 @@ source(paste0("code/function/", sub.project, "/", STEP, "_function_analysis.R"))
 genes <- read.csv(paste0("data/figure_data/", sub.project, "/6_median_pseudobulk_statistics_astrocyte_specific_genes.csv"))
 genes <- unique(genes$Gene)
 
-genes <- genes[-4] # remove Prkd1 as it is not associated with Wnt signaling or tissue development
+genes <- genes[-3] # remove Prkd1 as it is not associated with Wnt signaling or tissue development
 
 
 # GFAP-low subtype

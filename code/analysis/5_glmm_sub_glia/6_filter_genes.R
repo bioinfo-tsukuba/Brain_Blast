@@ -4,6 +4,7 @@ library(dplyr)
 library(ggplot2)
 library(patchwork)
 library(ggforce)
+library(tidyverse)
 
 
 # define which sub project you are running !!!
@@ -27,7 +28,7 @@ stat.df <- stat.df %>% filter(filter == TRUE)
 
 gene.levels <- unique(stat.df$Gene)
 
-df1 <- subset(df, Gene %in% c(gene.levels))
+df1 <- subset(stat.df, Gene %in% c(gene.levels))
 
 write.csv(df1, paste0("data/figure_data/", sub.project, "/", STEP, "_median_pseudobulk_of_astrocyte_specific_genes.csv"), row.names = F)
 write.csv(stat.df, paste0("data/figure_data/", sub.project, "/", STEP, "_median_pseudobulk_statistics_astrocyte_specific_genes.csv"), row.names = F)

@@ -5,7 +5,7 @@ library(ggplot2)
 library(patchwork)
 
 # for GeneGPT
-# https://chatgpt.com/g/g-HvvFt9ohw-genegpt/c/679c538e-49f0-8001-a82a-5b7da2df287e
+# https://chatgpt.com/g/g-HvvFt9ohw-genegpt/c/67f0db0c-4650-8001-adda-6c80fa0095f2
 
 
 # define which sub project you are running !!!
@@ -30,20 +30,20 @@ list <- extract_specific_genes(df, gsm_median_count_list, target.cell = target.c
 
 cat(list$GeneGPT_prompt)
 
-# https://chatgpt.com/g/g-HvvFt9ohw-genegpt/c/679c538e-49f0-8001-a82a-5b7da2df287e
+# https://chatgpt.com/g/g-HvvFt9ohw-genegpt/c/67f0db0c-4650-8001-adda-6c80fa0095f2
 # 1. Phagocytosis
-# "C1qa", "C1qb", "C1qc", "Ctss", "Ctsc", "Lgmn", "Lyz2", "Mpeg1", "P2ry12", "P2ry13", "Tmem119"
+# "Ctss", "Ctsd", "Ctsc", "Mpeg1", "Fcgr3", "C1qa", "C1qb", "C1qc", "Hexb", "Lgmn", "Cd81"
 
-# 2. Microglial Activation
-# "Ccl3", "Ccl4", "Ifngr1", "Hpgd", "Rgs2", "Vsir", "Selplg", "Alox5ap", "Egr1"
+# 2. Inflammatory response
+# "Ccl3", "Ccl4", "Cebpb", "Rgs2", "Tgfbr1", "Ifngr1", "Jun", "Egr1", "Siglech", "Abhd12"
 
-# 3. Cell Motility
-# "Abi3", "Coro1a", "Wasf2", "Basp1", "Plekho1", "Actb"
+# 3. Lipid metabolism
+# "Abhd12", "Serinc3", "Alox5ap", "Abca9", "Hpgd", "Gpr183"
 
-gene_functions <- data.frame(Gene = gene.levels <- c("C1qa", "C1qb", "C1qc", "Ctss", "Ctsc", "Lgmn", "Lyz2", "Mpeg1", "P2ry12", "P2ry13", "Tmem119",
-                                                     "Ccl3", "Ccl4", "Ifngr1", "Hpgd", "Rgs2", "Vsir", "Selplg", "Alox5ap", "Egr1",
-                                                     "Abi3", "Coro1a", "Wasf2", "Basp1", "Plekho1", "Actb"),
-                             Function = rep(c("Phagocytosis", "Microglial activation", "Cell motility"), c(11, 9, 6)))
+gene_functions <- data.frame(Gene = gene.levels <- c("Ctss", "Ctsd", "Ctsc", "Mpeg1", "Fcgr3", "C1qa", "C1qb", "C1qc", "Hexb", "Lgmn", "Cd81",
+                                                     "Ccl3", "Ccl4", "Cebpb", "Rgs2", "Tgfbr1", "Ifngr1", "Jun", "Egr1", "Siglech", "Abhd12",
+                                                     "Abhd12", "Serinc3", "Alox5ap", "Abca9", "Hpgd", "Gpr183"),
+                             Function = rep(c("Phagocytosis", "Inflammatory response", "Lipid metabolism"), c(11, 10, 6)))
 list$Gene_function <- gene_functions
 
 saveRDS(list, paste0("data/figure_data/", sub.project, "/", STEP, "_microglia_glmm_significant_gene_function.rds"))
@@ -57,20 +57,20 @@ list <- extract_specific_genes(df, gsm_median_count_list, target.cell = target.c
 
 cat(list$GeneGPT_prompt)
 
-# https://chatgpt.com/g/g-HvvFt9ohw-genegpt/c/679c538e-49f0-8001-a82a-5b7da2df287e
+# https://chatgpt.com/g/g-HvvFt9ohw-genegpt/c/67f0db0c-4650-8001-adda-6c80fa0095f2
 # 1. Ion Homeostasis
-# "Atp1a2", "Atp1b2", "Slc1a2", "Slc1a3", "Kcnk1", "Plpp3"
+# "Atp1a2", "Atp1b2", "Kcnk1", "Slc1a2", "Slc25a18"
 
-# 2. Synaptic Support
-# "Gja1", "Cadm1", "Cspg5", "Vcl", "Clu", "Gpc5", "Luzp2"
+# 2. Synapse modulation
+# "Gpc5", "Mfge8", "Clu", "Cspg5", "Gpr37l1"
 
-# 3. Neuroprotection
-# "Apoe", "Mfge8", "Msmo1", "Mt1", "Mt2", "Timp4", "Cxcl14", "Gstm1", "Gstm5"
+# 3. Lipid metabolism
+# "Apoe", "Plpp3", "Msmo1", "Hacd2", "S1pr1"
 
-gene_functions <- data.frame(Gene = gene.levels <- c("Atp1a2", "Atp1b2", "Slc1a2", "Slc1a3", "Kcnk1", "Plpp3",
-                                                     "Gja1", "Cadm1", "Cspg5", "Vcl", "Clu", "Gpc5", "Luzp2",
-                                                     "Apoe", "Mfge8", "Msmo1", "Mt1", "Mt2", "Timp4", "Cxcl14", "Gstm1", "Gstm5"),
-                             Function = rep(c("Ion homeostasis", "Synaptic support", "Neuroprotection"), c(6, 7, 9)))
+gene_functions <- data.frame(Gene = gene.levels <- c("Atp1a2", "Atp1b2", "Kcnk1", "Slc1a2", "Slc25a18",
+                                                     "Gpc5", "Mfge8", "Clu", "Cspg5", "Gpr37l1",
+                                                     "Apoe", "Plpp3", "Msmo1", "Hacd2", "S1pr1"),
+                             Function = rep(c("Ion homeostasis", "Synapse modulation", "Lipid metabolism"), c(5, 5, 5)))
 list$Gene_function <- gene_functions
 
 saveRDS(list, paste0("data/figure_data/", sub.project, "/", STEP, "_astrocyte_glmm_significant_gene_function.rds"))
@@ -88,19 +88,19 @@ list <- extract_specific_genes(df, gsm_median_count_list, target.cell = target.c
 cat(list$GeneGPT_prompt)
 
 # https://chatgpt.com/g/g-HvvFt9ohw-genegpt/c/679c538e-49f0-8001-a82a-5b7da2df287e
-# 1. Myelination and Axonal Insulation
-# "Cldn11", "Ugt8a", "Ptgds", "Enpp2", "Plp1", "Gpm6b", "Rtn4", "Stmn1", "Mapt"
+# 1. Myelin formation
+# "Mog", "Cldn11", "Tubb4a", "Rtn4", "Gpm6b", "Slc12a2"
 
-# 2. Development and Differentiation
-# "Zeb2", "Etv1", "St18", "Phlpp1", "Prr5l", "Dock10", "Edil3", "Shisa4"
+# 2. Lipid biosynthesis
+# "Degs1", "Ptgds", "Gltp", "Enpp2", "Plaat3"
 
-# 3. Cytoskeletal Organization and Cellular Transport
-# "Sept7", "Sept4", "Tubb4a", "Tmod2", "Clasp2", "Map7", "Ywhaq", "Golga7", "Nkain2"
+# 3. Cytoskeletal organization
+# "Map1a", "Stmn1", "Tmod2", "Map7", "Clasp2", "Dnm3"
 
-gene_functions <- data.frame(Gene = gene.levels <- c("Cldn11", "Ugt8a", "Ptgds", "Enpp2", "Plp1", "Gpm6b", "Rtn4", "Stmn1", "Mapt",
-                                                     "Zeb2", "Etv1", "St18", "Phlpp1", "Prr5l", "Dock10", "Edil3", "Shisa4",
-                                                     "Sept7", "Sept4", "Tubb4a", "Tmod2", "Clasp2", "Map7", "Ywhaq", "Golga7", "Nkain2"),
-                             Function = rep(c("Myelination", "Development", "Cytoskeletal\norganization"), c(9, 8, 9)))
+gene_functions <- data.frame(Gene = gene.levels <- c("Mog", "Cldn11", "Tubb4a", "Rtn4", "Gpm6b", "Slc12a2",
+                                                     "Degs1", "Ptgds", "Gltp", "Enpp2", "Plaat3",
+                                                     "Map1a", "Stmn1", "Tmod2", "Map7", "Clasp2", "Dnm3"),
+                             Function = rep(c("Myelin formation", "Lipid biosynthesis", "Cytoskeletal organization"), c(6, 5, 6)))
 list$Gene_function <- gene_functions
 
 saveRDS(list, paste0("data/figure_data/", sub.project, "/", STEP, "_oligodendrocyte_glmm_significant_gene_function.rds"))

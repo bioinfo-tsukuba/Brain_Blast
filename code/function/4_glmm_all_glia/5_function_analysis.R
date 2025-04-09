@@ -72,9 +72,16 @@ extract_specific_genes <- function(df, gsm_median_count_list, rm.stat.group ="AW
   
   
   
-  prompt <- paste0("Can you suggest three reliable biological functions in ", 
+  prompt <- paste0("Based on the following gene list, please identify three single distinct and reliable biological functions specific to ", 
                    target.cell, 
-                   " based on these gene list? You have to describe including title of gene function and list of genes.\n",
+                   ". Format your answer as:
+title of gene function 1
+Genes: gene1, gene2, ...
+title of gene function 2
+Genes: gene3, gene4, ...
+title of gene function 3
+Genes: gene5, gene6, ...\n
+As I am asking you to identify single function, could you please NOT use 'and' in the titles.\n\n The gene list:\n",
                    paste(sub.df$gene, collapse = " "))
   
   return(list(significant_genes = df, 

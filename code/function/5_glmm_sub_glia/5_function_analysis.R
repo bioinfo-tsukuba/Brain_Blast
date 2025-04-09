@@ -368,7 +368,7 @@ create_edge_node_list <- function(result) {
   edge.df$yend <- node.df$y[match(paste0(edge.df$Iteration, "_", edge.df$to),
                                   paste0(node.df$Iteration, "_", node.df$Node))]
   
-  return(node_df = node.df, edge_df = edge_df)
+  return(list(node_df = node.df, edge_df = edge.df))
 }
 
 
