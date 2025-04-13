@@ -1027,16 +1027,16 @@ neural_transcriptome_meta_figures <- function(d) {
   
   
   df <- d %>% filter(Celltype %in% c("IN", "EN", "OPC", "AST", "MG", "ODC", "EC"))
+  df$Celltype <- factor(df$Celltype, c("EN", "IN", "OPC", "AST", "MG", "ODC", "EC"))
   
   s <- df %>% group_by(Celltype) %>%
     summarise(len = length(unique(GSM)))
   s <- s %>% group_by(Celltype) %>% summarise(n = paste0(" (n=", max(len), ")")) # min and max were same
   label <- paste0(s$Celltype, s$n)
-  label <- label[c(3, 4, 7, 1, 5, 6, 2)]
   
   set.seed(42)
-  g0 <- ggplot(df, aes(reorder(Celltype, -nCount_RNA), nCount_RNA)) +
-    geom_jitter(aes(color = reorder(Celltype, -nCount_RNA)), width = 0.25, size = 0.5, alpha = 0.5) +
+  g0 <- ggplot(df, aes(Celltype, nCount_RNA)) +
+    geom_jitter(aes(color = Celltype), width = 0.25, size = 0.5, alpha = 0.5) +
     geom_boxplot(outlier.size = 0, outlier.colour = "white", alpha = 0, linewidth = 0.75) +
     scale_color_manual(values = colorBlindGrey8[1:7], label = label) +
     theme_minimal() +
@@ -1074,6 +1074,7 @@ neural_transcriptome_meta_figures <- function(d) {
   sdf$GSM <- factor(sdf$GSM, levels = cdf$GSM)
   cdf$GSM <- factor(cdf$GSM, levels = cdf$GSM)
   
+  N <- length(unique(sdf$GSM))
   
   g2 <- ggplot(sdf, aes(GSM, Ratio, fill = Celltype)) +
     geom_bar(stat = "identity", width = 1) +
@@ -1081,8 +1082,8 @@ neural_transcriptome_meta_figures <- function(d) {
     theme_minimal() +
     theme(axis.text.x = element_blank(),
           panel.grid = element_blank()) +
-    labs(x = "71 GSM ID ordered by ranked cell count",
-         fill = "Celltype\n  n=71")
+    labs(x = paste0(N, " GSM ID ordered by ranked cell count"),
+         fill = paste0("Celltype\n  n=", N))
   
   g3 <- ggplot(cdf, aes(GSM, Count, group = 1)) +
     geom_line(linewidth = 1.5) +
@@ -1158,14 +1159,7 @@ sctype_violin <- function(d) {
 
 
 
-marker_violin <- function(d, target_celltype = c("Microglia", "Astrocytes", "Oligodendrocytes")) {
-  
-  d$Celltype <- target_celltype[
-    match(d$Celltype, unique(d$Celltype))
-  ]
-  d$Cell <- target_celltype[
-    match(d$Cell, unique(d$Cell))
-  ]
+marker_violin <- function(d) {
   
   d <- d[!is.na(d$Count), ]
   
