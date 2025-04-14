@@ -234,5 +234,42 @@ ggsave(paste0("figure/6_dataset_curation/", "11_GFAP-low_CTX_HIP_upset_with_gene
 
 
 
+gfap_expression <- read.csv(paste0("data/figure_data/", sub.project, "/16_cortex_GFAP-low_astrocyte_target_gene_pseudobulk.csv"))
+gfap_glmm_stat <- read.csv(paste0("data/figure_data/", sub.project, "/16_cortex_GFAP-low_astrocyte_target_gene_predicted.csv"))
+g1 <- ggplot(mapping = aes(Age, Count)) +
+  geom_ribbon(aes(fill = Model, ymin = Low_CI, ymax = High_CI), gfap_glmm_stat, alpha = 0.15) +
+  geom_line(aes(color = Model), gfap_glmm_stat, size = 1) +
+  geom_point(aes(color = Model), gfap_expression, size = 0.5) +
+  theme_minimal() +
+  facet_wrap(~Stat, scales = "free_y", nrow = 1) +
+  theme(
+    strip.text.x = element_text(
+      size = 7,  # 小さめのフォントサイズ
+      hjust = 0  # 左揃え
+    )
+  ) + labs(x = "Age (weeks)", y = "Cortex log2 FC")
+
+
+gfap_expression <- read.csv(paste0("data/figure_data/", sub.project, "/16_hippocampus_GFAP-low_astrocyte_target_gene_pseudobulk.csv"))
+gfap_glmm_stat <- read.csv(paste0("data/figure_data/", sub.project, "/16_hippocampus_GFAP-low_astrocyte_target_gene_predicted.csv"))
+g2 <- ggplot(mapping = aes(Age, Count)) +
+  geom_ribbon(aes(fill = Model, ymin = Low_CI, ymax = High_CI), gfap_glmm_stat, alpha = 0.15) +
+  geom_line(aes(color = Model), gfap_glmm_stat, size = 1) +
+  geom_point(aes(color = Model), gfap_expression, size = 0.5) +
+  theme_minimal() +
+  facet_wrap(~Stat, scales = "free_y", nrow = 1) +
+  theme(
+    strip.text.x = element_text(
+      size = 7,  # 小さめのフォントサイズ
+      hjust = 0  # 左揃え
+    )
+  ) + labs(x = "Age (weeks)", y = "Hippocampus log2 FC")
+
+g1 / g2
+
+ggsave("figure/5_glmm_sub_glia/7_GFAP-low_GO_gene_expression.pdf", 
+       width = 12, height = 2)
+ggsave("figure/5_glmm_sub_glia/7_GFAP-low_GO_gene_expression.png",
+       width = 12, height = 2)
 
 
