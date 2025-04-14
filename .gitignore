@@ -14,4 +14,4 @@ git_auto.sh
 *.rds
 
 # messy data
-report/*/data/
+report
