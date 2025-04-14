@@ -135,17 +135,6 @@ ggsave(paste0("figure/6_dataset_curation/", "13_subglia_proportion_GLMM.png"),
 
 
 
-new.label <- c("Detected in CTX", "Detected in HIP", "Tested in CTX", "Tested in HIP", "Sig. in HIP", "Sig. in CTX")
-upset_two_data(new.label = new.label)
-
-ggsave(paste0("figure/6_dataset_curation/", "11_GFAP-low_CTX_HIP_upset.pdf"),
-       width = 7, height = 3)
-ggsave(paste0("figure/6_dataset_curation/", "11_GFAP-low_CTX_HIP_upset.png"),
-       width = 7, height = 3)
-
-
-
-
 df <- read.csv(paste0("data/figure_data/", sub.project, "/15_median_pseudobulk_of_astrocyte_specific_genes_cortex.csv"))
 stat.df <- read.csv(paste0("data/figure_data/", sub.project, "/15_median_pseudobulk_statistics_astrocyte_specific_genes_cortex.csv"))
 stat.df <- stat.df %>% group_by(Gene) %>% mutate(order = str_length(paste(star, collapse = "")))
@@ -223,5 +212,27 @@ ggplot(df, aes(y = Scaled_count, fill = Celltype)) +
 
 ggsave("figure/6_dataset_curation/15_hippocampal_astrocyte_specific_violin.pdf", width = 6, height = 18)
 ggsave("figure/6_dataset_curation/15_hippocampal_astrocyte_specific_violin.png", width = 6, height = 18)
+
+
+new.label <- c("Detected in CTX", "Detected in HIP", "Tested in CTX", "Tested in HIP", "Sig. in HIP", "Sig. in CTX")
+upset_two_data(new.label = new.label)
+
+ggsave(paste0("figure/6_dataset_curation/", "11_GFAP-low_CTX_HIP_upset.pdf"),
+       width = 7, height = 3)
+ggsave(paste0("figure/6_dataset_curation/", "11_GFAP-low_CTX_HIP_upset.png"),
+       width = 7, height = 3)
+
+
+target_genes <- c("Rfx4", "Tcf7l2", "Bmpr1b", "Id4", "Rapgef3", "Vcl", "Egfr", "Znrf3", "Tox", "Sox5", "Ncoa1", "Sik3")
+new.label <- c("Detected in CTX", "Detected in HIP", "Tested in CTX", "Tested in HIP", "Sig. in HIP", "Sig. in CTX")
+upset_two_data(new.label = new.label, taeget_genes = target_genes)
+
+ggsave(paste0("figure/6_dataset_curation/", "11_GFAP-low_CTX_HIP_upset_with_genes.pdf"),
+       width = 8, height = 5.4)
+ggsave(paste0("figure/6_dataset_curation/", "11_GFAP-low_CTX_HIP_upset_with_genes.png"),
+       width = 8, height = 5.4)
+
+
+
 
 

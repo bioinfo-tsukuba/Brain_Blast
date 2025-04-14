@@ -1456,7 +1456,8 @@ upset_two_data <- function(all_count_rds_path1 = "data/processed_data/3_subtype_
                            subtype2 = NULL,
                            label1 = "Cortex",
                            label2 = "Hippocampus",
-                           new.label = NULL) {
+                           new.label = NULL,
+                           taeget_genes = NULL) {
   if (is.null(subtype2)) {
     subtype2 <- subtype1
   }
@@ -1572,13 +1573,6 @@ upset_two_data <- function(all_count_rds_path1 = "data/processed_data/3_subtype_
         ggplot()
         + geom_bar(data=summarise_values, stat='identity', 
                    aes(y=!!presence))
-        + geom_label(data=summarise_values, aes(y=!!presence * 3, label = !!presence), size = 2, color = NA)
-        + geom_text(data=summarise_values, aes(y=!!presence * 3, label = !!presence), size = 3)
-        + scale_y_continuous(trans='log10', breaks = c(10, 100, 1000, 10000), position = "right",
-                             expand = expansion(mult = c(0, 0.2))) 
-        + ylab('Intersection size')
-        + theme(legend.position = "none",
-                plot.margin = margin(0, 0, 0, 0, "lines"))
       )
     ), 
     set_sizes = set_sizes,
@@ -1588,6 +1582,32 @@ upset_two_data <- function(all_count_rds_path1 = "data/processed_data/3_subtype_
     min_size=1,
     width_ratio=0.1
   )
+  g_bar <- g[[2]]$data
+  g_bar <- g_bar[!duplicated(g_bar$intersection), ]
+  g_bar <- g_bar[order(-g_bar$exclusive_intersection_size), ]
+  g_bar$intersection <- factor(g_bar$intersection, g_bar$intersection)
+  
+  g2 <- ggplot(g_bar, aes(intersection, exclusive_intersection_size)) +
+    geom_label(aes(y = exclusive_intersection_size * 3, label = exclusive_intersection_size),
+               color = NA) + 
+    geom_bar(stat = "identity") +
+    geom_text(aes(y = exclusive_intersection_size * 3, label = exclusive_intersection_size), size = 3) + 
+    theme_minimal() + 
+    theme(axis.text.x = element_blank(), axis.title.x = element_blank(), axis.text.y = element_text(vjust = 0)) +
+    scale_y_continuous(trans = "log10", position = "right", expand = expansion(mult = c(0, 0.1)),
+                       name = "Intersection size", breaks = c(10, 100, 1000, 10000))
+  
+  
+  if (!is.null(target_genes)) {
+    gene_label_df <- data.frame(intersection = gdf[target_genes, "exclusive_intersection"],
+                                Gene = target_genes)
+    gene_label_df <- gene_label_df %>% group_by(intersection) %>% summarise(Gene = paste(Gene, collapse = "\n"))
+    gene_label_df$exclusive_intersection_size <- max(g_bar$exclusive_intersection_size) * 3
+    
+    g2 <- g2 + geom_text(aes(label = Gene), gene_label_df, size = 2, vjust = 1)
+  }
+
+  g[[2]] <- g2
   
   g[[1]] <- g[[1]] + theme(plot.margin = margin(0, 0, 0, 0, "lines"))
   g[[3]] <- g[[3]] + theme(plot.margin = margin(0, 0, 0, 0, "lines"))
@@ -1597,11 +1617,10 @@ upset_two_data <- function(all_count_rds_path1 = "data/processed_data/3_subtype_
   if (subtype1 == subtype2) {
     g[[4]] <- g[[4]] + xlab(paste0(subtype1, " group"))
   }
+  
+  
   g + plot_layout(widths = c(1,1.5), heights = c(1, 1))
 }
-
-
-
 
 
 
