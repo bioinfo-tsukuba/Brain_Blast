@@ -50,11 +50,11 @@ check_astrocyte_specific_GO_genes <- function(l, ego, target_GO = NULL, target_g
     mutate(Scaled_count = (Count - min(Count, na.rm = T)) / (max(Count, na.rm = T) - min(Count, na.rm = T)))
   df <- df[order(df$Celltype), ]
   
-  p1 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("AST", "OPC")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "OPC")
+  p3 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("AST", "OPC")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "OPC")
   p2 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("AST", "IN")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "IN")
-  p3 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("AST", "EN")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "EN")
-  p4 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("AST", "ODC")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "ODC")
-  p5 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("AST", "MG")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "MG")
+  p1 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("AST", "EN")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "EN")
+  p5 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("AST", "ODC")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "ODC")
+  p4 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("AST", "MG")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "MG")
   p6 <- df %>% group_by(Gene) %>% filter(Celltype %in% c("AST", "EC")) %>% summarise(p = wilcox.test(Count ~ Celltype, alternative = "greater")$p.value, Cells = "EC")
   
   p <- rbind(p1,p2,p3,p4,p5,p6)
@@ -75,8 +75,8 @@ check_astrocyte_specific_GO_genes <- function(l, ego, target_GO = NULL, target_g
     }
   }
   
-  stat.df$Celltype <- factor(stat.df$Celltype, levels = c("AST", "OPC", "IN", "EN", "ODC", "MG", "EC"))
-  stat.df$Cell <- factor(stat.df$Cell, levels = c("AST", "OPC", "IN", "EN", "ODC", "MG", "EC"))
+  stat.df$Celltype <- factor(stat.df$Celltype, levels = c("AST", "EN", "IN", "OPC", "MG", "ODC", "EC"))
+  stat.df$Cell <- factor(stat.df$Cell, levels = c("AST", "EN", "IN", "OPC", "MG", "ODC", "EC"))
   
   
   return(list(scaled_count = df, statistics = stat.df))

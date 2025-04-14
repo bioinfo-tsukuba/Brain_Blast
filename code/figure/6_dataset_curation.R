@@ -154,8 +154,9 @@ gene.order <- unique(stat.df$Gene[order(-stat.df$order)])
 df$Gene <- factor(df$Gene, gene.order)
 stat.df$Gene <- factor(stat.df$Gene, gene.order)
 
-stat.df$Celltype <- factor(stat.df$Celltype, levels = c("AST", "OPC", "IN", "EN", "ODC", "MG", "EC"))
-stat.df$Cell <- factor(stat.df$Cell, levels = c("AST", "OPC", "IN", "EN", "ODC", "MG", "EC"))
+df$Celltype <- factor(df$Celltype, levels = c("AST", "EN", "IN", "OPC", "MG", "ODC", "EC"))
+stat.df$Celltype <- factor(stat.df$Celltype, levels = c("AST", "EN", "IN", "OPC", "MG", "ODC", "EC"))
+stat.df$Cell <- factor(stat.df$Cell, levels = c("AST", "EN", "IN", "OPC", "MG", "ODC", "EC"))
 
 # https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
 colorBlindGrey8   <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#F0E442")
@@ -163,14 +164,14 @@ colorBlindGrey8   <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#
 ggplot(df, aes(y = Scaled_count, fill = Celltype)) +
   geom_abline(slope = 0, intercept = 0, linewidth = 0.5, color = "gray30") +
   geom_violin(aes(0.5), scale = "width", linewidth = 0.1, width = 0.5) +
-  geom_text(aes(x, 1.5, label = star, color = Cell), stat.df, angle = 90, size = 3.5) +
-  scale_color_manual(values = colorBlindGrey8[c(3, 2, 1, 6, 5, 7)]) +
+  geom_text(aes(x - 0.03, 1.5, label = star, color = Cell), stat.df, angle = 90, size = 3.5) +
+  scale_color_manual(values = colorBlindGrey8[c(1, 2, 3, 5, 6, 7)]) +
   theme_classic() +
   scale_y_continuous(breaks = c(0, 1), label = c("Min", "Max"), 
                      expand = expansion(mult = c(0.1, 0.3))) +
   scale_x_continuous(expand = expansion(mult = c(0.2, 0.2)),
                      position = "top") +
-  scale_fill_manual(values = colorBlindGrey8[c(4, 3, 2, 1, 6, 5, 7)]) +
+  scale_fill_manual(values = colorBlindGrey8[c(4, 1, 2, 3, 5, 6, 7)]) +
   theme(axis.text.x = element_blank(),
         panel.grid.minor = element_blank(),
         panel.grid.major.x = element_blank()) +
@@ -181,17 +182,20 @@ ggplot(df, aes(y = Scaled_count, fill = Celltype)) +
         strip.text.y.left = element_text(angle = 0, hjust = 1)) +
   labs(x = "Celltype", y = "Min-max scaled normalized median pseudobulk count of cortical astrocyte")
 
-ggsave("figure/6_dataset_curation/15_cortical_astrocyte_specific_violin.pdf", width = 6, height = 7)
-ggsave("figure/6_dataset_curation/15_cortical_astrocyte_specific_violin.png", width = 6, height = 7)
+ggsave("figure/6_dataset_curation/15_cortical_astrocyte_specific_violin.pdf", width = 6, height = 18)
+ggsave("figure/6_dataset_curation/15_cortical_astrocyte_specific_violin.png", width = 6, height = 18)
 
 
 
 df <- read.csv(paste0("data/figure_data/", sub.project, "/15_median_pseudobulk_of_astrocyte_specific_genes_hipp.csv"))
 stat.df <- read.csv(paste0("data/figure_data/", sub.project, "/15_median_pseudobulk_statistics_astrocyte_specific_genes_hipp.csv"))
-stat.df <- stat.df %>% group_by(Gene) %>% mutate(filter = sum(star != "") >= 5) %>% filter(filter == TRUE)
 
-df$Gene <- factor(df$Gene, unique(df$Gene))
-stat.df$Gene <- factor(stat.df$Gene, unique(df$Gene))
+df$Gene <- factor(df$Gene, gene.order)
+stat.df$Gene <- factor(stat.df$Gene, gene.order)
+
+df$Celltype <- factor(df$Celltype, levels = c("AST", "EN", "IN", "OPC", "MG", "ODC", "EC"))
+stat.df$Celltype <- factor(stat.df$Celltype, levels = c("AST", "EN", "IN", "OPC", "MG", "ODC", "EC"))
+stat.df$Cell <- factor(stat.df$Cell, levels = c("AST", "EN", "IN", "OPC", "MG", "ODC", "EC"))
 
 # https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
 colorBlindGrey8   <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#F0E442")
@@ -199,14 +203,14 @@ colorBlindGrey8   <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#
 ggplot(df, aes(y = Scaled_count, fill = Celltype)) +
   geom_abline(slope = 0, intercept = 0, linewidth = 0.5, color = "gray30") +
   geom_violin(aes(0.5), scale = "width", linewidth = 0.1, width = 0.5) +
-  geom_text(aes(x, 1.5, label = star, color = Cell), stat.df, angle = 90, size = 3.5) +
-  scale_color_manual(values = colorBlindGrey8[c(3, 2, 1, 6, 5, 7)]) +
+  geom_text(aes(x - 0.03, 1.5, label = star, color = Cell), stat.df, angle = 90, size = 3.5) +
+  scale_color_manual(values = colorBlindGrey8[c(1, 2, 3, 5, 6, 7)]) +
   theme_classic() +
   scale_y_continuous(breaks = c(0, 1), label = c("Min", "Max"), 
                      expand = expansion(mult = c(0.1, 0.3))) +
   scale_x_continuous(expand = expansion(mult = c(0.2, 0.2)),
                      position = "top") +
-  scale_fill_manual(values = colorBlindGrey8[c(4, 3, 2, 1, 6, 5, 7)]) +
+  scale_fill_manual(values = colorBlindGrey8[c(4, 1, 2, 3, 5, 6, 7)]) +
   theme(axis.text.x = element_blank(),
         panel.grid.minor = element_blank(),
         panel.grid.major.x = element_blank()) +
@@ -217,7 +221,7 @@ ggplot(df, aes(y = Scaled_count, fill = Celltype)) +
         strip.text.y.left = element_text(angle = 0, hjust = 1)) +
   labs(x = "Celltype", y = "Min-max scaled normalized median pseudobulk count of hippocampal astrocyte")
 
-ggsave("figure/6_dataset_curation/15_hippocampal_astrocyte_specific_violin.pdf", width = 6, height = 7)
-ggsave("figure/6_dataset_curation/15_hippocampal_astrocyte_specific_violin.png", width = 6, height = 7)
+ggsave("figure/6_dataset_curation/15_hippocampal_astrocyte_specific_violin.pdf", width = 6, height = 18)
+ggsave("figure/6_dataset_curation/15_hippocampal_astrocyte_specific_violin.png", width = 6, height = 18)
 
 
