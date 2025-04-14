@@ -1,10 +1,19 @@
 
 # for now it is only for astrocyte population
-check_astrocyte_specific_GO_genes <- function(l, ego) {
-  result <- ego@result
-  result <- result[result$qvalue < 0.05, 8]
+check_astrocyte_specific_GO_genes <- function(l, ego, target_GO = NULL, target_genes = NULL) {
+  if (is.null(target_GO) & is.null(target_genes)) {
+    stop("no GO and genes have been supplied")
+  }
+  if (!is.null(target_GO)) {
+    result <- ego@result
+    result <- result[result$Description %in% target_GO, 8]
+    gene <- unique(unlist(strsplit(result, "/")))
+  }
   
-  gene <- unique(unlist(strsplit(result, "/")))
+  if (!is.null(target_genes)) {
+    gene <- target_genes
+  }
+  
   
   df <- lapply(l, function(x){
     cell <- colnames(x)
@@ -70,5 +79,5 @@ check_astrocyte_specific_GO_genes <- function(l, ego) {
   stat.df$Cell <- factor(stat.df$Cell, levels = c("AST", "OPC", "IN", "EN", "ODC", "MG", "EC"))
   
   
-  return(stat.df)
+  return(list(scaled_count = df, statistics = stat.df))
 }

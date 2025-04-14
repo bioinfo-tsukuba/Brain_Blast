@@ -1258,17 +1258,17 @@ subtype_sctype_summary <- function(d1, target.glia = "microglia", target.subglia
                                                   xend = c(1.25, 1.75, 2.25, 1.25),
                                                   xtext = c(1, 1.25, 2, 1.75),
                                                   label = c("***", "***", "***", "***")),
-                    `astrocyte_GFAP-low` = data.frame(y = c(5, 6, 7, 8),
+                    `astrocyte_GFAP-low` = data.frame(y = c(4, 5, 4, 6),
                                                       x = c(0.75, 0.75, 1.75, 2.25),
                                                       xend = c(1.25, 1.75, 2.25, 1.25),
                                                       xtext = c(1, 1.25, 2, 1.75),
                                                       label = c("***", "***", "***", "***")),
-                    `astrocyte_Int.1` = data.frame(y = c(3.2, 3.7, 4.7, 4.2),
+                    `astrocyte_Int.1` = data.frame(y = c(2.85, 3.35, 2.85, 3.85),
                                                    x = c(0.75, 0.75, 1.75, 2.25),
                                                    xend = c(1.25, 1.75, 2.25, 1.25),
                                                    xtext = c(1, 1.25, 2, 1.75),
                                                    label = c("***", "***", "***", "***")),
-                    `oligodendrocyte_Int.1` = data.frame(y = c(2.25, 2.75, 3, 3.5),
+                    `oligodendrocyte_Int.1` = data.frame(y = c(3, 3.5, 4.5, 5),
                                                          x = c(0.75, 0.75, 1.75, 2.25),
                                                          xend = c(1.25, 1.75, 2.25, 1.25),
                                                          xtext = c(1, 1.25, 2, 1.75),
@@ -1295,16 +1295,16 @@ subtype_sctype_summary <- function(d1, target.glia = "microglia", target.subglia
                                                      `g5_height` = c(3, 6, 0.1),
                                                      width = c(1, 0.85, 1.5)))
   
-  plot_parameter <- list(`microglia_DAM1` = list(`g2_legend` = c(1,0.625,1,0.5),
+  plot_parameter <- list(`microglia_DAM1` = list(`g2_legend` = c(0.75,0.625,1,0.5),
                                                  `g2_nudgey` = c(0.4),
                                                  `g3_legend` = c(1,1,1,0.75)),
-                               `astrocyte_GFAP-low` = list(`g2_legend` = c(0.8, 0.55, 1,0.5),
+                               `astrocyte_GFAP-low` = list(`g2_legend` = c(0.775, 0.6, 1,0.5),
                                                            `g2_nudgey` = c(0.25),
                                                            `g3_legend` = c(1,1,1,0.75)),
-                               `astrocyte_Int.1` = list(`g2_legend` = c(0.8, 0.7, 1,0.5),
+                               `astrocyte_Int.1` = list(`g2_legend` = c(0.7, 0.575, 1,0.5),
                                                         `g2_nudgey` = c(0.1),
                                                         `g3_legend` = c(1,1,1,0.75)),
-                               `oligodendrocyte_Int.1` = list(`g2_legend` = c(0.8,0.6,1,0.5),
+                               `oligodendrocyte_Int.1` = list(`g2_legend` = c(0.7,0.5,1,0.5),
                                                               `g2_nudgey` = c(0.1),
                                                               `g3_legend` = c(1,1,1,0.75)))
   
@@ -1346,7 +1346,7 @@ subtype_sctype_summary <- function(d1, target.glia = "microglia", target.subglia
   # subtype sctype score violin plot
   
   df <- read.csv(paste0("data/figure_data/", 
-                        sub.project, "/2_", 
+                        sub.project, "/14_", 
                         gsub("\\.", "", target.subglia), "_", 
                         target.glia, 
                         "_median_sctype_score_summary.csv"))
@@ -1387,7 +1387,7 @@ subtype_sctype_summary <- function(d1, target.glia = "microglia", target.subglia
   
   # normalized pseudo count comparison
   # only dataset that had both DAM1 and non DAM1 are extracted
-  d3 <- read.csv(paste0("data/figure_data/", sub.project, "/1_",
+  d3 <- read.csv(paste0("data/figure_data/", sub.project, "/8_",
                         gsub("\\.", "", target.subglia), "_", 
                         target.glia, "_pseudocount_marker_genes.csv"))
   
@@ -1448,23 +1448,199 @@ subtype_sctype_summary <- function(d1, target.glia = "microglia", target.subglia
 
 
 
+upset_two_data <- function(all_count_rds_path1 = "data/processed_data/3_subtype_annotation/1_GFAP-low_astrocyte_median_count.rds", 
+                           all_count_rds_path2 = "data/processed_data/6_dataset_curation/8_GFAP-low_astrocyte_median_count.rds", 
+                           glmm_summary_csv_path1 = "data/processed_data/5_glmm_sub_glia/3_GFAP-low_astrocyte_Weeks_old_FC_Model_summary.csv", 
+                           glmm_summary_csv_path2 = "data/processed_data/6_dataset_curation/11_GFAP-low_astrocyte_Weeks_old_FC_Model_summary.csv", 
+                           subtype1 = "GFAP-low",
+                           subtype2 = NULL,
+                           label1 = "Cortex",
+                           label2 = "Hippocampus",
+                           new.label = NULL) {
+  if (is.null(subtype2)) {
+    subtype2 <- subtype1
+  }
+  
+  print("Import data...")
+  list1 <- upset_gene_list(all_count_rds_path1, glmm_summary_csv_path1, subtype1)
+  list2 <- upset_gene_list(all_count_rds_path2, glmm_summary_csv_path2, subtype2)
+  
+  
+  
+  gene_list <- list(
+    list1$Detected, list1$Tested, list1$Significant,
+    list2$Detected, list2$Tested, list2$Significant
+  )
+  
+  names(gene_list) <- c(paste0("Detected_", subtype1, "_in_", label1), paste0("Tested_", subtype1, "_in_", label1), paste0("Significant_", subtype1, "_in_", label1),
+                        paste0("Detected_", subtype2, "_in_", label2), paste0("Tested_", subtype2, "_in_", label2), paste0("Significant_", subtype2, "_in_", label2))
+  
+  df <- my_fromList(gene_list)
+  
+  
+  sets_to_plot <- colnames(df)
+  
+  presence = ComplexUpset:::get_mode_presence('exclusive_intersection')
+  
+  summarise_values = function(df) {
+    aggregate(
+      as.formula(paste0(presence, '~ intersection')),
+      df,
+      FUN=sum
+    )
+  }
+  
+  class_order <- sort(unlist(lapply(gene_list, length)), decreasing = T)
+  
+  if (is.null(new.label)) {
+    set_sizes <- upset_set_size(geom = geom_bar(width = 0.95)) +
+      geom_text(aes(x, y, label = label, hjust = 1), 
+                data.frame(x = 6:1, y = 1.2, label = names(class_order)), 
+                color = "white", size = 3) +
+      geom_text(aes(x, y, label = label, hjust = 1), 
+                data.frame(x = 6:1, y = class_order * 1.5, label = class_order), 
+                color = "black", size = 4) +
+      scale_y_continuous(trans = reverse_log_trans(base = 10), breaks = c(1, 10, 100, 1000, 10000),
+                         expand = expansion(mult = c(0.2, 0))) + 
+      theme_minimal() +
+      theme(axis.text.x = element_text(angle = 30, hjust = 1), 
+            axis.ticks.x = element_line(color = "black", linewidth = 0.25),
+            axis.text.y = element_blank(), axis.title.y = element_blank(),
+            panel.grid = element_blank()) +
+      ylab("Gene size")
+  } else {
+    set_sizes <- upset_set_size(geom = geom_bar(width = 0.95)) +
+      geom_text(aes(x, y, label = label, hjust = 1), 
+                data.frame(x = 6:1, y = 1.2, label = new.label), 
+                color = "white", size = 4) +
+      geom_text(aes(x, y, label = label, hjust = 1), 
+                data.frame(x = 6:1, y = class_order * 1.5, label = class_order), 
+                color = "black", size = 3) +
+      scale_y_continuous(trans = reverse_log_trans(base = 10), breaks = c(1, 10, 100, 1000, 10000),
+                         expand = expansion(mult = c(0.2, 0))) + 
+      theme_minimal() +
+      theme(axis.text.x = element_text(angle = 30, hjust = 1), 
+            axis.ticks.x = element_line(color = "black", linewidth = 0.25),
+            axis.text.y = element_blank(), axis.title.y = element_blank(),
+            panel.grid = element_blank()) +
+      ylab("Gene size")
+  }
+  
+  
+  custom_matrix <- intersection_matrix(
+    geom = geom_point(size = 2)  # ドットの大きさを指定
+  )
+  
+  print("Create Upset Plot...")
+  
+  g <- upset(
+    df,
+    sets_to_plot,
+    base_annotations=list(
+      'Intersection size'=(
+        ggplot()
+        + geom_bar(data=summarise_values, stat='identity', 
+                   aes(y=!!presence))
+        + geom_label(data=summarise_values, aes(y=!!presence * 2.5, label = !!presence), size = 2, color = NA)
+        + geom_text(data=summarise_values, aes(y=!!presence * 2.5, label = !!presence), size = 3)
+        + scale_y_continuous(trans='log10', breaks = c(10, 100, 1000, 10000))
+        + ylab('Intersection size')
+        + theme(legend.position = "none")
+      )
+    ), 
+    set_sizes = set_sizes,
+    sort_intersections = FALSE,
+    matrix = custom_matrix,
+    min_size=1,
+    width_ratio=0.1
+  )
+  
+  gdf <- g[[2]]$data
+  
+  orders <- names(sort(table(gdf$intersection), decreasing = T))
+  orders <- lapply(orders, function(x) unlist(strsplit(x, "-")))
+  
+  interaction_list <- lapply(orders, function(x) {
+    sort(names(class_order))[as.numeric(x)]
+  })
+  
+  g <- upset(
+    df,
+    sets_to_plot,
+    base_annotations=list(
+      'Intersection size'=(
+        ggplot()
+        + geom_bar(data=summarise_values, stat='identity', 
+                   aes(y=!!presence))
+        + geom_label(data=summarise_values, aes(y=!!presence * 3, label = !!presence), size = 2, color = NA)
+        + geom_text(data=summarise_values, aes(y=!!presence * 3, label = !!presence), size = 3)
+        + scale_y_continuous(trans='log10', breaks = c(10, 100, 1000, 10000), position = "right",
+                             expand = expansion(mult = c(0, 0.2))) 
+        + ylab('Intersection size')
+        + theme(legend.position = "none",
+                plot.margin = margin(0, 0, 0, 0, "lines"))
+      )
+    ), 
+    set_sizes = set_sizes,
+    intersections = interaction_list,
+    sort_intersections = FALSE,
+    matrix = custom_matrix,
+    min_size=1,
+    width_ratio=0.1
+  )
+  
+  g[[1]] <- g[[1]] + theme(plot.margin = margin(0, 0, 0, 0, "lines"))
+  g[[3]] <- g[[3]] + theme(plot.margin = margin(0, 0, 0, 0, "lines"))
+  g[[4]] <- g[[4]] + theme(axis.text.y = element_blank(), 
+                           plot.margin = margin(0, 0, 0, 0, "lines"),
+                           panel.grid = element_blank())
+  if (subtype1 == subtype2) {
+    g[[4]] <- g[[4]] + xlab(paste0(subtype1, " group"))
+  }
+  g + plot_layout(widths = c(1,1.5), heights = c(1, 1))
+}
 
 
 
 
 
 
+upset_gene_list <- function(all_count_rds_path, glmm_summary_csv_path, subtype) {
+  cortex_list <- readRDS(all_count_rds_path)
+  
+  cortex_list_ast <- lapply(cortex_list, function(x) {
+    if (subtype %in% colnames(x)) {
+      x[, subtype, drop = F]
+    } else {
+      NULL
+    }
+  })
+  cortex_ast_df <- do.call(cbind, cortex_list_ast)
+  
+  num <- which(apply(cortex_ast_df, 1, function(x) sum(is.na(x))) == ncol(cortex_ast_df))
+  
+  detected_genes_astrocyte <- rownames(cortex_ast_df)
+  
+  pseudobulk_gfap_ast <- read.csv(glmm_summary_csv_path)
+  
+  tested_genes_gfap_ast <- pseudobulk_gfap_ast$gene
+  
+  sig_genes_gfap_ast <- pseudobulk_gfap_ast$gene[pseudobulk_gfap_ast$stat != "AWI"]
+  
+  return(list(Detected = detected_genes_astrocyte, Tested = tested_genes_gfap_ast, Significant = sig_genes_gfap_ast))
+}
 
 
-
-
-
-
-
-
-
-
-
+my_fromList <- function(input){
+  elements <- unique(unlist(input))
+  data <- unlist(lapply(input, function(x){x <- as.vector(match(elements, x))}))
+  data[is.na(data)] <- as.integer(0); data[data != 0] <- as.integer(1)
+  data <- data.frame(matrix(data, ncol = length(input), byrow = F))
+  data <- data[which(rowSums(data) !=0), ]
+  names(data) <- names(input)
+  rownames(data) <- elements
+  return(data)
+}
 
 
 

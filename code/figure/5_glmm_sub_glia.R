@@ -94,11 +94,10 @@ ggsave("figure/5_glmm_sub_glia/5_GFAP-low_astrocyte_GO_network.png", width = 5.3
 
 df <- read.csv(paste0("data/figure_data/", sub.project, "/6_median_pseudobulk_of_astrocyte_specific_genes.csv"))
 stat.df <- read.csv(paste0("data/figure_data/", sub.project, "/6_median_pseudobulk_statistics_astrocyte_specific_genes.csv"))
+stat.df <- stat.df %>% group_by(Gene) %>% mutate(filter = sum(star != "") >= 5) %>% filter(filter == TRUE)
 
 # https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
 colorBlindGrey8   <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#F0E442")
-
-
 
 ggplot(df, aes(y = Scaled_count, fill = Celltype)) +
   geom_abline(slope = 0, intercept = 0, linewidth = 0.5, color = "gray30") +

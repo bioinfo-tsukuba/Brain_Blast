@@ -9,6 +9,15 @@ library(ComplexHeatmap)
 # install.packages("sjPlot")
 library(sjPlot)
 
+install.packages("UpSetR")　
+library(UpSetR)
+install.packages("ComplexUpset")
+library(ComplexUpset)
+
+
+# define which sub project you are running !!!
+# otherwise, you will import wrong codes
+sub.project <- "6_dataset_curation"
 
 setwd("~/Projects/Brain_Blast")
 source("code/function/figure_function.R")
@@ -52,5 +61,163 @@ ggsave("figure/6_dataset_curation/7_celltype_sctype_score_marker_gene_violin.png
 
 
 
+STEP <- 14
+
+d1 <- read.csv("data/figure_data/6_dataset_curation/8_DAM1_microglia_RNA_count_meta_information.csv")
+
+colnames(d1)[1] <- "Celltype"
+d1$Celltype[d1$Celltype == "Stress_response/anti-inflammatory"] <- "Stress_response/\nanti-inflammatory"
+
+subtype_sctype_summary(d1, target.glia = "microglia", target.subglia = "DAM1")
+
+
+ggsave(paste0("figure/6_dataset_curation/", "8_DAM1_microglia_proportion_sctype_score_expression.pdf"),
+       width = 12, height = 3.5)
+ggsave(paste0("figure/6_dataset_curation/", "8_DAM1_microglia_proportion_sctype_score_expression.png"),
+       width = 12, height = 3.5)
+
+
+# astrocyte
+d1 <- read.csv("data/figure_data/6_dataset_curation/8_GFAP-low_astrocyte_RNA_count_meta_information.csv")
+colnames(d1)[1] <- "Celltype"
+subtype_sctype_summary(d1, target.glia = "astrocyte", target.subglia = "GFAP-low")
+
+ggsave(paste0("figure/6_dataset_curation/", "8_GFAP-low_astrocyte_proportion_sctype_score_expression.pdf"),
+       width = 12, height = 3.5)
+ggsave(paste0("figure/6_dataset_curation/", "8_GFAP-low_astrocyte_proportion_sctype_score_expression.png"),
+       width = 12, height = 3.5)
+
+
+d1 <- read.csv("data/figure_data/6_dataset_curation/8_Int1_astrocyte_RNA_count_meta_information.csv")
+colnames(d1)[1] <- "Celltype"
+subtype_sctype_summary(d1, target.glia = "astrocyte", target.subglia = "Int.1")
+
+ggsave(paste0("figure/6_dataset_curation/", "8_Int1_astrocyte_proportion_sctype_score_expression.pdf"),
+       width = 12, height = 3.5)
+ggsave(paste0("figure/6_dataset_curation/", "8_Int1_astrocyte_proportion_sctype_score_expression.png"),
+       width = 12, height = 3.5)
+
+
+
+# oligodendrocyte
+d1 <- read.csv("data/figure_data/6_dataset_curation/8_Int1_oligodendrocyte_RNA_count_meta_information.csv")
+
+colnames(d1)[1] <- "Celltype"
+subtype_sctype_summary(d1, target.glia = "oligodendrocyte", target.subglia = "Int.1")
+
+ggsave(paste0("figure/6_dataset_curation/", "8_Int1_oligodendrocyte_proportion_sctype_score_expression.pdf"),
+       width = 12, height = 3.5)
+ggsave(paste0("figure/6_dataset_curation/", "8_Int1_oligodendrocyte_proportion_sctype_score_expression.png"),
+       width = 12, height = 3.5)
+
+
+
+# Subtype proportion AD vs WT
+
+list <- readRDS("data/figure_data/6_dataset_curation/13_GFAP-low_astrocyte_proportion_change_over_time.rds")
+g1 <- plot_predict(list, print.summary = F)
+
+list <- readRDS("data/figure_data/6_dataset_curation/13_DAM1_microglia_proportion_change_over_time.rds")
+g2 <- plot_predict(list, print.summary = F)
+
+list <- readRDS("data/figure_data/6_dataset_curation/13_Int1_oligodendrocyte_proportion_change_over_time.rds")
+g3 <- plot_predict(list, print.summary = F)
+
+list <- readRDS("data/figure_data/6_dataset_curation/13_Int1_astrocyte_proportion_change_over_time.rds")
+g4 <- plot_predict(list, print.summary = F)
+
+g1 | g4 | g2 | g3
+
+ggsave(paste0("figure/6_dataset_curation/", "13_subglia_proportion_GLMM.pdf"),
+       width = 15, height = 2.4)
+ggsave(paste0("figure/6_dataset_curation/", "13_subglia_proportion_GLMM.png"),
+       width = 15, height = 2.4)
+
+
+
+new.label <- c("Detected in CTX", "Detected in HIP", "Tested in CTX", "Tested in HIP", "Sig. in HIP", "Sig. in CTX")
+upset_two_data(new.label = new.label)
+
+ggsave(paste0("figure/6_dataset_curation/", "11_GFAP-low_CTX_HIP_upset.pdf"),
+       width = 7, height = 3)
+ggsave(paste0("figure/6_dataset_curation/", "11_GFAP-low_CTX_HIP_upset.png"),
+       width = 7, height = 3)
+
+
+
+
+df <- read.csv(paste0("data/figure_data/", sub.project, "/15_median_pseudobulk_of_astrocyte_specific_genes_cortex.csv"))
+stat.df <- read.csv(paste0("data/figure_data/", sub.project, "/15_median_pseudobulk_statistics_astrocyte_specific_genes_cortex.csv"))
+stat.df <- stat.df %>% group_by(Gene) %>% mutate(order = str_length(paste(star, collapse = "")))
+gene.order <- unique(stat.df$Gene[order(-stat.df$order)])
+
+df$Gene <- factor(df$Gene, gene.order)
+stat.df$Gene <- factor(stat.df$Gene, gene.order)
+
+stat.df$Celltype <- factor(stat.df$Celltype, levels = c("AST", "OPC", "IN", "EN", "ODC", "MG", "EC"))
+stat.df$Cell <- factor(stat.df$Cell, levels = c("AST", "OPC", "IN", "EN", "ODC", "MG", "EC"))
+
+# https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
+colorBlindGrey8   <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#F0E442")
+
+ggplot(df, aes(y = Scaled_count, fill = Celltype)) +
+  geom_abline(slope = 0, intercept = 0, linewidth = 0.5, color = "gray30") +
+  geom_violin(aes(0.5), scale = "width", linewidth = 0.1, width = 0.5) +
+  geom_text(aes(x, 1.5, label = star, color = Cell), stat.df, angle = 90, size = 3.5) +
+  scale_color_manual(values = colorBlindGrey8[c(3, 2, 1, 6, 5, 7)]) +
+  theme_classic() +
+  scale_y_continuous(breaks = c(0, 1), label = c("Min", "Max"), 
+                     expand = expansion(mult = c(0.1, 0.3))) +
+  scale_x_continuous(expand = expansion(mult = c(0.2, 0.2)),
+                     position = "top") +
+  scale_fill_manual(values = colorBlindGrey8[c(4, 3, 2, 1, 6, 5, 7)]) +
+  theme(axis.text.x = element_blank(),
+        panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank()) +
+  facet_grid(Gene~Celltype, scales = "free_y", space='free_x', switch = "y") +
+  theme(strip.placement = "outside", legend.position = "none",
+        axis.line.x = element_blank(), axis.ticks.x = element_blank(),
+        strip.background = element_rect(color = NA),
+        strip.text.y.left = element_text(angle = 0, hjust = 1)) +
+  labs(x = "Celltype", y = "Min-max scaled normalized median pseudobulk count of cortical astrocyte")
+
+ggsave("figure/6_dataset_curation/15_cortical_astrocyte_specific_violin.pdf", width = 6, height = 7)
+ggsave("figure/6_dataset_curation/15_cortical_astrocyte_specific_violin.png", width = 6, height = 7)
+
+
+
+df <- read.csv(paste0("data/figure_data/", sub.project, "/15_median_pseudobulk_of_astrocyte_specific_genes_hipp.csv"))
+stat.df <- read.csv(paste0("data/figure_data/", sub.project, "/15_median_pseudobulk_statistics_astrocyte_specific_genes_hipp.csv"))
+stat.df <- stat.df %>% group_by(Gene) %>% mutate(filter = sum(star != "") >= 5) %>% filter(filter == TRUE)
+
+df$Gene <- factor(df$Gene, unique(df$Gene))
+stat.df$Gene <- factor(stat.df$Gene, unique(df$Gene))
+
+# https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
+colorBlindGrey8   <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#F0E442")
+
+ggplot(df, aes(y = Scaled_count, fill = Celltype)) +
+  geom_abline(slope = 0, intercept = 0, linewidth = 0.5, color = "gray30") +
+  geom_violin(aes(0.5), scale = "width", linewidth = 0.1, width = 0.5) +
+  geom_text(aes(x, 1.5, label = star, color = Cell), stat.df, angle = 90, size = 3.5) +
+  scale_color_manual(values = colorBlindGrey8[c(3, 2, 1, 6, 5, 7)]) +
+  theme_classic() +
+  scale_y_continuous(breaks = c(0, 1), label = c("Min", "Max"), 
+                     expand = expansion(mult = c(0.1, 0.3))) +
+  scale_x_continuous(expand = expansion(mult = c(0.2, 0.2)),
+                     position = "top") +
+  scale_fill_manual(values = colorBlindGrey8[c(4, 3, 2, 1, 6, 5, 7)]) +
+  theme(axis.text.x = element_blank(),
+        panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank()) +
+  facet_grid(Gene~Celltype, scales = "free_y", space='free_x', switch = "y") +
+  theme(strip.placement = "outside", legend.position = "none",
+        axis.line.x = element_blank(), axis.ticks.x = element_blank(),
+        strip.background = element_rect(color = NA),
+        strip.text.y.left = element_text(angle = 0, hjust = 1)) +
+  labs(x = "Celltype", y = "Min-max scaled normalized median pseudobulk count of hippocampal astrocyte")
+
+ggsave("figure/6_dataset_curation/15_hippocampal_astrocyte_specific_violin.pdf", width = 6, height = 7)
+ggsave("figure/6_dataset_curation/15_hippocampal_astrocyte_specific_violin.png", width = 6, height = 7)
 
 
