@@ -16,17 +16,19 @@ STEP <- 3
 setwd("~/Projects/Brain_Blast")
 source(paste0("code/function/", sub.project, "/", STEP, "_function_analysis.R"))
 
-d <- read.csv(paste0("data/original_data/", sub.project, "/temp_manual/2_annotated_results_250427.csv"))
+d_all <- read.csv(paste0("data/original_data/", sub.project, "/temp_manual/2_annotated_results_250427.csv"))
 
-d$UBERON_ID <- gsub("UBERON:0001851", "UBERON:0000956", d$UBERON_ID) # change UBERON ID; cortex → cerebral cortex
-d$UBERON_ID[d$Region == "Spinal cord"] <- "UBERON:0002240" # to change UBERON ID for UBERON:0002241, UBERON:0002242, ..., UBERON:0002263
+d_all$UBERON_ID <- gsub("UBERON:0001851", "UBERON:0000956", d_all$UBERON_ID) # change UBERON ID; cortex → cerebral cortex
+d_all$UBERON_ID[d_all$Region == "Spinal cord"] <- "UBERON:0002240" # to change UBERON ID for UBERON:0002241, UBERON:0002242, ..., UBERON:0002263
 
-write.csv(d, paste0("data/original_data/", sub.project, "/temp_manual/2_annotated_results_250427.csv"), row.names = F)
+# write.csv(d_all, paste0("data/original_data/", sub.project, "/temp_manual/2_annotated_results_250427.csv"), row.names = F)
+
+d <- read.csv(paste0("data/original_data/", sub.project, "/temp_manual/2_annotated_CTX_HIP_250429.csv"))
+d <- rbind(d, subset(d_all, !(d_all$GSM %in% d$GSM)))
+
 
 sub.d <- d[!duplicated(d$GSM), ]
-
 write.csv(sub.d, paste0("data/original_data/", sub.project, "/", STEP, "_annotated_results_250427.csv"), row.names = F)
-
 
 sub.d <- read.csv(paste0("data/original_data/", sub.project, "/", STEP, "_annotated_results_250427.csv"))
 sub.d.target <- subset(sub.d, Platform == "10X" & Model %in% c("WT", "AD") & grepl("UBERON", UBERON_ID))
@@ -81,10 +83,11 @@ df <- data.frame(GSE = c(length(unique(curated_GSE$GSE)), length(unique(curated_
 write.csv(df, paste0("data/figure_data/", sub.project, "/", STEP, "_filter_process.csv"), row.names = F)
 
 
-
 curated_GSE_CTXHIP$Mesoregion <- unlist(lapply(strsplit(curated_GSE_CTXHIP$UBERON_ID, ";"), function(x) {
   paste(unique(node_edge_df$Mesoregion[node_edge_df$ID %in% unlist(x)]), collapse = ";")
 }))
+write.csv(curated_GSE_CTXHIP, paste0("data/original_data/", sub.project, "/", STEP, "_annotated_results_10X_CTX_HIP_WT_AD_250429.csv"), row.names = F)
+
 
 Mesoregion_df <- curated_GSE_CTXHIP %>% group_by(Model, Mesoregion) %>% summarise(Count = length(GSE))
 write.csv(Mesoregion_df, paste0("data/figure_data/", sub.project, "/", STEP, "_mesoregion_WTAD.csv"), row.names = F)
