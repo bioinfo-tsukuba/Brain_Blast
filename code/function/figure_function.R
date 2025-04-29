@@ -1,6 +1,13 @@
 
 
-SankeyArrow <- function(values, label, gap = 0.05, size = 4, force = F) {
+SankeyArrow <- function(values, label, gap = 0.05, size = 4, force = F, trans_log = F) {
+  labels <- paste0(label, " \n(", values, ")")
+  labels <- c(labels[1], labels[length(labels)], labels[(length(labels) - 1) : 2])
+  
+  if (trans_log) {
+    values <- log(values)
+  }
+  
   inputs <- values[1]
   outputs <- values[-1]
   
@@ -10,9 +17,6 @@ SankeyArrow <- function(values, label, gap = 0.05, size = 4, force = F) {
     inputs <- sum(outputs)
     values[1] <- inputs
   }
-  
-  labels <- paste0(label, "(", values, ")")
-  labels <- c(labels[1], labels[length(labels)], labels[(length(labels) - 1) : 2])
   
   text_y <- 0.5
   text_x <- -0.32 - gap

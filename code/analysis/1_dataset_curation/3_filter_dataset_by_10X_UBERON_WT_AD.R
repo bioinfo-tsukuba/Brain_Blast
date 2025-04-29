@@ -16,7 +16,6 @@ STEP <- 3
 setwd("~/Projects/Brain_Blast")
 source(paste0("code/function/", sub.project, "/", STEP, "_function_analysis.R"))
 
-
 d <- read.csv(paste0("data/original_data/", sub.project, "/temp_manual/2_annotated_results_250427.csv"))
 
 d$UBERON_ID <- gsub("UBERON:0001851", "UBERON:0000956", d$UBERON_ID) # change UBERON ID; cortex → cerebral cortex
@@ -60,6 +59,25 @@ relationship <- subset(relationship, !is.na(Manual_check))
 
 node_edge_df <- get_graph(ont, uberons, root_node = "UBERON:0000956")
 
-write.csv(node_edge_df, paste0("data/figure_data/", sub.project, "/", STEP, "_node_edge_target_UBERON_df.csv"))
+node_edge_df$Mesoregion <- "Hippocampus"
+node_edge_df$Mesoregion[grepl("area", node_edge_df$Label) | grepl("cortex", node_edge_df$Label)] <- "Cortex"
+node_edge_df$Mesoregion[node_edge_df$Label == "retrosplenial region"] <- "Cortex"
+
+write.csv(node_edge_df, paste0("data/figure_data/", sub.project, "/", STEP, "_node_edge_target_UBERON_df.csv"), row.names = F)
+
+
+curated_GSE <- read.csv(paste0("data/original_data/", sub.project, "/1_curated_GSE.csv"))
+curated_GSE <- curated_GSE[!duplicated(curated_GSE$GSM), ]
+curated_GSE_mouse <- subset(curated_GSE, Organism == "Mus musculus")
+curated_GSE_10X <- subset(sub.d, Platform == "10X")
+curated_GSE_WTAD <- subset(curated_GSE_10X, Model %in% c("WT", "AD"))
+curated_GSE_CTXHIP <- sub.d.target[unlist(lapply(strsplit(sub.d.target$UBERON_ID, ";"), function(x) {
+   all(unlist(x) %in% node_edge_df$ID)
+})), ]
+
+df <- data.frame(GSE = c(length(unique(curated_GSE$GSE)), length(unique(curated_GSE_mouse$GSE)), length(unique(curated_GSE_10X$GSE)), length(unique(curated_GSE_WTAD$GSE)), length(unique(curated_GSE_CTXHIP$GSE))),
+                 GSM = c(length(unique(curated_GSE$GSM)), length(unique(curated_GSE_mouse$GSM)), length(unique(curated_GSE_10X$GSM)), length(unique(curated_GSE_WTAD$GSM)), length(unique(curated_GSE_CTXHIP$GSM))),
+                 Note = c("Curated", "Mouse", "10X", "WT/AD", "CTX/HIP"))
+write.csv(df, paste0("data/figure_data/", sub.project, "/", STEP, "_filter_process.csv"), row.names = F)
 
 

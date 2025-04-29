@@ -29,26 +29,29 @@ ggsave(paste0("figure/1_data_curation/", "0_GSM_count_experimental_model_bar_plo
 
 
 
-d <- read.csv("data/metadata/1_dataset_curation/0_10X_mouse_cortex.csv")
-f <- list.files("~/brain_blast/All_seurat_object")
-gsm <- unlist(lapply(strsplit(f, "_"), function(x) x[2]))
+df <- read.csv(paste0("data/figure_data/", sub.project, "/3_filter_process.csv"))
+
+values <- c(df$GSE[1], df$GSE[-nrow(df)] - df$GSE[-1], df$GSE[nrow(df)])
+label <- c(paste("GSE", df$Note[1]), paste0("Non-", df$Note[2 : (nrow(df))]), "Remained")
+
+SankeyArrow(values, label)
+
+ggsave(paste0("figure/1_data_curation/", "3_GSE_count_WT_AD_Sankey_arrow.pdf"),
+       width = 5.8, height = 4.2)
+ggsave(paste0("figure/1_data_curation/", "3_GSE_count_WT_AD_Sankey_arrow.png"),
+       width = 5.8, height = 4.2)
 
 
-original_count <- nrow(d)
-WT_AD <- d$GSM[d$generalized_model %in% c("WT", "AD")]
-remained_WT_AD <- WT_AD[WT_AD %in% gsm]
 
-AD <- nrow(subset(d, GSM %in% remained_WT_AD & generalized_model == "AD"))
-WT <- nrow(subset(d, GSM %in% remained_WT_AD & generalized_model == "WT"))
+values <- c(df$GSM[1], df$GSM[-nrow(df)] - df$GSM[-1], df$GSM[nrow(df)])
+label <- c(paste("GSM", df$Note[1]), paste0("Non-", df$Note[2 : (nrow(df))]), "Remained")
 
-
-SankeyArrow(c(original_count, original_count - length(WT_AD), length(WT_AD) - length(remained_WT_AD), AD, WT),
-            c("All GSM\n", "Not WT or AD ", "Unclear ID\n", "AD ", "WT\n"))
+SankeyArrow(values, label, trans_log = T, force = T)
 
 ggsave(paste0("figure/1_data_curation/", "3_GSM_count_WT_AD_Sankey_arrow.pdf"),
-       width = 6.36, height = 2.8)
+       width = 7.4, height = 6.4)
 ggsave(paste0("figure/1_data_curation/", "3_GSM_count_WT_AD_Sankey_arrow.png"),
-       width = 6.36, height = 2.8)
+       width = 7.4, height = 6.4)
 
 
 
@@ -229,11 +232,9 @@ ggsave(paste0("figure/1_data_curation/", "0_AD_GSM_age_genotype_histogram.png"),
 
 
 
+node_edge_df <- read.csv(paste0("data/figure_data/", sub.project, "/3_node_edge_target_UBERON_df.csv"))
 
-
-node_edge_df$Color <- "lightblue"
-node_edge_df$Color[grepl("area", node_edge_df$Label) | grepl("cortex", node_edge_df$Label)] <- "orange"
-
+node_edge_df$Color <- c("lightblue", "orange")[match(node_edge_df$Mesoregion, c("Hippocampus", "Cortex"))]
 
 # ログスケール用にCount列を作る
 node_edge_df <- node_edge_df %>%
@@ -261,5 +262,10 @@ ggraph(g_tbl) +
   geom_node_text(aes(label = str_first_upper(Label)), repel = TRUE, size = 3) +
   theme_void() +
   theme(legend.position = "right")
+
+ggsave(paste0("figure/1_data_curation/", "3_UBERON_graph.pdf"),
+       width = 5.8, height = 5)
+ggsave(paste0("figure/1_data_curation/", "3_UBERON_graph.png"),
+       width = 5.8, height = 5)
 
 
