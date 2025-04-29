@@ -19,7 +19,7 @@ setwd("~/Projects/Brain_Blast")
 source(paste0("code/function/1_dataset_curation/2_function_analysis.R"))
 
 
-paper_list <- read.csv(paste0("data/original_data/", sub.project, "/1_all_GSE.csv"))
+paper_list <- read.csv("~/Projects/Brain_Blast/report/250416~250423/data/1_all_GSE.csv")
 paper_list_using_mice <- paper_list %>%
   filter(Organism == "Mus musculus")
 paper_list_using_mice_RNA <- paper_list_using_mice %>%

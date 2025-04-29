@@ -230,3 +230,36 @@ ggsave(paste0("figure/1_data_curation/", "0_AD_GSM_age_genotype_histogram.png"),
 
 
 
+
+node_edge_df$Color <- "lightblue"
+node_edge_df$Color[grepl("area", node_edge_df$Label) | grepl("cortex", node_edge_df$Label)] <- "orange"
+
+
+# ログスケール用にCount列を作る
+node_edge_df <- node_edge_df %>%
+  mutate(logCount = log10(Count + 1))  # +1 でlog(0)防止
+
+# グラフ作成（undirected）
+g_tbl <- tbl_graph(
+  nodes = node_edge_df %>% select(ID, Label, Count, logCount),
+  edges = node_edge_df %>% select(from, to),
+  directed = TRUE
+)
+
+# 描画
+str_first_upper <- function(x) {
+  str_c(str_to_upper(str_sub(x, 1, 1)), str_sub(x, 2))
+}
+
+set.seed(42)
+ggraph(g_tbl) +
+  geom_edge_fan(aes(), strength = 0.5, edge_width = 0.25, alpha = 0.6) +
+  geom_node_point(aes(size = logCount), fill = node_edge_df$Color, color = "gray30", shape = 21) +
+  scale_size_continuous(name = "Dataset #\n(log scale)", 
+                        breaks = seq(0.5, 2.5, 0.5),
+                        labels = round(10 ^ seq(0.5, 2.5, 0.5) - 1)) +
+  geom_node_text(aes(label = str_first_upper(Label)), repel = TRUE, size = 3) +
+  theme_void() +
+  theme(legend.position = "right")
+
+

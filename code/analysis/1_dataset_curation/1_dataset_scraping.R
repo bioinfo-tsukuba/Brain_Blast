@@ -4,6 +4,9 @@ library(readr)
 library(stringr)
 library(tidyverse)
 library(progress)
+BiocManager::install("GEOquery")
+n
+library(GEOquery)
 
 
 # define which sub project you are running !!!
@@ -16,10 +19,9 @@ setwd("~/Projects/Brain_Blast")
 source(paste0("code/function/", sub.project, "/", STEP, "_function_analysis.R"))
 
 
-
 # Define terms related to papers you want to investigate
-and_terms <- c("cortex", "single")
-or_terms <- list(c("sequencing", "transcriptome"))
+and_terms <- c("single")
+or_terms <- list(c("sequencing", "transcriptome", "RNA-seq"), c("hippocampus", "cortex"))
 
 # earliest publication date, write only year
 from_year <- "2020"
@@ -34,19 +36,19 @@ organism <- "Mus+musculus" # Homo+sapiens, Mus+musculus
 # start web scraping
 df <- collect_scRNA_seq_data_information(and_terms, or_terms, from_year, to_year, max_ID, organism)
 
-# evaluate if each dataset is about sc/snRNA-seq and its preparation protocol
-new_df <- df
-results <- pmap(
-  list(new_df$Summary, new_df$Design, new_df$Preparation),
-  detect_sequencing_protocol_v2
-)
+# organism was like IC "-//IETF//DTD HTML 2.0//EN" ...
+additional_df <- collect_scRNA_seq_data_information(GSE_IDs = c("GSE220477", "GSE235193"), exclude_GSE_existed = F)
+df <- rbind(additional_df, df[-which(df$GSE %in% c("GSE220477", "GSE235193")), ])
 
-results <- do.call(rbind.data.frame, results)
-colnames(results) <- c("seq", "type")
+# df <- lapply(list.files("~/Projects/Brain_Blast/data/original_data/1_dataset_curation/temp_GSE", full.names = T), function(x) read.csv(x))
+# df_fixed <- lapply(df, function(x) {
+#   x[] <- lapply(x, as.character)
+#   x
+# })
+# df <- bind_rows(df_fixed)
 
-l <- cbind.data.frame(df, results)
+# write.csv(df, paste0("data/original_data/", sub.project, "/", STEP,  "_curated_GSE.csv"), row.names = F)
 
-write.csv(l, paste0("data/original_data/", sub.project, "/", STEP,  "_curated_GSE.csv"), row.names = F)
 
 
 

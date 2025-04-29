@@ -267,9 +267,9 @@ g2 <- ggplot(mapping = aes(Age, Count)) +
 
 g1 / g2
 
-ggsave("figure/5_glmm_sub_glia/7_GFAP-low_GO_gene_expression.pdf", 
-       width = 12, height = 2)
-ggsave("figure/5_glmm_sub_glia/7_GFAP-low_GO_gene_expression.png",
-       width = 12, height = 2)
+ggsave(paste0("figure/", sub.project, "/16_GFAP-low_GO_gene_ctx_hip.pdf"), 
+       width = 20, height = 4.4)
+ggsave(paste0("figure/", sub.project, "/16_GFAP-low_GO_gene_ctx_hip.png"),
+       width = 20, height = 4.4)
 
 
