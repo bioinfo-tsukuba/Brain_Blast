@@ -81,3 +81,13 @@ df <- data.frame(GSE = c(length(unique(curated_GSE$GSE)), length(unique(curated_
 write.csv(df, paste0("data/figure_data/", sub.project, "/", STEP, "_filter_process.csv"), row.names = F)
 
 
+
+curated_GSE_CTXHIP$Mesoregion <- unlist(lapply(strsplit(curated_GSE_CTXHIP$UBERON_ID, ";"), function(x) {
+  paste(unique(node_edge_df$Mesoregion[node_edge_df$ID %in% unlist(x)]), collapse = ";")
+}))
+
+Mesoregion_df <- curated_GSE_CTXHIP %>% group_by(Model, Mesoregion) %>% summarise(Count = length(GSE))
+write.csv(Mesoregion_df, paste0("data/figure_data/", sub.project, "/", STEP, "_mesoregion_WTAD.csv"), row.names = F)
+
+
+
