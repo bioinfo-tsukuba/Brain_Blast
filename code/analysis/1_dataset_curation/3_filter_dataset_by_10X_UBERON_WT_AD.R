@@ -16,21 +16,21 @@ STEP <- 3
 setwd("~/Projects/Brain_Blast")
 source(paste0("code/function/", sub.project, "/", STEP, "_function_analysis.R"))
 
-d_all <- read.csv(paste0("data/original_data/", sub.project, "/temp_manual/2_annotated_results_250427.csv"))
+d_all <- read.csv(paste0("data/original_data/", sub.project, "/temp_manual/2_annotated_results_250430.csv"))
 
 d_all$UBERON_ID <- gsub("UBERON:0001851", "UBERON:0000956", d_all$UBERON_ID) # change UBERON ID; cortex → cerebral cortex
 d_all$UBERON_ID[d_all$Region == "Spinal cord"] <- "UBERON:0002240" # to change UBERON ID for UBERON:0002241, UBERON:0002242, ..., UBERON:0002263
 
-# write.csv(d_all, paste0("data/original_data/", sub.project, "/temp_manual/2_annotated_results_250427.csv"), row.names = F)
+write.csv(d_all, paste0("data/original_data/", sub.project, "/temp_manual/2_annotated_results_250427.csv"), row.names = F)
 
 d <- read.csv(paste0("data/original_data/", sub.project, "/temp_manual/2_annotated_CTX_HIP_250429.csv"))
 d <- rbind(d, subset(d_all, !(d_all$GSM %in% d$GSM)))
 
 
 sub.d <- d[!duplicated(d$GSM), ]
-write.csv(sub.d, paste0("data/original_data/", sub.project, "/", STEP, "_annotated_results_250427.csv"), row.names = F)
+write.csv(sub.d, paste0("data/original_data/", sub.project, "/", STEP, "_annotated_results_250430.csv"), row.names = F)
 
-sub.d <- read.csv(paste0("data/original_data/", sub.project, "/", STEP, "_annotated_results_250427.csv"))
+sub.d <- read.csv(paste0("data/original_data/", sub.project, "/", STEP, "_annotated_results_250430.csv"))
 sub.d.target <- subset(sub.d, Platform == "10X" & Model %in% c("WT", "AD") & grepl("UBERON", UBERON_ID))
 uberons <- unlist(lapply(strsplit(sub.d.target$UBERON_ID, ";"), unlist))
 
@@ -68,14 +68,20 @@ node_edge_df$Mesoregion[node_edge_df$Label == "retrosplenial region"] <- "Cortex
 write.csv(node_edge_df, paste0("data/figure_data/", sub.project, "/", STEP, "_node_edge_target_UBERON_df.csv"), row.names = F)
 
 
-curated_GSE <- read.csv(paste0("data/original_data/", sub.project, "/1_curated_GSE.csv"))
-curated_GSE <- curated_GSE[!duplicated(curated_GSE$GSM), ]
+
+curated_GSE <- read.csv(paste0("data/original_data/", sub.project, "/curated_GSE_GSM/1_checked_GSE_GSM.csv"))
+curated_GSE <- curated_GSE %>% separate_rows(GSM, sep = ";")
 curated_GSE_mouse <- subset(curated_GSE, Organism == "Mus musculus")
+curated_GSE_mouse <- curated_GSE_mouse[!duplicated(curated_GSE_mouse$GSM), ]
+
+
+sub.d <- read.csv(paste0("data/original_data/", sub.project, "/3_annotated_results_250430.csv"))
 curated_GSE_10X <- subset(sub.d, Platform == "10X")
 curated_GSE_WTAD <- subset(curated_GSE_10X, Model %in% c("WT", "AD"))
 curated_GSE_CTXHIP <- sub.d.target[unlist(lapply(strsplit(sub.d.target$UBERON_ID, ";"), function(x) {
    all(unlist(x) %in% node_edge_df$ID)
 })), ]
+
 
 df <- data.frame(GSE = c(length(unique(curated_GSE$GSE)), length(unique(curated_GSE_mouse$GSE)), length(unique(curated_GSE_10X$GSE)), length(unique(curated_GSE_WTAD$GSE)), length(unique(curated_GSE_CTXHIP$GSE))),
                  GSM = c(length(unique(curated_GSE$GSM)), length(unique(curated_GSE_mouse$GSM)), length(unique(curated_GSE_10X$GSM)), length(unique(curated_GSE_WTAD$GSM)), length(unique(curated_GSE_CTXHIP$GSM))),
