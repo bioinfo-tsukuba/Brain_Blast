@@ -2,6 +2,10 @@ library(ggplot2)
 library(dplyr)
 library(patchwork)
 library(tidyverse)
+# install.packages("devtools")
+devtools::install_github("davidsjoberg/ggsankey")
+3
+library(ggsankey)
 
 
 setwd("~/Projects/Brain_Blast")
@@ -86,5 +90,23 @@ ggsave(paste0("figure/1_data_curation/", "3_mesoregion_WTAD_bar.pdf"),
 ggsave(paste0("figure/1_data_curation/", "3_mesoregion_WTAD_bar.png"),
        width = 4.5, height = 2.7)
 
+
+
+sankey_df <- read.csv(paste0("data/figure_data/", sub.project, "/", STEP, "_metadata_sanky.csv"))
+sankey_df$Age <- as.numeric(sankey_df$Age)
+sankey_metadata(sankey_df, width = 0.3, Color_by = "Model", flow_alpha = 0.25, box_stroke_size = 0.1)
+ggsave(paste0("figure/1_data_curation/", "3_metadata_sankey.pdf"),
+       width = 7.7, height = 4)
+ggsave(paste0("figure/1_data_curation/", "3_metadata_sankey.png"),
+       width = 7.7, height = 4)
+
+sankey_metadata(sankey_df, width = 0.3, Color_by = "Model", flow_alpha = 0.75, 
+                box_stroke_size = 0.1, flow_size = 0.75, fill_color = NA,
+                target_GSM = c("GSM4276911", "GSM6893342")) + 
+  ggtitle("Sankey diagram for GSM4276911 (AD) and GSM6893342 (WT)")
+ggsave(paste0("figure/1_data_curation/", "3_metadata_sankey_example.pdf"),
+       width = 7, height = 3.5)
+ggsave(paste0("figure/1_data_curation/", "3_metadata_sankey_example.png"),
+       width = 7, height = 3.5)
 
 

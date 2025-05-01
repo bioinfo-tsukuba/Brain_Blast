@@ -1667,3 +1667,227 @@ my_fromList <- function(input){
 
 
 
+
+
+
+sankey_metadata <- function(sankey_df, 
+                            ID_index = "GSM",
+                            Color_by = "Model",
+                            order = c("Age", "Model", "Sex", "Mesoregion", "scsn"),
+                            ratio_margin = 0.1,
+                            segment_width = 0.05,
+                            ratio_count = 1,
+                            width = 0.12,
+                            flow_size = 0.05,
+                            flow_alpha = 0.5,
+                            box_stroke_size = 0.25,
+                            fill_color = "white",
+                            box_stroke_color = "black",
+                            target_GSM = NULL) {
+  N <- nrow(sankey_df) / ratio_count
+  ID <- sankey_df[, ID_index]
+  
+  sankey_df_new <- sankey_df[, order]
+  
+  sankey_list <- list()
+  for (i in 1 : length(order)) {
+    if (is.numeric(sankey_df_new[, i])) {
+      df <- data.frame(X = i, !is.na(sankey_df_new[, i]), sankey_df_new[, i])
+      colnames(df) <- c("X", order[i], paste0(order[i], "_continuous"))
+    } else {
+      df <- data.frame(X = i, sankey_df_new[, i])
+      colnames(df) <- c("X", order[i])
+    }
+    df$ID <- ID
+    sankey_list[[i]] <- df
+  }
+  
+  box_df <- do.call(rbind, lapply(sankey_list, function(x) {
+    if (is.logical(x[, 2])) {
+      x[, 2] <- ifelse(x[, 2], "", "Unknown")
+    }
+    y <- x[, c(1, 2, ncol(x))]
+    colnames(y) <- c("X", "Label", "ID")
+    y <- y %>% group_by(X, Label) %>% summarise(Count = length(ID), Y = Count / N, ID = paste(ID, collapse = ";"))
+    y <- rbind(subset(y, Label == "Unknown"), subset(y, Label != "Unknown")[order(subset(y, Label != "Unknown")$Y), ])
+    
+    y$ymax <- cumsum(y$Y) + cumsum(c(0, rep(ratio_margin, nrow(y) - 1)))
+    y$ymax <- y$ymax - max(y$ymax) / 2
+    y$ymin <- y$ymax - y$Y
+    y$xmax <- y$X + width / 2
+    y$xmin <- y$X - width / 2
+    
+    y$Labels <- paste0(y$Label, "\n", y$Count)
+    y$Labels[y$Label == ""] <- ""
+    y$Label_y <- (y$ymax + y$ymin) / 2
+    
+    y$Fill <- NA
+    y$Type <- colnames(x)[2]
+    y$Color <- box_stroke_color
+    
+    if (ncol(x) == 4) {
+      sub.x <- x[!is.na(x[, 3]), ]
+      sub.x <- sub.x[order(sub.x[, 3]), ]
+      
+      for (i in unique(sub.x[, 2])) {
+        n <- sum(sub.x[, 2] == i)
+        
+        ymin <- y$ymin[y$Label == i]
+        ymax <- y$ymax[y$Label == i]
+        
+        yrange <- seq(ymin, ymax, length.out = n + 1)
+        
+        sub.y <- y[y$Label == i, ]
+        sub.y <- sub.y[rep(1, n), ]
+        
+        sub.y$ymin <- yrange[-(n + 1)]
+        sub.y$ymax <- yrange[-1]
+        sub.y$Fill <- sub.x[, 3]
+        sub.y$ID <- sub.x$ID
+        sub.y$Color <- NA
+        
+        y <- rbind(y[y$Label != i, ], sub.y)
+      }
+    }
+    
+    return(y)
+  }))
+  
+  
+  Patterns <- get_all_patterns(box_df)
+  box_df_long <- box_df %>% separate_rows(ID, sep = ";")
+  pattern_by_ID <- box_df_long %>% group_by(ID) %>% summarise(Pattern = paste(paste0(Type,":", Label), collapse = ";"))
+  Patterns <- Patterns[Patterns %in% pattern_by_ID$Pattern]
+  c <- c()
+  for (i in subset(box_df, Type == Color_by)$Label) {
+    c <- c(c, Patterns[grepl(paste0(Color_by, ":", i), Patterns)])
+  }
+  Patterns <- c
+  pattern_by_ID <- pattern_by_ID[order(match(pattern_by_ID$Pattern, Patterns)), ]
+  
+  
+  lines_df <- do.call(rbind, apply(box_df, 1, function(x) {
+    
+    if (grepl(";", x[5])) {
+      gsms <- unlist(strsplit(as.character(x[5]), ";"))
+      gsms <- pattern_by_ID$ID[pattern_by_ID$ID %in% gsms]
+      
+      n <- length(gsms)
+      ymin <- as.numeric(x[7])
+      ymax <- as.numeric(x[6])
+      
+      yrange <- seq(ymin, ymax, length.out = n + 1)
+      
+      sub.x <- as.data.frame(matrix(x, nrow = 1))[rep(1, n), ]
+      colnames(sub.x) <- names(x)
+      
+      sub.x$ymin <- yrange[-(n + 1)]
+      sub.x$ymax <- yrange[-1]
+      sub.x$ID <- gsms
+      
+      x <- sub.x
+    }
+    
+    return(x)
+  }))
+  
+  lines_df$X <- as.numeric(lines_df$X)
+  lines_df$ymax <- as.numeric(lines_df$ymax)
+  lines_df$ymin <- as.numeric(lines_df$ymin)
+  lines_df$xmax <- as.numeric(lines_df$xmax)
+  lines_df$xmin <- as.numeric(lines_df$xmin)
+  
+  segment_df <- list()
+  for (i in 1 : (max(lines_df$X) - 1)) {
+    df1 <- subset(lines_df, X == i)
+    df2 <- subset(lines_df, X == i + 1)
+    df2 <- df2[match(df1$ID, df2$ID), ]
+    
+    df1$y <- (df1$ymax + df1$ymin) / 2
+    df2$y <- (df2$ymax + df2$ymin) / 2
+    
+    tf <- T
+    if (i == 1) {
+      x_path_mat <- as.matrix(data.frame(df1$xmax, df1$xmax + segment_width, df2$xmin - segment_width))
+      y_path_mat <- as.matrix(data.frame(df1$y, df1$y, df2$y))
+    } else if (i == (max(lines_df$X) - 1)) {
+      x_path_mat <- as.matrix(data.frame(df1$xmax + segment_width, df2$xmin - segment_width, df2$xmin))
+      y_path_mat <- as.matrix(data.frame(df1$y, df2$y, df2$y))
+    } else {
+      x_path_mat <- as.matrix(data.frame(df1$xmax + segment_width, df2$xmin - segment_width))
+      y_path_mat <- as.matrix(data.frame(df1$y, df2$y))
+      tf <- F
+    }
+    
+    x_path <- as.numeric(matrix(t(x_path_mat)))
+    y_path <- as.numeric(matrix(t(y_path_mat)))
+    
+    if (tf) {
+      output_df <- data.frame(x = x_path, y = y_path, ID = rep(df1$ID, each = 3))
+    } else {
+      output_df <- data.frame(x = x_path, y = y_path, ID = rep(df1$ID, each = 2))
+    }
+    
+    output_df$Color <- sankey_df[[Color_by]][match(output_df$ID, sankey_df$GSM)]
+    output_df$Level <- i
+    segment_df[[i]] <- output_df
+  }
+  
+  segment_df <- do.call(rbind, segment_df)
+  
+  if (!is.null(target_GSM)) {
+    segment_df <- subset(segment_df, ID %in% target_GSM)
+  }
+  
+  ggplot(box_df) + 
+    geom_path(aes(x, y, color = Color, group = ID), segment_df,
+              linewidth = flow_size, alpha = flow_alpha) +
+    geom_rect(aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax, fill = Fill),
+              color = box_df$Color, linewidth = box_stroke_size) + 
+    scale_fill_viridis_c(na.value = fill_color, option = "H", 
+                         name = unique(box_df$Type[!is.na(box_df$Fill)])) +
+    geom_text(aes(X, Label_y, label = Labels), color = "white") +
+    geom_text(aes(X, Label_y, label = Labels)) + theme_classic() +
+    theme(axis.line = element_blank(), axis.text.y = element_blank(), axis.ticks = element_blank(), 
+          axis.title = element_blank(), axis.text.x = element_text(size = 15)) +
+    scale_x_continuous(breaks = unique(box_df$X), labels = paste0("\n", unique(box_df$Type))) +
+    guides(color = guide_legend(override.aes = list(linewidth = 1, alpha = 1))) +
+    labs(color = Color_by)
+}
+
+
+
+get_all_patterns <- function(box_df) {
+  Patterns <- box_df %>% group_by(X) %>% summarise(Pattern = paste0(unique(Type), ":", unique(Label)), n = 1 : length(Pattern))
+  
+  ## --- ① X_n のキー列を作る -----------------------------------------
+  patterns2 <- Patterns %>% 
+    arrange(X, n) %>% 
+    mutate(idx = paste0(X, "_", n))
+  
+  lst <- patterns2 %>% 
+    group_split(X) %>% 
+    map2(seq_along(.), \(tbl, i) {
+      tbl %>% 
+        select(idx, Pattern) %>% 
+        rename(!!paste0("idx_", i) := idx,
+               !!paste0("pat_", i) := Pattern)
+    })
+  
+  ## ② full_join のクロス結合で畳み込む
+  comb <- reduce(lst, full_join, by = character())   # ← デカルト積
+  
+  ## ③ idx / Pattern を 1 列ずつ連結
+  result <- comb %>% 
+    mutate(
+      combo_idx = do.call(paste, c(select(., starts_with("idx_")),  sep = ";")),
+      combo_pat = do.call(paste, c(select(., starts_with("pat_")),  sep = ";"))
+    ) %>% 
+    select(combo_idx, combo_pat) %>% 
+    arrange(combo_idx)
+  
+  return(result$combo_pat)
+}
+
+
+

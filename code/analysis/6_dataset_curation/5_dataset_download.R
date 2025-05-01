@@ -1,5 +1,5 @@
-BiocManager::install("GEOquery")
-n
+# BiocManager::install("GEOquery")
+# n
 library(GEOquery)
 library(xml2)
 
