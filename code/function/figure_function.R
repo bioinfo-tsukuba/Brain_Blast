@@ -1869,7 +1869,7 @@ get_all_patterns <- function(box_df) {
     group_split(X) %>% 
     map2(seq_along(.), \(tbl, i) {
       tbl %>% 
-        select(idx, Pattern) %>% 
+        dplyr::select(idx, Pattern) %>% 
         rename(!!paste0("idx_", i) := idx,
                !!paste0("pat_", i) := Pattern)
     })
@@ -1880,10 +1880,10 @@ get_all_patterns <- function(box_df) {
   ## ③ idx / Pattern を 1 列ずつ連結
   result <- comb %>% 
     mutate(
-      combo_idx = do.call(paste, c(select(., starts_with("idx_")),  sep = ";")),
-      combo_pat = do.call(paste, c(select(., starts_with("pat_")),  sep = ";"))
+      combo_idx = do.call(paste, c(dplyr::select(., starts_with("idx_")),  sep = ";")),
+      combo_pat = do.call(paste, c(dplyr::select(., starts_with("pat_")),  sep = ";"))
     ) %>% 
-    select(combo_idx, combo_pat) %>% 
+    dplyr::select(combo_idx, combo_pat) %>% 
     arrange(combo_idx)
   
   return(result$combo_pat)

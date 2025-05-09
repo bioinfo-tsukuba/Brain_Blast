@@ -1,37 +1,197 @@
 
-summarize_metadata <- function(single.cell.metadata, dataset.metadata) {
+get_pseudo_bulk_list <- function(log_file_path = NULL, metadata, sctype.annotated.all.path = "~/brain_blast/All_annotated") {
+  
+  if (is.null(log_file_path) | !file.exists(log_file_path)) {
+    stop("Incorrect log file path")
+  }
+  
+  target_data <- read.csv(log_file_path, row.names = 1)
+  target_data <- target_data[grepl("Done", target_data$Comment), ]
+  
+  target_GSM <- target_data$GSM
+  output_folder <- gsub(".csv", "", gsub("1_log/", paste0(STEP, "_"), log_file_path))
+  
+  if (!file.exists(output_folder)) {
+    dir.create(output_folder)
+  }
+  
+  
+  target.cells <- c("Astrocytes", "Microglial cells", "Oligodendrocyte precursor cells",
+                    "Oligodendrocytes", "Endothelial cells", "GABAergic neurons", "Glutamatergic neurons")
+  target_genes <- get_reference_genes()
+  target_genes_xy <- get_sex_reference_genes()
+  
+  pseudobulk.list <- list()
+  
+  files <- list.files(sctype.annotated.all.path)
+  files <- files[unlist(lapply(strsplit(list.files(sctype.annotated.all.path), "_"), function(x) x[2])) %in% target_GSM]
+  
+  
+  for (i in 1 : length(files)) {
+    
+    tryCatch({
+      comment <- ""
+      msg <- "No error"
+      file <- files[i]
+      
+      # 進捗バーとファイル名を1行で出力
+      pct <- round(i / length(files) * 100)
+      bar_width <- 60
+      filled <- floor(pct / 100 * bar_width)
+      bar <- paste0(paste0(rep("=", filled), collapse = ""), paste0(rep(" ", bar_width - filled), collapse = ""))
+      
+      cat(sprintf("\r[%3d/%3d] |%s| %3d%% Processing: %s", i, length(files), bar, pct, file))
+      flush.console()
+      
+      
+      d <- readRDS(file.path(sctype.annotated.all.path, file))
+      GSM <- unique(d$GSM)
+      
+      # 1. get sex chromosome genes information
+      comment <- "Failed in extracting sex information"
+      sex_df <- if(i == 1) F1_get_sex_info(d, metadata, target_genes_xy) else rbind(sex_df, F1_get_sex_info(d, metadata, target_genes_xy))
+      
+      
+      # 2. get single cell metadata summary for each celltype
+      single.cell.metadata <- d@meta.data
+      single.cell.metadata <- subset(single.cell.metadata, After_DDQC_Brain %in% target.cells)
+      
+      if (nrow(single.cell.metadata) == 0) {
+        comment <- paste0("No ", paste(target.cells, collapse = "/"))
+      } else {
+        comment <- "Failed in summarizing metadata"
+        meta_summary <- if(i == 1) F2_summarize_metadata(single.cell.metadata) else rbind(meta_summary, F2_summarize_metadata(single.cell.metadata))
+        
+        # 3. get sctype score
+        comment <- "Failed in summarizing sctype score"
+        sctype_score <- if(i == 1) F3_summarize_sctype_score(d, target.cells) else rbind(sctype_score, F3_summarize_sctype_score(d, target.cells))
+        
+        
+        # 4. get pseudobulk lists
+        list <- F4_create_glial_median_pseudobulk_count_list(d, target.cells, target_genes)
+        comment <- "Failed in summarizing glial marker gene df"
+        pb_marker_df <- if(i == 1) list$paseudpobulk_marker_gene else rbind(pb_marker_df, list$paseudpobulk_marker_gene)
+        
+        if (!is.null(list$pseudobulk_all_gene)) {
+          pseudobulk.list[[GSM]] <- list$pseudobulk_all_gene
+          comment <- "Done"
+        } else {
+          comment <- paste0("No ", paste(c("Astrocytes", "Microglial cells", "Oligodendrocytes"), collapse = "/"))
+        }
+      }
+    }, error = function(e) {
+      msg <- conditionMessage(e)
+    })
+    
+    if (i == 1) {
+      output.df <- data.frame(GSM = GSM, Comment = comment, Message = msg)
+    } else {
+      output.df <- rbind(output.df, data.frame(GSM = GSM, Comment = comment, Message = msg))
+    }
+    write.csv(output.df, file.path(output_folder, "log.csv"), row.names = F)
+    
+    if (i %in% round(seq(1, length(files), length.out = 11))[-1]) {
+      write.csv(sex_df, file.path(output_folder, "sex_summary.csv"), row.names = F)
+      write.csv(meta_summary, file.path(output_folder, "seq_metadata_summary.csv"), row.names = F)
+      write.csv(sctype_score, file.path(output_folder, "sctype_score_summary.csv"), row.names = F)
+      write.csv(pb_marker_df, file.path(output_folder, "glial_marker_median_pseudobulk_count.csv"), row.names = F)
+      saveRDS(pseudobulk.list, file.path(output_folder, "all_celltype_median_pseudobulk_count.rds"))
+    }
+  }
+  
+  return(pseudobulk.list)
+}
+
+
+get_sex_reference_genes <- function() {
+  if (!file.exists("data/metadata/0_sex_reference_genes.csv")) {
+    ens <- biomaRt::useMart("ensembl", dataset = "mmusculus_gene_ensembl") # 2025 May 9
+    
+    cx <- biomaRt::getBM(attributes = c("external_gene_name", "ensembl_gene_id", "chromosome_name"),
+                         filters = "chromosome_name", 
+                         values = "X", mart = ens)
+    cy <- biomaRt::getBM(attributes = c("external_gene_name", "ensembl_gene_id", "chromosome_name"),
+                         filters = "chromosome_name", 
+                         values = "Y", mart = ens)
+    c <- rbind(cx, cy)
+    gene_df <- c[c$external_gene_name != "", ]
+    
+    write.csv(gene_df, "data/metadata/0_sex_reference_genes.csv", row.names = F)
+  } else {
+    gene_df <- read.csv("data/metadata/0_sex_reference_genes.csv")
+  }
+  return(gene_df)
+}
+
+
+get_reference_genes <- function() {
+  if (!file.exists("data/metadata/0_reference_genes.csv")) {
+    h <- rvest::read_html("https://alleninstitute.github.io/abc_atlas_access/_downloads/e5de21874094520f9e487a226dd9f48b/gene_list.html") # 2025 May 9
+    tx <- rvest::html_nodes(h, xpath = "/html/body/table/tbody") %>% 
+      html_text()
+    tx <- strsplit(tx, "ENSMUSG")[[1]][-1]
+    tx <- unlist(lapply(strsplit(tx, "\n"), function(x) x[2]))
+    genes <- gsub(" ", "", tx)
+    
+    write.csv(genes, "data/metadata/0_reference_genes.csv")
+    
+  } else {
+    genes <- read.csv("data/metadata/0_reference_genes.csv", row.names = 1)$x
+  }
+  return(genes)
+}
+
+F1_get_sex_info <- function(d, metadata, target_genes_xy) {
+  normalized_count <- d@assays$RNA@data
+  normalized_count_x <- normalized_count[intersect(rownames(d), target_genes_xy$external_gene_name[target_genes_xy$chromosome_name == "X"]), , drop = F]
+  normalized_count_y <- normalized_count[intersect(rownames(d), target_genes_xy$external_gene_name[target_genes_xy$chromosome_name == "Y"]), , drop = F]
+  
+  scale_factor_x <- apply(normalized_count_x, 2, function(x) sum(x > 0))
+  scale_factor_y <- apply(normalized_count_y, 2, function(x) sum(x > 0))
+  
+  normalized_count_x <- apply(normalized_count_x, 2, sum)
+  normalized_count_y <- apply(normalized_count_y, 2, sum)
+  
+  data.frame(GSM = unique(d$GSM), 
+             Mean_sum_norm_count = c(mean(normalized_count_x), mean(normalized_count_y)),
+             Mean_feature_count = c(mean(scale_factor_x), mean(scale_factor_y)),
+             Chromosome = c("X", "Y"),
+             Sex = metadata$Sex[metadata$GSM == unique(d$GSM)])
+}
+
+F2_summarize_metadata <- function(single.cell.metadata) {
   single.cell.metadata <- single.cell.metadata %>% group_by(After_DDQC_Brain) %>%
     summarise(GSM = unique(GSM),
-              GSE = unique(GSE),
               nCell = length(nCount_RNA),
               nCount_RNA = median(nCount_RNA),
               nFeature_RNA = median(nFeature_RNA),
-              mt.percent = median(mt.percent),
-              Rps.percent = median(Rps.percent),
-              Rpl.percent = median(Rpl.percent))
+              percent.mt = median(percent.mt),
+              percent.rb = median(percent.rb))
   
-  single.cell.metadata$After_DDQC_Brain <- as.character(single.cell.metadata$After_DDQC_Brain)
-  single.cell.metadata$weeks_old <- dataset.metadata$weeks_old[dataset.metadata$GSM == unique(single.cell.metadata$GSM)]
-  single.cell.metadata$sex <- dataset.metadata$sex[dataset.metadata$GSM == unique(single.cell.metadata$GSM)]
-  single.cell.metadata$model <- dataset.metadata$generalized_model[dataset.metadata$GSM == unique(single.cell.metadata$GSM)]
-  
+  colnames(single.cell.metadata)[1] <- "Celltype"
   
   return(single.cell.metadata)
 }
 
 
-summarize_sctype_score <- function(seurat_object) {
+F3_summarize_sctype_score <- function(seurat_object, target.cells) {
   image <- seurat_object@images
   sctype.score <- as.data.frame(t(image$ScType_Brain_by_cell_matrix))
   sctype.score <- do.call(cbind, lapply(split(sctype.score, seurat_object$After_DDQC_Brain), function(x) {
     apply(x, 2, median)
   }))
   
+  sctype.score <- as.data.frame(sctype.score) %>% 
+    mutate(GSM = unique(d$GSM), Cell = rownames(.)) %>%
+    filter(Cell %in% target.cells) %>%
+    pivot_longer(!c(GSM, Cell), names_to = "Celltype", values_to = "Score") %>%
+    filter(Celltype %in% target.cells)
+  
   return(sctype.score)
 }
 
 
-create_glial_median_pseudobulk_count_list <- function(seurat_object, target_celltype, target_genes) {
+F4_create_glial_median_pseudobulk_count_list <- function(seurat_object, target_celltype, target_genes) {
   marker.genes <- seurat_object@images[["ScType_Brain_geneset"]]
   marker.genes <- marker.genes[c("Astrocytes", "Microglial cells", "Oligodendrocytes")]
   marker.genes <- data.frame(Gene = unlist(marker.genes),
@@ -44,7 +204,7 @@ create_glial_median_pseudobulk_count_list <- function(seurat_object, target_cell
   seurat_object <- seurat_object[rownames(seurat_object) %in% target_genes, ]
   
   
-  cat("create pseudobulk... ")
+  # cat("create pseudobulk... ")
   
   if (sum(target_celltype %in% seurat_object$After_DDQC_Brain) > 0) {
     
@@ -89,13 +249,11 @@ create_glial_median_pseudobulk_count_list <- function(seurat_object, target_cell
         }
       }
     }
+    return(list(pseudobulk_all_gene = pseudo.df, paseudpobulk_marker_gene = pseudo.df.sub))
+  } else {
+    return(list(pseudobulk_all_gene = NULL, paseudpobulk_marker_gene = NULL))
   }
-  
-  return(list(pseudobulk_all_gene = pseudo.df, paseudpobulk_marker_gene = pseudo.df.sub))
 }
-
-
-
 
 
 

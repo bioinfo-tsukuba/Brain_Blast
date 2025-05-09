@@ -1,6 +1,79 @@
+collect_scRNA_seq_data_information <- function(or_terms = list(c("sequencing", "transcriptome")),
+                                               from_year = "2020",
+                                               to_year = "3000",
+                                               max_ID = 5000,
+                                               organism = "Mus+musculus",
+                                               output_temp_path = "data/original_data/1_dataset_curation/temp_GSE",
+                                               include_GSM_in_query = T,
+                                               existed_GSE_GSM_file_path = "data/original_data/1_dataset_curation/curated_GSE_GSM/1_checked_GSE_GSM.csv",
+                                               exclude_GSE_existed = T,
+                                               GSE_IDs = NULL) {
+  output_list <- list()
+  
+  if (is.null(GSE_IDs)) {
+    term <- check_generated_term(or_terms, organisms, from_year, to_year, max_ID, include_GSM_in_query)
+    base_url <- paste0('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=gds&term=',
+                       term)
+    
+    txt <- httr::GET(base_url, timeout(30)) %>% httr::content("text")
+    
+    count <- as.numeric(strsplit(strsplit(txt, "<Count>")[[1]][2], "</Count>")[[1]][1])
+    id <- unlist(lapply(strsplit(strsplit(txt, "<Id>")[[1]][2 : (count + 1)], "</Id>\n"), function(x) x[1]))
+    
+    # the unique ID (UID) for each GSE datasets starts from 200 and GSE ID
+    # for example, UID for GSE100000 is 200100000
+    id_prefix <- substr(id, 1, 2)
+    GSE_IDs <- paste0("GSE", as.numeric(substr(id, 4, nchar(id)))) # to get only digits after 200
+    GSE_IDs <- GSE_IDs[id_prefix == "20"]
+  } else {
+    include_GSM_in_query <- F
+  }
+  
+  
+  if (exclude_GSE_existed & file.exists(existed_GSE_GSM_file_path)) {
+    curated_GSE <- read.csv(existed_GSE_GSM_file_path)
+    GSE_exists <- unique(curated_GSE$GSE)
+    GSE_IDs <- GSE_IDs[!(GSE_IDs %in% GSE_exists)]
+  }
+  
+  
+  if (include_GSM_in_query & file.exists(existed_GSE_GSM_file_path)) {
+    GSM_IDs <- paste0("GSM", as.numeric(substr(id, 3, nchar(id)))) # to get only digits after 30
+    GSM_IDs <- GSM_IDs[id_prefix == "30"]
+    if (!exists("curated_GSE")) {
+      curated_GSE <- read.csv(existed_GSE_GSM_file_path)
+    }
+    
+    curated_GSM <- unique(unlist(lapply(strsplit(curated_GSE$GSM, ";"), unlist)))
+    GSM_IDs <- setdiff(GSM_IDs, curated_GSM)
+    
+    GSE_of_GSMs <- c()
+    for (GSM_ID in GSM_IDs) {
+      print(GSM_ID)
+      GSM_summary <- get_GSM_summary(GSM_ID)
+      gse_txt <- position(GSM_summary, "GSE", "Relation", add.start = F)
+      GSE_of_GSMs <- c(GSE_of_GSMs, strsplit(gse_txt, '\"')[[1]][1])
+    }
+    
+    GSE_IDs <- unique(c(GSE_IDs, GSE_of_GSMs))
+  }
+  
+  count <- 1
+  for (GSE_ID in GSE_IDs) {
+    GSE_summary_df <- process_GSE(GSE_ID)
+    write.csv(GSE_summary_df, paste0(output_temp_path, "/", GSE_ID, ".csv"), row.names = F)
+    count <- count + 1
+  }
+  
+  return(do.call(rbind, output_list))
+}
+
+
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
+
 get_GSE_information <- function(GSE_url, 
+                                remove_superseries = T,
                                 timeouts = c(30, 300, 3600)) {
   
   GSE <- strsplit(GSE_url, "acc=")[[1]][2]
@@ -15,6 +88,10 @@ get_GSE_information <- function(GSE_url,
     }, error = function(e) {
       return(NULL)  # Return NULL if an error occurs
     })
+  }
+  
+  if (remove_superseries & grepl("This SuperSeries is composed of the following SubSeries", GSE_summary)) {
+    GSE_summary <- NULL
   }
   
   if (!is.null(GSE_summary)) {
@@ -148,7 +225,7 @@ get_GSM_information_manually <- function(GSE_summary_df) {
   GSMs <- strsplit(GSE_summary_df$GSM, ";")[[1]]
   
   for (GSM in GSMs) {
-    GSM_summary <- get_GSM_text(GSM, timeouts = c(30, 300, 3600))
+    GSM_summary <- get_GSM_summary(GSM, timeouts = c(30, 300, 3600))
     
     GP <- ""
     EP <- ""
@@ -196,7 +273,7 @@ get_GSM_information_manually <- function(GSE_summary_df) {
 }
 
 
-check_generated_term <- function(and_terms, or_terms, organisms, from_year, to_year, max_ID, include_GSM_in_query = T) {
+check_generated_term <- function(or_terms, organisms, from_year, to_year, max_ID, include_GSM_in_query = T) {
   if (is.list(or_terms)) {
     or_terms <- unlist(lapply(or_terms, function(x) {
       paste0("(", paste(x, collapse = "+OR+"), ")")
@@ -205,14 +282,12 @@ check_generated_term <- function(and_terms, or_terms, organisms, from_year, to_y
   }
   
   if (include_GSM_in_query) {
-    term <- paste(c(and_terms, 
-                    or_terms, 
+    term <- paste(c(or_terms, 
                     paste0("%22", organism, "%22[Organism]"),
                     paste0(from_year, "[PDAT]:", to_year, "[PDAT]")),
                   collapse = "+AND+")
   } else {
-    term <- paste(c(and_terms, 
-                    or_terms, 
+    term <- paste(c(or_terms, 
                     paste0("%22", organism, "%22[Organism]+AND+(%22gse%22[Filter]+OR+%22gds%22[Filter])"),
                     paste0(from_year, "[PDAT]:", to_year, "[PDAT]")),
                   collapse = "+AND+")
@@ -223,77 +298,6 @@ check_generated_term <- function(and_terms, or_terms, organisms, from_year, to_y
   return(term)
 }
 
-
-collect_scRNA_seq_data_information <- function(and_terms = c("cortex", "single"),
-                                               or_terms = list(c("sequencing", "transcriptome")),
-                                               from_year = "2020",
-                                               to_year = "3000",
-                                               max_ID = 5000,
-                                               organism = "Mus+musculus",
-                                               output_temp_path = "data/original_data/1_dataset_curation/temp_GSE",
-                                               include_GSM_in_query = T,
-                                               existed_GSE_GSM_file_path = "data/original_data/1_dataset_curation/curated_GSE_GSM/1_checked_GSE_GSM.csv",
-                                               exclude_GSE_existed = T,
-                                               GSE_IDs = NULL) {
-  output_list <- list()
-  
-  if (is.null(GSE_IDs)) {
-    term <- check_generated_term(and_terms, or_terms, organisms, from_year, to_year, max_ID, include_GSM_in_query)
-    base_url <- paste0('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=gds&term=',
-                       term)
-    
-    txt <- httr::GET(base_url, timeout(30)) %>% httr::content("text")
-    
-    count <- as.numeric(strsplit(strsplit(txt, "<Count>")[[1]][2], "</Count>")[[1]][1])
-    id <- unlist(lapply(strsplit(strsplit(txt, "<Id>")[[1]][2 : (count + 1)], "</Id>\n"), function(x) x[1]))
-    
-    # the unique ID (UID) for each GSE datasets starts from 200 and GSE ID
-    # for example, UID for GSE100000 is 200100000
-    id_prefix <- substr(id, 1, 2)
-    GSE_IDs <- paste0("GSE", as.numeric(substr(id, 4, nchar(id)))) # to get only digits after 200
-    GSE_IDs <- GSE_IDs[id_prefix == "20"]
-  } else {
-    include_GSM_in_query <- F
-  }
-  
-  
-  if (exclude_GSE_existed & file.exists(existed_GSE_GSM_file_path)) {
-    curated_GSE <- read.csv(existed_GSE_GSM_file_path)
-    GSE_exists <- unique(curated_GSE$GSE)
-    GSE_IDs <- GSE_IDs[!(GSE_IDs %in% GSE_exists)]
-  }
-  
-  
-  if (include_GSM_in_query & file.exists(existed_GSE_GSM_file_path)) {
-    GSM_IDs <- paste0("GSM", as.numeric(substr(id, 3, nchar(id)))) # to get only digits after 30
-    GSM_IDs <- GSM_IDs[id_prefix == "30"]
-    if (!exists("curated_GSE")) {
-      curated_GSE <- read.csv(existed_GSE_GSM_file_path)
-    }
-    
-    curated_GSM <- unique(unlist(lapply(strsplit(curated_GSE$GSM, ";"), unlist)))
-    GSM_IDs <- setdiff(GSM_IDs, curated_GSM)
-    
-    GSE_of_GSMs <- c()
-    for (GSM_ID in GSM_IDs) {
-      print(GSM_ID)
-      GSM_summary <- get_GSM_summary(GSM_ID)
-      gse_txt <- position(GSM_summary, "GSE", "Relation", add.start = F)
-      GSE_of_GSMs <- c(GSE_of_GSMs, strsplit(gse_txt, '\"')[[1]][1])
-    }
-    
-    GSE_IDs <- unique(c(GSE_IDs, GSE_of_GSMs))
-  }
-  
-  count <- 1
-  for (GSE_ID in GSE_IDs) {
-    GSE_summary_df <- process_GSE(GSE_ID)
-    write.csv(GSE_summary_df, paste0(output_temp_path, "/", GSE_ID, ".csv"), row.names = F)
-    count <- count + 1
-  }
-  
-  return(do.call(rbind, output_list))
-}
 
 
 process_GSE <- function(GSE_ID) {

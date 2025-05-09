@@ -10,8 +10,11 @@ library(ggsankey)
 
 setwd("~/Projects/Brain_Blast")
 source("code/function/figure_function.R")
+sub.project <- "1_dataset_curation"
 
 
+# on April/30, as data grows, the datasets filtered also changes
+# i should have prepare curated_GSE_GSM/1_checked_GSE_GSM.csv with version numbering...
 df <- read.csv(paste0("data/figure_data/", sub.project, "/3_filter_process.csv"))
 
 values <- c(df$GSE[1], df$GSE[-nrow(df)] - df$GSE[-1], df$GSE[nrow(df)])
@@ -40,7 +43,6 @@ ggsave(paste0("figure/1_data_curation/", "3_GSM_count_WT_AD_Sankey_arrow.png"),
 
 
 node_edge_df <- read.csv(paste0("data/figure_data/", sub.project, "/3_node_edge_target_UBERON_df.csv"))
-
 node_edge_df$Color <- c("lightblue", "orange")[match(node_edge_df$Mesoregion, c("Hippocampus", "Cortex"))]
 
 # ログスケール用にCount列を作る
@@ -49,8 +51,8 @@ node_edge_df <- node_edge_df %>%
 
 # グラフ作成（undirected）
 g_tbl <- tbl_graph(
-  nodes = node_edge_df %>% select(ID, Label, Count, logCount),
-  edges = node_edge_df %>% select(from, to),
+  nodes = node_edge_df %>% dplyr::select(ID, Label, Count, logCount),
+  edges = node_edge_df %>% dplyr::select(from, to),
   directed = TRUE
 )
 
@@ -76,7 +78,7 @@ ggsave(paste0("figure/1_data_curation/", "3_UBERON_graph.png"),
        width = 5.8, height = 5)
 
 
-Mesoregion_df <- read.csv(paste0("data/figure_data/", sub.project, "/", STEP, "_mesoregion_WTAD.csv"))
+Mesoregion_df <- read.csv(paste0("data/figure_data/", sub.project, "/3_mesoregion_WTAD.csv"))
 Mesoregion_df <- rbind(Mesoregion_df, data.frame(Model = "AD", Mesoregion = "Cortex;Hippocampus", Count = 0))
 Mesoregion_df$Mesoregion[Mesoregion_df$Mesoregion == "Cortex;Hippocampus"] <- "Cortex+\nHippocampus"
 Mesoregion_df$Mesoregion <- factor(Mesoregion_df$Mesoregion, c("Cortex", "Cortex+\nHippocampus", "Hippocampus"))
@@ -92,7 +94,7 @@ ggsave(paste0("figure/1_data_curation/", "3_mesoregion_WTAD_bar.png"),
 
 
 
-sankey_df <- read.csv(paste0("data/figure_data/", sub.project, "/", STEP, "_metadata_sanky.csv"))
+sankey_df <- read.csv(paste0("data/figure_data/", sub.project, "/3_metadata_sanky.csv"))
 sankey_df$Age <- as.numeric(sankey_df$Age)
 sankey_metadata(sankey_df, width = 0.3, Color_by = "Model", flow_alpha = 0.25, box_stroke_size = 0.1)
 ggsave(paste0("figure/1_data_curation/", "3_metadata_sankey.pdf"),

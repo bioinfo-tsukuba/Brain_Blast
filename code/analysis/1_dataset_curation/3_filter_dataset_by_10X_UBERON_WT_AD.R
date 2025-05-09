@@ -8,6 +8,7 @@ library(tidygraph)
 library(ggplot2)
 library(ggraph)
 library(tidyr)
+library(rvest)
 
 
 sub.project <- "1_dataset_curation"
@@ -61,12 +62,15 @@ node_edge_df$Mesoregion[node_edge_df$Label == "retrosplenial region"] <- "Cortex
 
 write.csv(node_edge_df, paste0("data/figure_data/", sub.project, "/", STEP, "_node_edge_target_UBERON_df.csv"), row.names = F)
 
+node_edge_df <- read.csv(paste0("data/figure_data/", sub.project, "/", STEP, "_node_edge_target_UBERON_df.csv"))
 
 
-curated_GSE <- read.csv(paste0("data/original_data/", sub.project, "/curated_GSE_GSM/1_checked_GSE_GSM.csv"))
-curated_GSE <- curated_GSE %>% separate_rows(GSM, sep = ";")
-curated_GSE_mouse <- subset(curated_GSE, Organism == "Mus musculus")
-curated_GSE_mouse <- curated_GSE_mouse[!duplicated(curated_GSE_mouse$GSM), ]
+
+# 
+# curated_GSE <- read.csv(paste0("data/original_data/", sub.project, "/curated_GSE_GSM/1_checked_GSE_GSM.csv"))
+# curated_GSE <- curated_GSE %>% separate_rows(GSM, sep = ";")
+# curated_GSE_mouse <- subset(curated_GSE, Organism == "Mus musculus")
+# curated_GSE_mouse <- curated_GSE_mouse[!duplicated(curated_GSE_mouse$GSM), ]
 
 
 sub.d <- read.csv(paste0("data/original_data/", sub.project, "/3_annotated_results_250430.csv"))
@@ -76,9 +80,11 @@ curated_GSE_CTXHIP <- sub.d.target[unlist(lapply(strsplit(sub.d.target$UBERON_ID
    all(unlist(x) %in% node_edge_df$ID)
 })), ]
 
-
-df <- data.frame(GSE = c(length(unique(curated_GSE$GSE)), length(unique(curated_GSE_mouse$GSE)), length(unique(curated_GSE_10X$GSE)), length(unique(curated_GSE_WTAD$GSE)), length(unique(curated_GSE_CTXHIP$GSE))),
-                 GSM = c(length(unique(curated_GSE$GSM)), length(unique(curated_GSE_mouse$GSM)), length(unique(curated_GSE_10X$GSM)), length(unique(curated_GSE_WTAD$GSM)), length(unique(curated_GSE_CTXHIP$GSM))),
+# df <- data.frame(GSE = c(length(unique(curated_GSE$GSE)), length(unique(sub.d$GSE)), length(unique(curated_GSE_10X$GSE)), length(unique(curated_GSE_WTAD$GSE)), length(unique(curated_GSE_CTXHIP$GSE))),
+#                  GSM = c(length(unique(curated_GSE$GSM)), length(unique(curated_GSE_mouse$GSM)), length(unique(curated_GSE_10X$GSM)), length(unique(curated_GSE_WTAD$GSM)), length(unique(curated_GSE_CTXHIP$GSM))),
+#                  Note = c("Curated", "Mouse", "10X", "WT/AD", "CTX/HIP"))
+df <- data.frame(GSE = c(727, length(unique(sub.d$GSE)), length(unique(curated_GSE_10X$GSE)), length(unique(curated_GSE_WTAD$GSE)), length(unique(curated_GSE_CTXHIP$GSE))),
+                 GSM = c(65578, nrow(sub.d), length(unique(curated_GSE_10X$GSM)), length(unique(curated_GSE_WTAD$GSM)), length(unique(curated_GSE_CTXHIP$GSM))),
                  Note = c("Curated", "Mouse", "10X", "WT/AD", "CTX/HIP"))
 write.csv(df, paste0("data/figure_data/", sub.project, "/", STEP, "_filter_process.csv"), row.names = F)
 
@@ -88,13 +94,12 @@ curated_GSE_CTXHIP$Mesoregion <- unlist(lapply(strsplit(curated_GSE_CTXHIP$UBERO
 }))
 write.csv(curated_GSE_CTXHIP, paste0("data/original_data/", sub.project, "/", STEP, "_annotated_results_10X_CTX_HIP_WT_AD_250430.csv"), row.names = F)
 
-
 Mesoregion_df <- curated_GSE_CTXHIP %>% group_by(Model, Mesoregion) %>% summarise(Count = length(GSE))
 write.csv(Mesoregion_df, paste0("data/figure_data/", sub.project, "/", STEP, "_mesoregion_WTAD.csv"), row.names = F)
 
-
-
 sankey_df <- curated_GSE_CTXHIP[, c("GSM", "Model", "Mesoregion", "scsn", "Sex", "Age")]
 write.csv(sankey_df, paste0("data/figure_data/", sub.project, "/", STEP, "_metadata_sanky.csv"), row.names = F)
+
+
 
 

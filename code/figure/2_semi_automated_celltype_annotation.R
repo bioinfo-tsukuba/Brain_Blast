@@ -2,6 +2,7 @@ library(ggplot2)
 library(dplyr)
 library(tidyverse)
 library(patchwork)
+library(ggrepel)
 
 library(ComplexHeatmap)
 
@@ -11,6 +12,84 @@ library(sjPlot)
 
 setwd("~/Projects/Brain_Blast")
 source("code/function/figure_function.R")
+
+
+
+# check quality of DDQC and ScType in UMAP space 
+# for GSM5341444 in GSE175546 as it contains c("IN", "EN", "OPC", "Astrocytes", "Microglia", "ODC", "EC")
+
+d_before <- readRDS("data/figure_data/2_semi_automated_celltype_annotation/1_GSE175546_GSM5341444_Before_DDQC.rds")
+d_after <- readRDS("data/figure_data/2_semi_automated_celltype_annotation/1_GSE175546_GSM5341444_After_DDQC.rds")
+
+check_ddqc_sctype_quality(d_before, d_after)
+
+ggsave("figure/2_semi_automated_celltype_annotation/2_celltype_mt_rp_umap.pdf",
+       width = 14.2, height = 3.5)
+ggsave("figure/2_semi_automated_celltype_annotation/2_celltype_mt_rp_umap.png",
+       width = 14.2, height = 3.5)
+
+
+
+
+sex_df_wide <- read.csv(paste0("data/figure_data/", sub.project, "/2_sex_df.csv"))
+sex_df_wide <- sex_df_wide %>% group_by(Sex) %>% mutate(Sex = paste0(Sex, " (n = ", length(GSM), ")"))
+set.seed(42)
+ggplot(sex_df_wide, aes(Sex, log10(X + 0.01) - log10(Y + 0.01))) +
+  geom_violin(scale = "width") + geom_jitter(aes(color = Sex), width = 0.25, size = 0.5, alpha = 0.5) + 
+  theme_minimal() + scale_color_manual(values = c("pink", "skyblue", "lightgreen", "gray80"), name = "Sex (n = # of GSM)") +
+  labs(y = expression(log[10]*" "*frac("Mean Chr.X gene count" + 0.01, "Mean Chr.Y gene count" + 0.01))) +
+  scale_x_discrete(label = c("Female", "Male", "Mix", "Unknown")) +
+  guides(color = guide_legend(override.aes = list(size = 2, alpha = 1)))
+
+ggsave("figure/2_semi_automated_celltype_annotation/2_sex_gene_count_distribution.pdf",
+       width = 5.2, height = 3.5)
+ggsave("figure/2_semi_automated_celltype_annotation/2_sex_gene_count_distribution.png",
+       width = 5.2, height = 3.5)
+
+sex_df_wide <- read.csv(paste0("data/figure_data/", sub.project, "/2_sex_df.csv"))
+sex_df_wide$Z <- log10(sex_df_wide$X + 0.01) - log10(sex_df_wide$Y + 0.01)
+sex_df_wide_m <- subset(sex_df_wide, Sex == "Male" & Z > 2)
+sex_df_wide_m$Evidence <- "in GSM web page"
+sex_df_wide_m$Evidence[1] <- "in paper"
+
+sex_df_wide_f <- subset(sex_df_wide, Sex == "Female" & Z < 2)
+sex_df_wide_f$Evidence <- "in GSM web page"
+sex_df_wide_f$Evidence[7:10] <- "in paper"
+
+sex_df_wide <- rbind(sex_df_wide_m, sex_df_wide_f)
+set.seed(1)
+sex_df_wide$x <- rnorm(nrow(sex_df_wide), 1 * (sex_df_wide$Sex == "Male"), 0.22)
+ggplot(sex_df_wide, aes(x, log10(X + 0.01) - log10(Y + 0.01))) +
+  geom_point(aes(color = Evidence), size = 2) +
+  theme_minimal() + 
+  labs(y = expression(log[10]*" "*frac("Mean Chr.X gene count" + 0.01, "Mean Chr.Y gene count" + 0.01))) +
+  scale_x_continuous(label = c(rep("", 5), "Female", "Male", rep("", 4)), breaks = seq(-5, 5, 1), name = "Sex") +
+  geom_text_repel(
+    aes(label = GSM),
+    subset(sex_df_wide, Sex == "Male"),
+    nudge_x       = 3.5 - subset(sex_df_wide, Sex == "Male")$x,
+    segment.size  = 0.2,
+    segment.color = "grey50",
+    direction     = "y",
+    hjust         = 0,
+    size = 3, max.overlaps = Inf
+  ) +
+  geom_text_repel(
+    aes(label = GSM),
+    subset(sex_df_wide, Sex == "Female"),
+    nudge_x       = subset(sex_df_wide, Sex == "Female")$x - 1.5,
+    segment.size  = 0.2,
+    segment.color = "grey50",
+    direction     = "y",
+    hjust         = 1,
+    size = 3, max.overlaps = Inf
+  )
+
+ggsave("figure/2_semi_automated_celltype_annotation/2_sex_gene_count_distribution_suspective.pdf",
+       width = 5.8, height = 3.5)
+ggsave("figure/2_semi_automated_celltype_annotation/2_sex_gene_count_distribution_suspective.png",
+       width = 5.8, height = 3.5)
+
 
 
 # https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
@@ -48,22 +127,6 @@ ggsave("figure/2_semi_automated_celltype_annotation/2_celltype_sctype_score_mark
 ggsave("figure/2_semi_automated_celltype_annotation/2_celltype_sctype_score_marker_gene_violin.png",
        width = 12, height = 4.8)
 
-
-
-
-# check quality of DDQC and ScType in UMAP space 
-# for GSM5341444 in GSE175546 as it contains c("IN", "EN", "OPC", "Astrocytes", "Microglia", "ODC", "EC")
-
-
-d_before <- readRDS("data/figure_data/2_semi_automated_celltype_annotation/1_GSE175546_GSM5341444_Before_DDQC.rds")
-d_after <- readRDS("data/figure_data/2_semi_automated_celltype_annotation/1_GSE175546_GSM5341444_After_DDQC.rds")
-
-check_ddqc_sctype_quality(d_before, d_after)
-
-ggsave("figure/2_semi_automated_celltype_annotation/2_celltype_mt_rp_umap.pdf",
-       width = 14.2, height = 3.5)
-ggsave("figure/2_semi_automated_celltype_annotation/2_celltype_mt_rp_umap.png",
-       width = 14.2, height = 3.5)
 
 
 
