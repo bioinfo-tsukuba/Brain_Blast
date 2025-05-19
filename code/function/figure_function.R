@@ -1040,7 +1040,7 @@ neural_transcriptome_meta_figures <- function(d) {
   
   set.seed(42)
   g0 <- ggplot(df, aes(Celltype, nCount_RNA)) +
-    geom_jitter(aes(color = Celltype), width = 0.25, size = 0.5, alpha = 0.5) +
+    geom_jitter(aes(color = Celltype), width = 0.25, size = 0.25, alpha = 0.5) +
     geom_boxplot(outlier.size = 0, outlier.colour = "white", alpha = 0, linewidth = 0.75) +
     scale_color_manual(values = colorBlindGrey8[1:7], label = label) +
     theme_minimal() +
@@ -1062,7 +1062,7 @@ neural_transcriptome_meta_figures <- function(d) {
   
   set.seed(42)
   g1 <- ggplot(sdf, aes(Celltype, Ratio)) +
-    geom_jitter(aes(color = Celltype), width = 0.25, size = 0.5, alpha = 0.5) +
+    geom_jitter(aes(color = Celltype), width = 0.25, size = 0.25, alpha = 0.5) +
     geom_boxplot(outlier.size = 0, outlier.colour = "white", alpha = 0, linewidth = 0.75) +
     scale_color_manual(values = colorBlindGrey8[1:7]) +
     theme_minimal() +
@@ -1090,7 +1090,7 @@ neural_transcriptome_meta_figures <- function(d) {
          fill = paste0("Celltype\n  n=", N))
   
   g3 <- ggplot(cdf, aes(GSM, Count, group = 1)) +
-    geom_line(linewidth = 1.5) +
+    geom_line(linewidth = 0.75) +
     scale_y_continuous(trans = "log10") +
     theme_minimal() +
     theme(axis.text.x = element_blank(),
@@ -1141,7 +1141,7 @@ sctype_violin <- function(d) {
   
   set.seed(42)
   ggplot(df, 
-         aes(y = ScType_score, fill = Celltype)) +
+         aes(y = Score, fill = Celltype)) +
     geom_abline(slope = 0, intercept = 0, linewidth = 0.5, color = "gray30") +
     geom_jitter(aes(0.8), width = 0.15, size = 0.05, alpha = 0.5) +
     geom_violin(aes(0.3), scale = "width", linewidth = 0.1, width = 0.5) +
@@ -1164,6 +1164,22 @@ sctype_violin <- function(d) {
 
 
 marker_violin <- function(d) {
+  
+  d$Celltype[d$Celltype == "Oligodendrocyte precursor cells"] <- "OPC"
+  d$Celltype[d$Celltype == "Microglial cells"] <- "MG"
+  d$Celltype[d$Celltype == "GABAergic neurons"] <- "IN"
+  d$Celltype[d$Celltype == "Glutamatergic neurons"] <- "EN"
+  d$Celltype[d$Celltype == "Oligodendrocytes"] <- "ODC"
+  d$Celltype[d$Celltype == "Endothelial cells"] <- "EC"
+  d$Celltype[d$Celltype == "Astrocytes"] <- "AST"
+  
+  d$Cell[d$Cell == "Oligodendrocyte precursor cells"] <- "OPC"
+  d$Cell[d$Cell == "Microglial cells"] <- "MG"
+  d$Cell[d$Cell == "GABAergic neurons"] <- "IN"
+  d$Cell[d$Cell == "Glutamatergic neurons"] <- "EN"
+  d$Cell[d$Cell == "Oligodendrocytes"] <- "ODC"
+  d$Cell[d$Cell == "Endothelial cells"] <- "EC"
+  d$Cell[d$Cell == "Astrocytes"] <- "AST"
   
   d <- d[!is.na(d$Count), ]
   
@@ -1888,6 +1904,86 @@ get_all_patterns <- function(box_df) {
   
   return(result$combo_pat)
 }
+
+
+umap_axis_arrow <- function(df) {
+  x_range <- range(df$UMAP1)
+  y_range <- range(df$UMAP2)
+  x_len <- (x_range[2] - x_range[1]) / 5
+  y_len <- (y_range[2] - y_range[1]) / 5
+  
+  arr <- data.frame(x = c(x_range[1] + x_len, x_range[1], x_range[1]),
+                    y = c(y_range[1], y_range[1], y_range[1] + y_len),
+                    label = c("UMAP1", "", "UMAP2"),
+                    UMAP1 = c(x_range[1] + x_len / 2, 0, x_range[1] - x_len / 3),
+                    UMAP2 = c(y_range[1] - y_len / 3, 0, y_range[1] + y_len / 2))
+  
+  return(arr)
+}
+
+
+dimplot_featureplot_metadata <- function(s, option = "H") {
+  s$percent.mt <- PercentageFeatureSet(s, pattern = "^mt-")
+  df <- s@meta.data
+  df$UMAP1 <- s@reductions$umap@cell.embeddings[, 1]
+  df$UMAP2 <- s@reductions$umap@cell.embeddings[, 2]
+  
+  arr <- umap_axis_arrow(df)
+  
+  df <- df %>%
+    add_count(Sex, name = "Sex_n") %>%  # 各Sexごとの出現数をカウント
+    mutate(Sex = paste0(Sex, " (n = ", Sex_n, ")")) %>%  # ラベル化
+    select(-Sex_n)
+  df <- df %>%
+    add_count(Model, name = "Sex_n") %>%  # 各Sexごとの出現数をカウント
+    mutate(Model = paste0(Model, " (n = ", Sex_n, ")")) %>%  # ラベル化
+    select(-Sex_n)
+  df <- df %>%
+    add_count(scsn, name = "Sex_n") %>%  # 各Sexごとの出現数をカウント
+    mutate(scsn = paste0(scsn, " (n = ", Sex_n, ")")) %>%  # ラベル化
+    select(-Sex_n)
+  df <- df %>%
+    add_count(Region, name = "Sex_n") %>%  # 各Sexごとの出現数をカウント
+    mutate(Region = paste0(Region, " (n = ", Sex_n, ")")) %>%  # ラベル化
+    select(-Sex_n)
+  
+  df$Region <- gsub("Cortex", "CTX", df$Region)
+  df$Region <- gsub("Hippocampus", "HIP", df$Region)
+  
+  g1 <- ggplot(df, aes(UMAP1, UMAP2, color = GSE)) + geom_point(size = 0.25) +
+    theme_void() + theme(legend.position = "none") + ggtitle("Colored by GSE") +
+    theme(plot.title = element_text(hjust = 0.5, size = 11)) +
+    scale_color_manual(values = rainbow(length(unique(df$GSE))))
+  g4 <- ggplot(df, aes(UMAP1, UMAP2, color = Sex)) + geom_point(size = 0.25) +
+    theme_void() + scale_color_manual(values = c("pink", "skyblue", "lightgreen", "gray80")) +
+    guides(color = guide_legend(override.aes = list(size = 1, alpha = 1)))
+  g3 <- ggplot(df, aes(UMAP1, UMAP2, color = Region)) + geom_point(size = 0.25) +
+    theme_void() +
+    guides(color = guide_legend(override.aes = list(size = 1, alpha = 1)))
+  g2 <- ggplot(df, aes(UMAP1, UMAP2, color = Model)) + geom_point(size = 0.25) +
+    theme_void() +
+    guides(color = guide_legend(override.aes = list(size = 1, alpha = 1)))
+  g5 <- ggplot(df, aes(UMAP1, UMAP2)) + geom_point(aes(color = scsn), size = 0.25) +
+    geom_path(aes(x, y), arr, linewidth = 0.5, 
+              arrow = arrow(length = unit(0.25, "lines"), 
+                            ends = "both", 
+                            type = "closed")) +
+    geom_text(aes(label = label, angle = ifelse(label == "UMAP2", 90, 0)), 
+              arr, size = 2.5) +
+    theme_void() +
+    guides(color = guide_legend(override.aes = list(size = 1, alpha = 1)))
+  g6 <- ggplot(df, aes(UMAP1, UMAP2, color = Age)) + geom_point(size = 0.25) +
+    theme_void() + scale_color_viridis_c(option = option)
+  g7 <- ggplot(df, aes(UMAP1, UMAP2, color = 1 + percent.mt)) + geom_point(size = 0.25) +
+    theme_void() + scale_color_viridis_c(trans = "log10")
+  g8 <- ggplot(df, aes(UMAP1, UMAP2, color = nFeature_RNA)) + geom_point(size = 0.25) +
+    theme_void() + scale_color_viridis_c(trans = "log10")
+  
+  
+  
+  (g1 / g5) | (g2 / g6) | (g3 / g7) | (g4 / g8)
+}
+
 
 
 

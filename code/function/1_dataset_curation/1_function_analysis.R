@@ -7,7 +7,8 @@ collect_scRNA_seq_data_information <- function(or_terms = list(c("sequencing", "
                                                include_GSM_in_query = T,
                                                existed_GSE_GSM_file_path = "data/original_data/1_dataset_curation/curated_GSE_GSM/1_checked_GSE_GSM.csv",
                                                exclude_GSE_existed = T,
-                                               GSE_IDs = NULL) {
+                                               GSE_IDs = NULL,
+                                               remove_superseries = F) {
   output_list <- list()
   
   if (is.null(GSE_IDs)) {
@@ -58,14 +59,36 @@ collect_scRNA_seq_data_information <- function(or_terms = list(c("sequencing", "
     GSE_IDs <- unique(c(GSE_IDs, GSE_of_GSMs))
   }
   
-  count <- 1
-  for (GSE_ID in GSE_IDs) {
-    GSE_summary_df <- process_GSE(GSE_ID)
-    write.csv(GSE_summary_df, paste0(output_temp_path, "/", GSE_ID, ".csv"), row.names = F)
-    count <- count + 1
-  }
+  process_GSE(GSE_IDs, remove_superseries, output_temp_path, organism)
   
   return(do.call(rbind, output_list))
+}
+
+
+
+
+process_GSE <- function(GSE_IDs, remove_superseries = F, output_temp_path, organism = "Mus+musculus") {
+  count <- 1
+  for (GSE_ID in GSE_IDs) {
+    GSE_url <- paste0("https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=", GSE_ID)
+    
+    cat("", count, "/", length(GSE_IDs), GSE_ID, "")
+    GSE_summary_df <- get_GSE_information(GSE_url, remove_superseries)
+    
+    if (grepl(gsub("\\+", " ", organism), GSE_summary_df$Organism)) {
+      cat("GSM...")
+      GSE_summary_df <- get_GSM_information(GSE_summary_df)
+      output_list[[GSE_ID]] <- GSE_summary_df
+      cat("done!\n")
+    } else {
+      cat("done\n")
+    }
+    
+    if (GSE_summary_df$GSM != "") {
+      write.csv(GSE_summary_df, paste0(output_temp_path, "/", GSE_ID, ".csv"), row.names = F)
+    }
+    count <- count + 1
+  }
 }
 
 
@@ -73,7 +96,7 @@ collect_scRNA_seq_data_information <- function(or_terms = list(c("sequencing", "
 
 
 get_GSE_information <- function(GSE_url, 
-                                remove_superseries = T,
+                                remove_superseries = F,
                                 timeouts = c(30, 300, 3600)) {
   
   GSE <- strsplit(GSE_url, "acc=")[[1]][2]
@@ -298,25 +321,6 @@ check_generated_term <- function(or_terms, organisms, from_year, to_year, max_ID
   return(term)
 }
 
-
-
-process_GSE <- function(GSE_ID) {
-  GSE_url <- paste0("https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=", GSE_ID)
-  
-  cat("", count, "/", length(GSE_IDs), GSE_ID, "")
-  GSE_summary_df <- get_GSE_information(GSE_url)
-  
-  if (grepl(gsub("\\+", " ", organism), GSE_summary_df$Organism)) {
-    cat("GSM...")
-    GSE_summary_df <- get_GSM_information(GSE_summary_df)
-    output_list[[GSE_ID]] <- GSE_summary_df
-    cat("done!\n")
-  } else {
-    cat("done\n")
-  }
-  
-  return(GSE_summary_df)
-}
 
 
 

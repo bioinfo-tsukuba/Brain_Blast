@@ -112,3 +112,30 @@ ggsave(paste0("figure/1_data_curation/", "3_metadata_sankey_example.png"),
        width = 7, height = 3.5)
 
 
+
+metadata <- read.csv(paste0("data/original_data/1_dataset_curation/3_annotated_results_10X_CTX_HIP_WT_AD_250430.csv"))
+metadata$Age <- as.numeric(metadata$Age)
+metadata_summary <- metadata %>% group_by(Model, Sex) %>% summarise(n = length(GSM), Age = 110)
+
+set.seed(42)
+ggplot(metadata, aes(Sex, Age, fill = Model)) + geom_split_violin(alpha = 0.5, scale = "width") + 
+  geom_jitter(position = position_jitterdodge(jitter.width = 0.2, dodge.width = 0.75), size = 0.1) +
+  geom_text(aes(label = n), metadata_summary, position = position_dodge2(width = 0.8), size = 3) +
+  theme_minimal() + coord_flip()
+ggsave(paste0("figure/1_data_curation/", "3_metadata_age_sex_violin.pdf"),
+       width = 4.8, height = 2.8)
+ggsave(paste0("figure/1_data_curation/", "3_metadata_age_sex_violin.png"),
+       width = 4.8, height = 2.8)
+
+metadata_summary <- metadata %>% group_by(Model, scsn) %>% summarise(n = length(GSM))
+ggplot(metadata_summary, aes(scsn, n, fill = Model)) + 
+  geom_bar(stat = "identity", position = position_dodge2(preserve = "single")) +
+  geom_text(aes(y = n + 30, label = n), position = position_dodge(width = 0.9), size = 3) +
+  theme_minimal() + ylab("GSM #") + scale_y_continuous(breaks = seq(0, 500, 100)) +
+  theme(panel.grid.minor.y = element_blank())
+ggsave(paste0("figure/1_data_curation/", "3_metadata_scsn_bar.pdf"),
+       width = 2.7, height = 2.25)
+ggsave(paste0("figure/1_data_curation/", "3_metadata_scsn_bar.png"),
+       width = 2.7, height = 2.25)
+
+

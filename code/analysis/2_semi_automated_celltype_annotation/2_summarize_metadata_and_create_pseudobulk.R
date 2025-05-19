@@ -35,6 +35,24 @@ sex_df_wide <- sex_df %>%
 
 write.csv(sex_df_wide, paste0("data/figure_data/", sub.project, "/", STEP, "_sex_df.csv"), row.names = F)
 
-sex_df_wide$Z <- log10(sex_df_wide$X + 0.01) - log10(sex_df_wide$Y + 0.01)
-sex_df_wide_m <- subset(sex_df_wide, Sex == "Male" & Z > 2)
-sex_df_wide_f <- subset(sex_df_wide, Sex == "Female" & Z < 2)
+
+for (i in c("AST", "MG", "ODC")) {
+  df <- read.csv(file.path(output_folder, paste0("median_pseudobulk_", i, ".csv")), row.names = 1)
+  df[is.na(df)] <- 1
+  df <- df - 1
+
+  s <- create_seurat_object(df)
+  s <- Attach_metadata(s, metadata)
+
+  saveRDS(s, paste0("data/figure_data/", sub.project, "/", STEP, "_seurat_object_", i, ".rds"))
+  
+  ss <- s@assays$RNA@layers$scale.data
+  colnames(ss) <- colnames(s)
+  rownames(ss) <- rownames(s)[s@assays[["RNA"]]@meta.data[["vf_vst_counts_variable"]]]
+  
+  write.csv(ss, paste0("data/processed_data/", sub.project, "/", STEP, "_scaled_pb_", i, ".csv"))
+}
+
+
+
+

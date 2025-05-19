@@ -22,27 +22,29 @@ setwd("~/Projects/Brain_Blast")
 source(paste0("code/function/", sub.project, "/", STEP, "_function_analysis.R"))
 
 
-# # done in 2025 / May / 2
-# 
-# # Define terms related to papers you want to investigate
-# or_terms <- list(c("single", "scRNAseq", "scRNA-seq", "snRNAseq", "snRNA-seq"),
-#                  c("hippocampus", "hippocampi", "cortex", "cortices"))
-# 
-# # earliest publication date, write only year
-# from_year <- "2016"
-# to_year <- "3000"
-# 
-# # maximum number of collecting datasets
-# max_ID <- 5000
-# 
-# # Representative organism, make sure to add +
-# organism <- "Mus+musculus" # Homo+sapiens, Mus+musculus
-# 
-# # start web scraping
-# df <- collect_scRNA_seq_data_information(or_terms, from_year, to_year, max_ID, organism, include_GSM_in_query = F)
-# 
+# done in 2025 / May / 18
+# add GSE in scREAD
+
+d <- read.csv(paste0("data/original_data/", sub.project, "/temp_manual/1_annotated_CTX_HIP_250430.csv"))
+gse <- unique(d$GSE)
+scREAD_GSEs <- c("GSE98969", "GSE140510", "GSE140399", "GSE143758", "GSE141044", "GSE130626", "GSE103334", 
+                 "GSE150358", "GSE142853", "GSE156183", "GSE160512", "GSE181786", "GSE153895", "GSE167497", 
+                 "GSE140511", "GSE142267", "GSE110741", "GSE157985", "GSE160523", "GSE208683", "GSE178295", 
+                 "GSE227445", "GSE245201", "GSE230240", "GSE233400", "GSE174265", "GSE189626", "GSE148612", "GSE218352")
+
+scREAD_GSEs_untested <- setdiff(scREAD_GSEs, gse)
+
+# start web scraping
+df <- collect_scRNA_seq_data_information(GSE_IDs = scREAD_GSEs_untested, remove_superseries = T)
 
 
+langc_df <- do.call(rbind, lapply(list.files(paste0("data/original_data/", sub.project, "/curated_GSE_langc"), full.names = T), function(x) {
+  if (x %in% paste0("data/original_data/", sub.project, "/curated_GSE_langc/", scREAD_GSEs_untested, ".csv")) {
+    read.csv(x)
+  }
+}))
+
+write.csv(langc_df, paste0("data/original_data/", sub.project, "/temp_manual/1_scREAD_related_250518.csv"))
 
 
 

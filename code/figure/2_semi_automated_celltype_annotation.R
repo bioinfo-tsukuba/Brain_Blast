@@ -3,6 +3,7 @@ library(dplyr)
 library(tidyverse)
 library(patchwork)
 library(ggrepel)
+library(Seurat)
 
 library(ComplexHeatmap)
 
@@ -10,6 +11,7 @@ library(ComplexHeatmap)
 library(sjPlot)
 
 
+sub.project <- "2_semi_automated_celltype_annotation"
 setwd("~/Projects/Brain_Blast")
 source("code/function/figure_function.R")
 
@@ -92,13 +94,16 @@ ggsave("figure/2_semi_automated_celltype_annotation/2_sex_gene_count_distributio
 
 
 
+
+
+
 # https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
 colorBlindGrey8   <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E69F00", "#F0E442")
 
 
 # split neurons to excitatory neurons and inhibitory neurons
 
-d <- read.csv("data/figure_data/2_semi_automated_celltype_annotation/2_celltype_RNA_count_meta_information.csv")
+d <- read.csv("data/processed_data/2_semi_automated_celltype_annotation/2_250508_064607/seq_metadata_summary.csv")
 
 neural_transcriptome_meta_figures(d)
 
@@ -111,10 +116,11 @@ ggsave("figure/2_semi_automated_celltype_annotation/2_celltype_UMI_population_vi
 
 
 
-d <- read.csv("data/figure_data/2_semi_automated_celltype_annotation/2_celltype_median_sctype_score.csv")
+d <- read.csv("data/processed_data/2_semi_automated_celltype_annotation/2_250508_064607/sctype_score_summary.csv")
 g1 <- sctype_violin(d)
 
-d <- read.csv("data/figure_data/2_semi_automated_celltype_annotation/2_pseudocount_marker_genes.csv")
+d <- read.csv("data/processed_data/2_semi_automated_celltype_annotation/2_250508_064607/glial_marker_median_pseudobulk_count.csv")
+d <- subset(d, Celltype %in% unique(d$Cell))
 g2 <- marker_violin(d)
 
 
@@ -128,6 +134,31 @@ ggsave("figure/2_semi_automated_celltype_annotation/2_celltype_sctype_score_mark
        width = 12, height = 4.8)
 
 
+s <- readRDS(paste0("data/figure_data/", sub.project, "/2_seurat_object_AST.rds"))
+
+dimplot_featureplot_metadata(s, option = "H")
+ggsave("figure/2_semi_automated_celltype_annotation/2_pseudobulk_umap_metadata_AST.pdf",
+       width = 10.7, height = 3.4)
+ggsave("figure/2_semi_automated_celltype_annotation/2_pseudobulk_umap_metadata_AST.png",
+       width = 10.7, height = 3.4)
+
+
+s <- readRDS(paste0("data/figure_data/", sub.project, "/2_seurat_object_MG.rds"))
+
+dimplot_featureplot_metadata(s, option = "H")
+ggsave("figure/2_semi_automated_celltype_annotation/2_pseudobulk_umap_metadata_MG.pdf",
+       width = 10.7, height = 3.4)
+ggsave("figure/2_semi_automated_celltype_annotation/2_pseudobulk_umap_metadata_MG.png",
+       width = 10.7, height = 3.4)
+
+
+s <- readRDS(paste0("data/figure_data/", sub.project, "/2_seurat_object_ODC.rds"))
+
+dimplot_featureplot_metadata(s, option = "H")
+ggsave("figure/2_semi_automated_celltype_annotation/2_pseudobulk_umap_metadata_ODC.pdf",
+       width = 10.7, height = 3.4)
+ggsave("figure/2_semi_automated_celltype_annotation/2_pseudobulk_umap_metadata_ODC.png",
+       width = 10.7, height = 3.4)
 
 
 
