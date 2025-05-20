@@ -1933,19 +1933,19 @@ dimplot_featureplot_metadata <- function(s, option = "H") {
   df <- df %>%
     add_count(Sex, name = "Sex_n") %>%  # 各Sexごとの出現数をカウント
     mutate(Sex = paste0(Sex, " (n = ", Sex_n, ")")) %>%  # ラベル化
-    select(-Sex_n)
+    dplyr::select(-Sex_n)
   df <- df %>%
     add_count(Model, name = "Sex_n") %>%  # 各Sexごとの出現数をカウント
     mutate(Model = paste0(Model, " (n = ", Sex_n, ")")) %>%  # ラベル化
-    select(-Sex_n)
+    dplyr::select(-Sex_n)
   df <- df %>%
     add_count(scsn, name = "Sex_n") %>%  # 各Sexごとの出現数をカウント
     mutate(scsn = paste0(scsn, " (n = ", Sex_n, ")")) %>%  # ラベル化
-    select(-Sex_n)
+    dplyr::select(-Sex_n)
   df <- df %>%
     add_count(Region, name = "Sex_n") %>%  # 各Sexごとの出現数をカウント
     mutate(Region = paste0(Region, " (n = ", Sex_n, ")")) %>%  # ラベル化
-    select(-Sex_n)
+    dplyr::select(-Sex_n)
   
   df$Region <- gsub("Cortex", "CTX", df$Region)
   df$Region <- gsub("Hippocampus", "HIP", df$Region)
@@ -1963,14 +1963,14 @@ dimplot_featureplot_metadata <- function(s, option = "H") {
   g2 <- ggplot(df, aes(UMAP1, UMAP2, color = Model)) + geom_point(size = 0.25) +
     theme_void() +
     guides(color = guide_legend(override.aes = list(size = 1, alpha = 1)))
-  g5 <- ggplot(df, aes(UMAP1, UMAP2)) + geom_point(aes(color = scsn), size = 0.25) +
+  g5 <- ggplot(df, aes(UMAP1, UMAP2)) + 
     geom_path(aes(x, y), arr, linewidth = 0.5, 
               arrow = arrow(length = unit(0.25, "lines"), 
                             ends = "both", 
                             type = "closed")) +
     geom_text(aes(label = label, angle = ifelse(label == "UMAP2", 90, 0)), 
               arr, size = 2.5) +
-    theme_void() +
+    theme_void() + geom_point(aes(color = scsn), size = 0.25) +
     guides(color = guide_legend(override.aes = list(size = 1, alpha = 1)))
   g6 <- ggplot(df, aes(UMAP1, UMAP2, color = Age)) + geom_point(size = 0.25) +
     theme_void() + scale_color_viridis_c(option = option)

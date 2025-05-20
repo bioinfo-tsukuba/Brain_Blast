@@ -5,7 +5,12 @@ get_pseudo_bulk_list <- function(log_file_path = NULL, metadata, sctype.annotate
     stop("Incorrect log file path")
   }
   
-  target_data <- read.csv(log_file_path, row.names = 1)
+  if (length(log_file_path)) {
+    target_data <- read.csv(log_file_path)
+  } else {
+    target_data <- do.call(rbind, lapply(log_file_path, function(x) read.csv(x)))
+  }
+  
   target_data <- target_data[grepl("Done", target_data$Comment), ]
   
   target_GSM <- target_data$GSM
@@ -20,7 +25,6 @@ get_pseudo_bulk_list <- function(log_file_path = NULL, metadata, sctype.annotate
                     "Oligodendrocytes", "Endothelial cells", "GABAergic neurons", "Glutamatergic neurons")
   target_genes <- get_reference_genes()
   target_genes <- target_genes[!duplicated(target_genes)]
-  target_genes_xy <- get_sex_reference_genes()
   
   pseudobulk.list <- list()
   
@@ -50,7 +54,8 @@ get_pseudo_bulk_list <- function(log_file_path = NULL, metadata, sctype.annotate
       
       # 1. get sex chromosome genes information
       comment <- "Failed in extracting sex information"
-      sex_df <- if(i == 1) F1_get_sex_info(d, metadata, target_genes_xy) else rbind(sex_df, F1_get_sex_info(d, metadata, target_genes_xy))
+      sex_df <- if(i == 1) F1_get_sex_info(d, metadata) else rbind(sex_df, F1_get_sex_info(d, metadata))
+      sex_df_cellsexid <- if(i == 1) F1_get_sex_info_cellsexid(d, metadata) else rbind(sex_df_cellsexid, F1_get_sex_info_cellsexid(d, metadata))
 
       
       # 2. get single cell metadata summary for each celltype
@@ -93,10 +98,11 @@ get_pseudo_bulk_list <- function(log_file_path = NULL, metadata, sctype.annotate
     
     if (i %in% round(seq(1, length(files), length.out = 11))[-1]) {
       write.csv(sex_df, file.path(output_folder, "sex_summary.csv"), row.names = F)
+      write.csv(sex_df_cellsexid, file.path(output_folder, "sex_summary_cellsexid.csv"), row.names = F)
       write.csv(meta_summary, file.path(output_folder, "seq_metadata_summary.csv"), row.names = F)
       write.csv(sctype_score, file.path(output_folder, "sctype_score_summary.csv"), row.names = F)
       write.csv(pb_marker_df, file.path(output_folder, "glial_marker_median_pseudobulk_count.csv"), row.names = F)
-      # saveRDS(pseudobulk.list, file.path(output_folder, "all_celltype_median_pseudobulk_count.rds"))
+      saveRDS(pseudobulk.list, file.path(output_folder, "all_celltype_median_pseudobulk_count.rds"))
     }
   }
   
@@ -169,7 +175,7 @@ get_sex_reference_genes <- function() {
 
 get_reference_genes <- function() {
   if (!file.exists("data/metadata/0_reference_genes.csv")) {
-    h <- rvest::read_html("https://alleninstitute.github.io/abc_atlas_access/_downloads/e5de21874094520f9e487a226dd9f48b/gene_list.html") # 2025 May 9
+    h <- rvest::read_html("https://alleninstitute.github.io/abc_atlas_access/_downloads/e5de21874094520f9e487a226dd9f48b/gene_list.html") # 2025 May 9 last performance
     tx <- rvest::html_nodes(h, xpath = "/html/body/table/tbody") %>% 
       html_text()
     tx <- strsplit(tx, "ENSMUSG")[[1]][-1]
@@ -184,7 +190,10 @@ get_reference_genes <- function() {
   return(genes)
 }
 
-F1_get_sex_info <- function(d, metadata, target_genes_xy) {
+F1_get_sex_info <- function(d, metadata) {
+  
+  target_genes_xy <- get_sex_reference_genes()
+  
   normalized_count <- d@assays$RNA@data
   normalized_count_x <- normalized_count[intersect(rownames(d), target_genes_xy$external_gene_name[target_genes_xy$chromosome_name == "X"]), , drop = F]
   normalized_count_y <- normalized_count[intersect(rownames(d), target_genes_xy$external_gene_name[target_genes_xy$chromosome_name == "Y"]), , drop = F]
@@ -201,6 +210,40 @@ F1_get_sex_info <- function(d, metadata, target_genes_xy) {
              Chromosome = c("X", "Y"),
              Sex = metadata$Sex[metadata$GSM == unique(d$GSM)])
 }
+
+
+F1_get_sex_info_cellsexid <- function(d, metadata) {
+  if (!file.exists("data/metadata/0_sex_reference_genes_CellSexID.csv")) {
+    genes <- c("Xist", "Ddx3y", "Rn18s-rs5", "Eif2s3y", "Rps27rt", "Lars2",
+               "Rpl35", "Rpl9-ps6", "Uba52", "Kdm5d", "Uty", "Rps27") # https://www.biorxiv.org/content/10.1101/2024.12.02.626449v1.full.pdf; Fig.2f
+    ens <- biomaRt::useMart("ensembl", dataset = "mmusculus_gene_ensembl") # 2025 May 9
+    
+    results <- biomaRt::getBM(attributes = c("external_gene_name", "ensembl_gene_id", "chromosome_name"),
+                              filters = "external_gene_name",
+                              values = genes,
+                              mart = ens)
+    gene_df <- results[results$external_gene_name != "", ]
+    gene_df <- gene_df[match(genes, gene_df$external_gene_name), ]
+    gene_df$external_gene_name[gene_df$external_gene_name == "Rn18s-rs5"] <- "Gm42418"
+    
+    write.csv(gene_df, "data/metadata/0_sex_reference_genes_CellSexID.csv", row.names = F)
+  } else {
+    gene_df <- read.csv("data/metadata/0_sex_reference_genes_CellSexID.csv")
+  }
+  
+  normalized_count <- d@assays$RNA@data
+  normalized_count <- normalized_count[intersect(rownames(d), gene_df$external_gene_name), , drop = F]
+  
+  mc <- apply(normalized_count, 1, median)
+  
+  df <- data.frame(GSM = unique(d$GSM), 
+                   Median_count = mc,
+                   Genes = rownames(normalized_count),
+                   Sex = metadata$Sex[metadata$GSM == unique(d$GSM)])
+  
+  return(df)
+}
+
 
 F2_summarize_metadata <- function(single.cell.metadata) {
   single.cell.metadata <- single.cell.metadata %>% group_by(After_DDQC_Brain) %>%

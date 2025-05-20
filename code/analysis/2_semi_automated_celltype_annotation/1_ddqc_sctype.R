@@ -5,6 +5,9 @@ library(ggplot2)
 library(patchwork)
 library(ggforce)
 
+install.packages("doFuture")
+library(foreach); library(future); library(doFuture); library(progressr); library(filelock)
+
 # define which sub project you are running !!!
 # otherwise, you will import wrong codes
 sub.project <- "2_semi_automated_celltype_annotation"
@@ -18,6 +21,18 @@ source(paste0("code/function/", sub.project, "/", STEP, "_function_analysis.R"))
 source("https://raw.githubusercontent.com/IanevskiAleksandr/sc-type/master/R/gene_sets_prepare.R")
 # load cell type annotation function
 source("https://raw.githubusercontent.com/IanevskiAleksandr/sc-type/master/R/sctype_score_.R")
+
+
+# 2025 May 18
+metadata <- read.csv(paste0("data/original_data/1_dataset_curation/3_annotated_results_10X_CTX_HIP_WT_AD_250518.csv"))
+metadata$Age <- as.numeric(metadata$Age)
+metadata <- subset(metadata, Age >= 2)
+
+Systematic_annotation_v2(metadata, exclude.existed.annotated.GSM = F, n_core = 4, add_log_to_latest = T)
+
+
+
+# 2025 April 30
 
 
 ########################### example data for sanity check

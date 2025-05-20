@@ -1,14 +1,29 @@
 
-Systematic_annotation <- function(metadata,
-                                  inputpath = "~/brain_blast/All_seurat_object",
-                                  all.outputpath = "~/brain_blast/All_annotated",
-                                  exclude.existed.annotated.GSM = T) {
-  
-  time <- lubridate::now(tzone = "Asia/Tokyo")
-  time <- format(time, "%y%m%d_%H%M%S")
+
+Systematic_annotation_v2 <- function(metadata,
+                                     inputpath = "~/brain_blast/All_seurat_object",
+                                     all.outputpath = "~/brain_blast/All_annotated",
+                                     exclude.existed.annotated.GSM = T,
+                                     n_core = 4,
+                                     add_log_to_latest = F) {
   
   if (!file.exists(file.path("data", "processed_data", sub.project, paste0(STEP, "_log")))) {
     dir.create(file.path("data", "processed_data", sub.project, paste0(STEP, "_log")))
+  }
+  if (!add_log_to_latest | length(list.files(file.path("data", "processed_data", sub.project, paste0(STEP, "_log")))) == 0) {
+    time <- lubridate::now(tzone = "Asia/Tokyo")
+    time <- format(time, "%y%m%d_%H%M%S")
+    log_path <- file.path("data", "processed_data", sub.project, paste0(STEP, "_log"), paste0(time, ".csv"))
+    dir.create(dirname(log_path), showWarnings = FALSE, recursive = TRUE)
+    data.table::fwrite(data.frame(GSM = character(),
+                                  Comment = character(),
+                                  Message = character()),
+                       log_path)
+  } else {
+    time <- list.files(file.path("data", "processed_data", sub.project, paste0(STEP, "_log")))
+    time <- time[length(time)]
+    time <- strsplit(time, ".csv")[[1]][1]
+    log_path <- file.path("data", "processed_data", sub.project, paste0(STEP, "_log"), paste0(time, ".csv"))
   }
   
   options(Seurat.object.assay.version = "v4")
@@ -28,6 +43,128 @@ Systematic_annotation <- function(metadata,
   
   
   existed_GSMs <- list.files(inputpath)
+  
+  
+  plan(multisession, workers = n_core)
+  registerDoFuture()
+  
+  
+  ## ── 並列ループ (for → foreach) ───────────────────────
+  with_progress({
+    p <- progressor(steps = nrow(metadata))      # ステップ数 = 行数
+    
+    result_list <- foreach(
+      i_idx = seq_len(nrow(metadata)),
+      .packages = c("Seurat", "openxlsx", "dplyr", "stringr"),  # 必要に応じて
+      .errorhandling = "pass",    # エラーは握りつぶして最後にまとめる
+      .combine = rbind,           # 各ワーカーの出力を 1 つの data.frame に束ねる
+      .inorder = FALSE            # 順序は最後に整えるので気にしない
+    ) %dopar% {
+      
+      ##----- ① 進捗バーを 1 ステップ進める ---------------------------
+      i    <- metadata$GSM[i_idx]
+      file <- existed_GSMs[grepl(i, existed_GSMs)][1]
+      p(message = basename(file))               # ← これだけでバー更新
+      ##---------------------------------------------------------------
+      
+      ##----- ② 元の for ループの処理をそのまま移植 -------------------
+      d      <- readRDS(file.path(inputpath, file))
+      if (d@version == "5.0.1") {
+        suppressMessages(
+          suppressWarnings({
+            d[["RNA"]] <- as(d[["RNA"]], "Assay")
+          })
+        )
+      }
+      
+      count   <- all(d@assays$RNA@counts[1, ] %% 1 == 0)
+      comment <- "Data is not a count data"
+      msg     <- "No error"
+      
+      if (count) {
+        tryCatch({
+          d <- subset(d, nCount_RNA > 100)
+          
+          if (ncol(d) > 50) {
+            database      <- "Brain"
+            source_db     <- "ScType"
+            gene_set_list <- F0.get_gene_list(marker_gene_table, database, source_db)
+            d             <- F1.Attach_metadata(d, metadata, GSM = i)
+            
+            comment <- "Failure in DDQC"
+            d <- DDQC.ScType(d, gene_set_list, run.ScType = FALSE)
+            
+            comment <- "Failure in ScType"
+            d <- DDQC.ScType(subset(d, DDQC == "Pass"), gene_set_list,
+                             run.DDQC = FALSE, annotation = "After_DDQC_")
+            
+            name <- sub("original\\.rds$", "ScType.rds", file)
+            saveRDS(d, file.path(all.outputpath, name))
+            
+            comment <- "Done"
+            comment <- Subtype_annotation(d, comment, file)
+          }
+        }, error = function(e) {
+          msg <<- conditionMessage(e)
+        })
+      }
+      ##---------------------------------------------------------------
+      
+      ## ③ 1 行データフレーム
+      out <- data.frame(GSM = i, Comment = comment, Message = msg)
+      
+      ## ④ ── ファイルロック付きで追記 ───────────────────
+      lockfile <- paste0(log_path, ".lock")
+      lk <- filelock::lock(lockfile, timeout = 10000)   # 10 秒待って取得
+      on.exit(filelock::unlock(lk), add = TRUE)
+      
+      data.table::fwrite(out, log_path, append = TRUE)
+      
+      ## ⑤ 戻り値は不要なので NULL でも OK
+      NULL
+    }
+  })  # ← プログレスバーはここで描画
+  
+  
+  message("Finished!  Log → ", log_path)
+  
+  cat("\n")
+}
+
+
+
+Systematic_annotation <- function(metadata,
+                                  inputpath = "~/brain_blast/All_seurat_object",
+                                  all.outputpath = "~/brain_blast/All_annotated",
+                                  exclude.existed.annotated.GSM = T) {
+  
+  time <- lubridate::now(tzone = "Asia/Tokyo")
+  time <- format(time, "%y%m%d_%H%M%S")
+  
+  if (!file.exists(file.path("data", "processed_data", sub.project, paste0(STEP, "_log")))) {
+    dir.create(file.path("data", "processed_data", sub.project, paste0(STEP, "_log")))
+  }
+  
+  
+  options(Seurat.object.assay.version = "v4")
+  
+  marker_gene_table <- read.xlsx("data/metadata/2_semi_automated_celltype_annotation/0_ScTypeDB_mouse_v3.xlsx")
+  
+  existed_GSMs <- list.files(inputpath)
+  existed_GSMs <- unlist(lapply(strsplit(existed_GSMs, "_"), function(x) x[2]))
+  
+  metadata <- subset(metadata, GSM %in% existed_GSMs)
+  
+  if (exclude.existed.annotated.GSM) {
+    excluded_GSMs <- list.files(all.outputpath)
+    excluded_GSMs <- unlist(lapply(strsplit(excluded_GSMs, "_"), function(x) x[2]))
+    metadata <- subset(metadata, !(GSM %in% excluded_GSMs))
+  }
+  
+  
+  existed_GSMs <- list.files(inputpath)
+  
+  
   for (i_idx in seq_along(metadata$GSM)) {
     i <- metadata$GSM[i_idx]
     
@@ -75,7 +212,7 @@ Systematic_annotation <- function(metadata,
           
           comment <- "Done"
           
-          comment <- Subtype_annotation(d, comment)
+          comment <- Subtype_annotation(d, comment, file)
         }
         
         # print(paste0(i, ": done"))
@@ -95,7 +232,7 @@ Systematic_annotation <- function(metadata,
 }
 
 
-Subtype_annotation <- function(d, comment) {
+Subtype_annotation <- function(d, comment, file) {
   d@images <- list()
   
   MG.path = "~/brain_blast/All_microglia"

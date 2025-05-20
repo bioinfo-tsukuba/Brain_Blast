@@ -10,6 +10,20 @@ STEP <- 4
 
 setwd("~/Projects/Brain_Blast")
 
+
+### May 18
+gse <- c("GSE140399", "GSE140510", "GSE160523")
+output_dir <- "~/brain_blast/0_GSE_temp"
+
+for (i in 1 : length(gse)) {
+  print(paste0(i, " / ", length(gse)))
+  options(timeout = max(3600, getOption("timeout")))
+  getGEOSuppFiles(gse[i], baseDir = output_dir)
+}
+
+
+### April 30
+
 target_GSE <- read.csv(paste0("data/original_data/", sub.project, "/3_annotated_results_10X_CTX_HIP_WT_AD_250430.csv"))
 
 # the output directory is outside the github directory as original data can be added in the future work

@@ -32,6 +32,33 @@ ggsave("figure/2_semi_automated_celltype_annotation/2_celltype_mt_rp_umap.png",
 
 
 
+cellsexid <- read.csv("data/processed_data/2_semi_automated_celltype_annotation/2_250519_140118/sex_summary_cellsexid.csv")
+set.seed(42)
+ggplot(cellsexid, aes(Sex, Median_count)) +
+  geom_violin(scale = "width") + geom_jitter(aes(color = Sex), width = 0.25, size = 0.5, alpha = 0.5) + 
+  theme_minimal() + scale_color_manual(values = c("pink", "skyblue", "lightgreen", "gray80")) +
+  scale_x_discrete(label = c("Female", "Male", "Mix", "Unknown")) +
+  facet_wrap(~Genes, ncol = 4) +
+  guides(color = guide_legend(override.aes = list(size = 2, alpha = 1)))
+ggsave("figure/2_semi_automated_celltype_annotation/2_sex_gene_count_cellsexid.pdf",
+       width = 9, height = 4.2)
+ggsave("figure/2_semi_automated_celltype_annotation/2_sex_gene_count_cellsexid.png",
+       width = 9, height = 4.2)
+
+
+sex_df_wide <- read.csv(paste0("data/figure_data/", sub.project, "/2_sex_df.csv"))
+sex_df_wide <- sex_df_wide %>% group_by(Sex) %>% mutate(Sex = paste0(Sex, " (n = ", length(GSM), ")"))
+ggplot(sex_df_wide, aes(log10(X + 0.01), log10(Y + 0.01))) +
+  geom_point(aes(color = Sex), size = 0.5) + 
+  theme_minimal() + scale_color_manual(values = c("pink", "skyblue", "lightgreen", "gray80"), name = "Sex (n = # of GSM)") +
+  guides(color = guide_legend(override.aes = list(size = 2, alpha = 1))) +
+  labs(y = expression(log[10]*"(Mean Chr.Y gene count + 0.01)"), x = expression(log[10]*"(Mean Chr.X gene count + 0.01)"))
+
+ggsave("figure/2_semi_automated_celltype_annotation/2_sex_gene_count_distribution_XY.pdf",
+       width = 5.2, height = 3.5)
+ggsave("figure/2_semi_automated_celltype_annotation/2_sex_gene_count_distribution_XY.png",
+       width = 5.2, height = 3.5)
+
 
 sex_df_wide <- read.csv(paste0("data/figure_data/", sub.project, "/2_sex_df.csv"))
 sex_df_wide <- sex_df_wide %>% group_by(Sex) %>% mutate(Sex = paste0(Sex, " (n = ", length(GSM), ")"))
@@ -103,7 +130,7 @@ colorBlindGrey8   <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#
 
 # split neurons to excitatory neurons and inhibitory neurons
 
-d <- read.csv("data/processed_data/2_semi_automated_celltype_annotation/2_250508_064607/seq_metadata_summary.csv")
+d <- read.csv("data/processed_data/2_semi_automated_celltype_annotation/2_250519_140118/seq_metadata_summary.csv")
 
 neural_transcriptome_meta_figures(d)
 
@@ -116,10 +143,10 @@ ggsave("figure/2_semi_automated_celltype_annotation/2_celltype_UMI_population_vi
 
 
 
-d <- read.csv("data/processed_data/2_semi_automated_celltype_annotation/2_250508_064607/sctype_score_summary.csv")
+d <- read.csv("data/processed_data/2_semi_automated_celltype_annotation/2_250519_140118/sctype_score_summary.csv")
 g1 <- sctype_violin(d)
 
-d <- read.csv("data/processed_data/2_semi_automated_celltype_annotation/2_250508_064607/glial_marker_median_pseudobulk_count.csv")
+d <- read.csv("data/processed_data/2_semi_automated_celltype_annotation/2_250519_140118/glial_marker_median_pseudobulk_count.csv")
 d <- subset(d, Celltype %in% unique(d$Cell))
 g2 <- marker_violin(d)
 
@@ -141,6 +168,27 @@ ggsave("figure/2_semi_automated_celltype_annotation/2_pseudobulk_umap_metadata_A
        width = 10.7, height = 3.4)
 ggsave("figure/2_semi_automated_celltype_annotation/2_pseudobulk_umap_metadata_AST.png",
        width = 10.7, height = 3.4)
+
+
+# suspective_dataset <- data.frame(GSM = c("GSE285822", "GSE213446", "GSE166261", "GSE164782", "GSE180672",
+#                                          "GSE164507", "GSE140399", "GSE206368", "GSE140510", "GSE143758",
+#                                          "GSE150508", "GSE143796", "GSE142267", "GSE140793", "GSE198027",
+#                                          "GSE175546", "GSE256417", "GSE184933"),
+#                                  Evidence = "in GSE web page",
+#                                  scsn = c(rep("sn", 10), rep("sc", 8)))
+# s$UMAP1 <- s@reductions$umap@cell.embeddings[, 1]
+# s$UMAP2 <- s@reductions$umap@cell.embeddings[, 2]
+# m <- s@meta.data
+# m2 <- rbind(subset(m, scsn == "sn" & UMAP2 < -1 & UMAP1 < 1), 
+#             subset(m, scsn == "sc" & UMAP2 < 0 & UMAP2 > -3 & UMAP1 < 1 & UMAP1 > -2))
+# g1 <- ggplot() + 
+#   geom_point(aes(UMAP1, UMAP2, color = scsn), m, alpha = 0.2, size = 0.5) + 
+#   geom_point(aes(UMAP1, UMAP2, color = scsn), m2, size = 1) + 
+#   geom_rect(aes(xmin = -3, xmax = -0.4, ymax = -1, ymin = -7), fill = NA, color = "black", linewidth = 0.25) +
+#   geom_rect(aes(xmin = -2, xmax = -0.2, ymax = -0.75, ymin = -3), fill = NA, color = "black", linewidth = 0.25) +
+#   theme_minimal()
+# g2 <- ggplot(suspective_dataset)
+
 
 
 s <- readRDS(paste0("data/figure_data/", sub.project, "/2_seurat_object_MG.rds"))

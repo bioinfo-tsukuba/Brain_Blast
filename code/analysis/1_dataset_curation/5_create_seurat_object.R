@@ -15,6 +15,86 @@ STEP <- 5
 setwd("~/Projects/Brain_Blast")
 source(paste0("code/function/", sub.project, "/", STEP, "_function_analysis.R"))
 
+
+# 2025 May 18
+
+setwd("~/Projects/Brain_Blast")
+metadata <- read.csv(paste0("data/original_data/", sub.project, "/3_annotated_results_10X_CTX_HIP_WT_AD_250518.csv"))
+
+target_gses <- c("GSE140399", "GSE140510", "GSE160523")
+target_df <- subset(metadata, GSE %in% target_gses)
+
+setwd("~/brain_blast/0_GSE_temp")
+
+target <- "GSE140399"
+target_df$GSM[target_df$GSE == target] # "GSM4160643" "GSM4160645" "GSM4160647" "GSM4160649"
+
+
+for (gsm in target_df$GSM[target_df$GSE == target]) {
+  files <- list.files(target, full.names = T)[grepl(gsm, list.files(target, full.names = T))]
+  dir.create(file.path(target, "temp"))
+  file.copy(from = files[grepl("barcodes", files)], to = file.path(target, "temp", "barcodes.tsv.gz"))
+  file.copy(from = files[grepl("genes", files)], to = file.path(target, "temp", "features.tsv.gz"))
+  file.copy(from = files[grepl("matrix", files)], to = file.path(target, "temp", "matrix.mtx.gz"))
+  
+  d <- Read10X(file.path(target, "temp"))
+  s <- CreateSeuratObject(d)
+  print(gsm)
+  saveRDS(s, paste0("~/brain_blast/All_seurat_object/", target, "_", gsm, "_original.rds"))
+  
+  unlink(file.path(target, "temp"), recursive = TRUE)
+}
+
+
+
+setwd("~/brain_blast/0_GSE_temp")
+
+target <- "GSE140510"
+target_df$GSM[target_df$GSE == target] # "GSM4173504" "GSM4173505" "GSM4173506" "GSM4173510" "GSM4173511" "GSM4173512"
+
+
+for (gsm in target_df$GSM[target_df$GSE == target]) {
+  files <- list.files(target, full.names = T)[grepl(gsm, list.files(target, full.names = T))]
+  dir.create(file.path(target, "temp"))
+  file.copy(from = files[grepl("barcodes", files)], to = file.path(target, "temp", "barcodes.tsv.gz"))
+  file.copy(from = files[grepl("features", files)], to = file.path(target, "temp", "features.tsv.gz"))
+  file.copy(from = files[grepl("matrix", files)], to = file.path(target, "temp", "matrix.mtx.gz"))
+  
+  d <- Read10X(file.path(target, "temp"))
+  s <- CreateSeuratObject(d)
+  print(gsm)
+  saveRDS(s, paste0("~/brain_blast/All_seurat_object/", target, "_", gsm, "_original.rds"))
+  
+  unlink(file.path(target, "temp"), recursive = TRUE)
+}
+
+
+
+
+setwd("~/brain_blast/0_GSE_temp")
+
+target <- "GSE160523"
+target_df$GSM[target_df$GSE == target] # "GSM4874797" "GSM4874796"
+
+cells_gsm_df <- data.frame(GSM = c("GSM4874796", "GSM4874797"), cell_id = c("AD1", "AD2"))
+
+con <- gzfile(list.files(target, full.names = T)[2], "rt")  # "rt" = read text mode
+df <- read.table(con, header = TRUE, sep = "\t", stringsAsFactors = FALSE)
+close(con)
+rownames(df) <- df$X
+df <- df[, -1]
+
+for (i in 1 : nrow(cells_gsm_df)) {
+  d <- df[, grepl(cells_gsm_df$cell_id[i], colnames(df))]
+  s <- CreateSeuratObject(d)
+  saveRDS(s, paste0("~/brain_blast/All_seurat_object/", target, "_", cells_gsm_df$GSM[i], "_original.rds"))
+}
+
+
+
+# 2025 April 30
+
+setwd("~/Projects/Brain_Blast")
 metadata <- read.csv(paste0("data/original_data/", sub.project, "/3_annotated_results_10X_CTX_HIP_WT_AD_250430.csv"))
 
 # obtain GSM of WT and AD which has not been converted
