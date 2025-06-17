@@ -1,0 +1,3092 @@
+"GSM","Model","Genotype","Treatment","Remained"
+"GSM7496621","WT","WT","unknown",TRUE
+"GSM7496622","WT","WT","unknown",TRUE
+"GSM7496623","WT","WT","unknown",TRUE
+"GSM3634414","WT","WT","Unknown",TRUE
+"GSM3634415","WT","WT","Unknown",TRUE
+"GSM3634416","WT","WT","Unknown",TRUE
+"GSM3634417","WT","WT","Unknown",TRUE
+"GSM3746421","WT","Drd1a_tdTomato;Foxp2_flox","Unknown",TRUE
+"GSM3746422","WT","Drd1a_tdTomato;Foxp2_flox","Unknown",TRUE
+"GSM3746425","WT","golliT_eGFP;Foxp2_flox","Unknown",TRUE
+"GSM3746426","WT","golliT_eGFP;Foxp2_flox","Unknown",TRUE
+"GSM3904816","WT","WT","Unknown",TRUE
+"GSM3904817","WT","WT","Unknown",TRUE
+"GSM3904818","WT","WT","Unknown",TRUE
+"GSM3904819","WT","WT","Unknown",TRUE
+"GSM3904820","WT","WT","Unknown",TRUE
+"GSM3904823","WT","WT","Unknown",TRUE
+"GSM3904824","WT","WT","Unknown",TRUE
+"GSM3904825","WT","WT","Unknown",TRUE
+"GSM3904826","WT","WT","Unknown",TRUE
+"GSM4083916","WT","WT","Unknown",TRUE
+"GSM4083917","WT","WT","Unknown",TRUE
+"GSM4083918","WT","WT","Unknown",TRUE
+"GSM4308545","WT","WT","Unknown",TRUE
+"GSM4185170","WT","WT","unknown",TRUE
+"GSM4185171","WT","WT","unknown",TRUE
+"GSM4185172","AD","APP/PS1","unknown",TRUE
+"GSM4185173","AD","APP/PS1","unknown",TRUE
+"GSM4186924","WT","WT","unknown",TRUE
+"GSM4186925","WT","WT","unknown",TRUE
+"GSM4186926","WT","WT","unknown",TRUE
+"GSM4186927","WT","WT","unknown",TRUE
+"GSM4186928","WT","WT","unknown",TRUE
+"GSM4186929","WT","WT","unknown",TRUE
+"GSM4186930","WT","WT","unknown",TRUE
+"GSM4186931","WT","WT","unknown",TRUE
+"GSM4224436","WT","WT","ad_lib",TRUE
+"GSM4224437","WT","WT","ad_lib",TRUE
+"GSM4224438","WT","WT","ad_lib",TRUE
+"GSM4224439","WT","WT","ad_lib",TRUE
+"GSM4224440","WT","WT","ad_lib",TRUE
+"GSM4224441","AD","APP;PS1_KI","ad_lib",TRUE
+"GSM4224442","AD","APP;PS1_KI","ad_lib",TRUE
+"GSM4224443","AD","APP;PS1_KI","ad_lib",TRUE
+"GSM4224444","AD","APP;PS1_KI","ad_lib",TRUE
+"GSM4224445","AD","APP;PS1_KI","ad_lib",TRUE
+"GSM4240269","WT","PV_Cre","optpTrkB stimulatin",TRUE
+"GSM4240270","WT","PV_Cre","optpTrkB stimulatin",TRUE
+"GSM4276891","WT","WT","unknown",TRUE
+"GSM4276892","AD","5xFAD","unknown",TRUE
+"GSM4276893","WT","WT","unknown",TRUE
+"GSM4276894","AD","5xFAD","unknown",TRUE
+"GSM4276895","WT","WT","unknown",TRUE
+"GSM4276896","AD","5xFAD","unknown",TRUE
+"GSM4276897","WT","WT","unknown",TRUE
+"GSM4276898","AD","5xFAD","unknown",TRUE
+"GSM4276899","WT","WT","unknown",TRUE
+"GSM4276900","AD","5xFAD","unknown",TRUE
+"GSM4276901","AD","5xFAD","unknown",TRUE
+"GSM4276902","WT","WT","unknown",TRUE
+"GSM4276903","WT","WT","unknown",TRUE
+"GSM4276904","WT","WT","unknown",TRUE
+"GSM4276905","WT","WT","unknown",TRUE
+"GSM4276906","AD","5xFAD","unknown",TRUE
+"GSM4276907","AD","5xFAD","unknown",TRUE
+"GSM4276908","WT","WT","unknown",TRUE
+"GSM4276909","AD","5xFAD","unknown",TRUE
+"GSM4276910","WT","WT","unknown",TRUE
+"GSM4276911","AD","5xFAD","unknown",TRUE
+"GSM4276912","WT","WT","unknown",TRUE
+"GSM4276913","AD","5xFAD","unknown",TRUE
+"GSM4276914","WT","WT","unknown",TRUE
+"GSM4276915","AD","5xFAD","unknown",TRUE
+"GSM4276916","AD","5xFAD","unknown",TRUE
+"GSM4276917","AD","5xFAD","unknown",TRUE
+"GSM4276918","WT","WT","unknown",TRUE
+"GSM4276919","WT","WT","unknown",TRUE
+"GSM4276920","AD","5xFAD","unknown",TRUE
+"GSM4276921","WT","WT","unknown",TRUE
+"GSM4276922","WT","WT","unknown",TRUE
+"GSM4276923","WT","WT","unknown",TRUE
+"GSM4276924","WT","WT","unknown",TRUE
+"GSM4276925","AD","5xFAD","unknown",TRUE
+"GSM4276926","WT","WT","unknown",TRUE
+"GSM4276927","WT","WT","unknown",TRUE
+"GSM4551552","WT","WT","ad_lib",TRUE
+"GSM4551553","WT","WT","ad_lib",TRUE
+"GSM4331292","WT","WT","Unknown",TRUE
+"GSM4339803","WT","WT","Unknown",TRUE
+"GSM4422853","WT","Il17ra_flox","ad_lib",TRUE
+"GSM4422854","WT","Syn_Cre","ad_lib",TRUE
+"GSM4443814","WT","WT","Unknown",TRUE
+"GSM4544743","WT","WT","ad_lib",TRUE
+"GSM4544744","WT","WT","ad_lib",TRUE
+"GSM4544745","WT","WT","ad_lib",TRUE
+"GSM4544746","WT","WT","ad_lib",TRUE
+"GSM4544747","WT","WT","ad_lib",TRUE
+"GSM4544748","WT","WT","ad_lib",TRUE
+"GSM4544749","WT","WT","ad_lib",TRUE
+"GSM4544750","WT","WT","ad_lib",TRUE
+"GSM4274734","WT","WT","ad_lib",TRUE
+"GSM4557211","WT","WT","Unknown",TRUE
+"GSM4557212","WT","Il33_mCherry","Unknown",TRUE
+"GSM4561523","WT","WT","ad_lib",TRUE
+"GSM4561524","AD","5xFAD","ad_lib",TRUE
+"GSM4561525","AD","5xFAD","ad_lib",TRUE
+"GSM4561526","AD","5xFAD","ad_lib",TRUE
+"GSM4609156","WT","WT","PBS",TRUE
+"GSM4609157","WT","WT","PBS",TRUE
+"GSM4609158","WT","WT","PBS",TRUE
+"GSM4609159","WT","WT","PBS",TRUE
+"GSM4635072","WT","WT","Unknown",TRUE
+"GSM4635073","WT","WT","Unknown",TRUE
+"GSM4635074","WT","WT","Unknown",TRUE
+"GSM4635075","WT","WT","Unknown",TRUE
+"GSM4635076","WT","WT","Unknown",TRUE
+"GSM4635077","WT","WT","Unknown",TRUE
+"GSM4635078","WT","WT","Unknown",TRUE
+"GSM4635079","WT","WT","Unknown",TRUE
+"GSM4635080","WT","WT","Unknown",TRUE
+"GSM4635081","WT","WT","Unknown",TRUE
+"GSM5277843","WT","WT","Unknown",TRUE
+"GSM5277844","WT","WT","Unknown",TRUE
+"GSM5277845","WT","WT","Unknown",TRUE
+"GSM4658243","AD","PS2;APP;P301L","ad_lib",TRUE
+"GSM4658245","AD","PS2;APP;P301L","ad_lib",TRUE
+"GSM4658247","AD","PS2;APP;P301L","ad_lib",TRUE
+"GSM4658248","AD","P301L","ad_lib",TRUE
+"GSM4658249","WT","WT","ad_lib",TRUE
+"GSM4658251","WT","WT","ad_lib",TRUE
+"GSM4658252","AD","PS2;APP;P301L;TREM2_KO","ad_lib",TRUE
+"GSM4658253","AD","P301L","ad_lib",TRUE
+"GSM4658254","AD","P301L","ad_lib",TRUE
+"GSM4701118","WT","WT","unknown",TRUE
+"GSM4701119","WT","WT","unknown",TRUE
+"GSM4701120","WT","WT","unknown",TRUE
+"GSM4783646","WT","WT","Unknown",TRUE
+"GSM4783647","WT","WT","Unknown",TRUE
+"GSM4783648","WT","WT","Unknown",TRUE
+"GSM4783652","AD","J20","Unknown",TRUE
+"GSM4792185","WT","WT","unknown",TRUE
+"GSM4792186","WT","WT","unknown",TRUE
+"GSM4792190","WT","Cx3cr1_GFP","unknown",TRUE
+"GSM4792191","WT","Cx3cr1_GFP","unknown",TRUE
+"GSM4792192","WT","Cx3cr1_GFP","unknown",TRUE
+"GSM4792193","WT","Cx3cr1_GFP","unknown",TRUE
+"GSM4792194","WT","Cx3cr1_GFP","unknown",TRUE
+"GSM4792195","WT","Cx3cr1_GFP","unknown",TRUE
+"GSM5808124","WT","Cx3cr1_GFP","unknown",TRUE
+"GSM5808125","WT","Cx3cr1_GFP","unknown",TRUE
+"GSM5808126","WT","Cx3cr1_GFP","unknown",TRUE
+"GSM5808127","WT","Cx3cr1_GFP","unknown",TRUE
+"GSM5808128","WT","Cx3cr1_GFP","unknown",TRUE
+"GSM5808129","WT","Cx3cr1_GFP","unknown",TRUE
+"GSM4800800","WT","WT","Unknown",TRUE
+"GSM4800801","WT","WT","Unknown",TRUE
+"GSM4800802","WT","WT","Unknown",TRUE
+"GSM4800803","WT","WT","Unknown",TRUE
+"GSM4809491","WT","WT","Control",TRUE
+"GSM4809492","WT","WT","Control",TRUE
+"GSM4809499","WT","WT","Control",TRUE
+"GSM4809500","WT","WT","Control",TRUE
+"GSM4809501","WT","WT","Control",TRUE
+"GSM4809502","WT","WT","Control",TRUE
+"GSM4851100","WT","WT","Unknown",TRUE
+"GSM4851101","WT","WT","Unknown",TRUE
+"GSM4851102","WT","Cx3cr1_Cre","Unknown",TRUE
+"GSM4874347","WT","WT","Unknown",TRUE
+"GSM4874348","AD","PS2;APP","Unknown",TRUE
+"GSM4874349","WT","WT","Unknown",TRUE
+"GSM4874350","AD","PS2;APP","Unknown",TRUE
+"GSM4874351","WT","WT","Unknown",TRUE
+"GSM4874352","AD","PS2;APP","Unknown",TRUE
+"GSM4874353","WT","WT","Unknown",TRUE
+"GSM4874354","AD","PS2;APP","Unknown",TRUE
+"GSM4874355","WT","WT","Unknown",TRUE
+"GSM4874356","AD","PS2;APP","Unknown",TRUE
+"GSM4874357","WT","WT","Unknown",TRUE
+"GSM4874358","AD","PS2;APP","Unknown",TRUE
+"GSM4878686","WT","C57BL/6","Vehicle",TRUE
+"GSM4878687","WT","C57BL/6","Vehicle",TRUE
+"GSM4890019","WT","WT","Unknown",TRUE
+"GSM4892160","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","none",TRUE
+"GSM4892161","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","none",TRUE
+"GSM4892162","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","none",TRUE
+"GSM4892163","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","none",TRUE
+"GSM4892164","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","none",TRUE
+"GSM4892165","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","none",TRUE
+"GSM4892172","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","none",TRUE
+"GSM4892173","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","none",TRUE
+"GSM4892174","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","none",TRUE
+"GSM4892175","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","none",TRUE
+"GSM4892176","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","none",TRUE
+"GSM4892177","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","none",TRUE
+"GSM4898650","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","none",TRUE
+"GSM4898652","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","none",TRUE
+"GSM4898655","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","none",TRUE
+"GSM4898657","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","none",TRUE
+"GSM4898659","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","none",TRUE
+"GSM4898662","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","none",TRUE
+"GSM4898678","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","none",TRUE
+"GSM4898681","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","none",TRUE
+"GSM4898683","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","none",TRUE
+"GSM4898686","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","none",TRUE
+"GSM4898688","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","none",TRUE
+"GSM4898690","AD","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","none",TRUE
+"GSM4903740","WT","Cx3cr1_CreERT2;hTREM2_flox","none",TRUE
+"GSM4903741","WT","Cx3cr1_CreERT2;hTREM2_flox","none",TRUE
+"GSM4903742","WT","Cx3cr1_CreERT2;hTREM2_flox","none",TRUE
+"GSM4903743","WT","Cx3cr1_CreERT2;hTREM2_flox","none",TRUE
+"GSM4903748","WT","Cx3cr1_CreERT2;hTREM2_R47H_flox","none",TRUE
+"GSM4903749","WT","Cx3cr1_CreERT2;hTREM2_R47H_flox","none",TRUE
+"GSM4903750","WT","Cx3cr1_CreERT2;hTREM2_R47H_flox","none",TRUE
+"GSM4903751","WT","Cx3cr1_CreERT2;hTREM2_R47H_flox","none",TRUE
+"GSM4932270","WT","Pdgfra_CcreERTM;Rosa26_mGFP","ad_lib",TRUE
+"GSM5012427","WT","APOE3_flox","Control",TRUE
+"GSM5012428","WT","APOE4_flox","Control",TRUE
+"GSM5012429","AD","P301S;Aldh1la1_CreERT2;APOE3_flox","Oil",TRUE
+"GSM5012430","AD","P301S;Aldh1la1_CreERT2;APOE3_flox","Tamoxifen",TRUE
+"GSM5012431","AD","P301S;Aldh1la1_CreERT2;APOE4_flox","Oil",TRUE
+"GSM5012432","AD","P301S;Aldh1la1_CreERT2;APOE4_flox","Tamoxifen",TRUE
+"GSM5018614","WT","WT","Mock",TRUE
+"GSM5033670","WT","WT","none",TRUE
+"GSM5060264","WT","Tg(Ebf2-EGFP)FB58Gsat","Unknown",TRUE
+"GSM5060265","WT","Tg(Ebf2-EGFP)FB58Gsat","Unknown",TRUE
+"GSM5060266","WT","Tg(Ebf2-EGFP)FB58Gsat","Unknown",TRUE
+"GSM5060267","WT","Tg(Ebf2-EGFP)FB58Gsat","Unknown",TRUE
+"GSM5060268","WT","Tg(Ebf2-EGFP)FB58Gsat","Unknown",TRUE
+"GSM5060269","WT","Tg(Ebf2-EGFP)FB58Gsat","Unknown",TRUE
+"GSM5060270","WT","Tg(Ebf2-EGFP)FB58Gsat","Unknown",TRUE
+"GSM5060271","WT","Tg(Ebf2-EGFP)FB58Gsat","Unknown",TRUE
+"GSM5067107","WT","WT","ad_lib",TRUE
+"GSM5067110","AD","P301S","ad_lib",TRUE
+"GSM5090774","WT","WT","Unknown",TRUE
+"GSM5090804","WT","Dlx6a_Cre;Sun1_sfGFP","Unknown",TRUE
+"GSM5090805","WT","Dlx6a_Cre;Sun1_sfGFP","Unknown",TRUE
+"GSM5106143","AD","APOE4_KI","ad_lib",TRUE
+"GSM5106144","WT","APOE3_KI","ad_lib",TRUE
+"GSM5106145","AD","APOE4_KI","ad_lib",TRUE
+"GSM5106146","WT","APOE3_KI","ad_lib",TRUE
+"GSM5106147","WT","APOE3_KI","ad_lib",TRUE
+"GSM5106148","AD","APOE4_KI","ad_lib",TRUE
+"GSM5106149","WT","APOE3_KI","ad_lib",TRUE
+"GSM5106150","AD","APOE4_KI","ad_lib",TRUE
+"GSM5106151","WT","APOE3_KI","ad_lib",TRUE
+"GSM5106152","AD","APOE4_KI","ad_lib",TRUE
+"GSM5106153","WT","APOE3_KI","ad_lib",TRUE
+"GSM5106154","AD","APOE4_KI","ad_lib",TRUE
+"GSM5106155","WT","APOE3_KI","ad_lib",TRUE
+"GSM5106156","AD","APOE4_KI","ad_lib",TRUE
+"GSM5106157","WT","APOE3_KI","ad_lib",TRUE
+"GSM5106158","AD","APOE4_KI","ad_lib",TRUE
+"GSM5106159","WT","APOE3_KI","ad_lib",TRUE
+"GSM5106160","AD","APOE4_KI","ad_lib",TRUE
+"GSM5106161","WT","APOE3_KI","ad_lib",TRUE
+"GSM5106162","AD","APOE4_KI","ad_lib",TRUE
+"GSM5106163","WT","APOE3_KI","ad_lib",TRUE
+"GSM5106164","AD","APOE4_KI","ad_lib",TRUE
+"GSM5106165","WT","APOE3_KI","ad_lib",TRUE
+"GSM5106166","AD","APOE4_KI","ad_lib",TRUE
+"GSM5106167","WT","APOE3_KI","ad_lib",TRUE
+"GSM5106168","AD","APOE4_KI","ad_lib",TRUE
+"GSM5106169","WT","APOE3_KI","ad_lib",TRUE
+"GSM5106170","AD","APOE4_KI","ad_lib",TRUE
+"GSM5106171","WT","APOE3_KI","ad_lib",TRUE
+"GSM5106172","AD","APOE4_KI","ad_lib",TRUE
+"GSM5106173","WT","APOE3_KI","ad_lib",TRUE
+"GSM5106174","AD","APOE4_KI","ad_lib",TRUE
+"GSM5106175","WT","Syn_Cre;APOE3_flox","ad_lib",TRUE
+"GSM5106176","AD","Syn_Cre;APOE4_flox","ad_lib",TRUE
+"GSM5208043","WT","WT","Control",TRUE
+"GSM5208045","WT","WT","Control",TRUE
+"GSM5223073","WT","WT","none",TRUE
+"GSM5223074","WT","WT","none",TRUE
+"GSM5223075","WT","WT","none",TRUE
+"GSM5223076","WT","WT","none",TRUE
+"GSM5224821","WT","WT","Sham",TRUE
+"GSM5224822","WT","WT","Sham",TRUE
+"GSM5239405","WT","WT","Unknown",TRUE
+"GSM5264244","WT","WT","ad_lib",TRUE
+"GSM5264246","AD","APP;PS1_KI","ad_lib",TRUE
+"GSM5264247","WT","WT","ad_lib",TRUE
+"GSM5264249","AD","APP;PS1_KI","ad_lib",TRUE
+"GSM5264250","WT","WT","ad_lib",TRUE
+"GSM5264252","AD","APP;PS1_KI","ad_lib",TRUE
+"GSM5265026","WT","Nestin_Cre","unknown",TRUE
+"GSM5416205","WT","WT","ad_lib",TRUE
+"GSM5416206","WT","WT","ad_lib",TRUE
+"GSM5416207","WT","WT","ad_lib",TRUE
+"GSM5416208","WT","WT","ad_lib",TRUE
+"GSM5454316","WT","WT","Unknown",TRUE
+"GSM5454317","WT","WT","Unknown",TRUE
+"GSM5454318","WT","WT","Unknown",TRUE
+"GSM5454319","WT","WT","Unknown",TRUE
+"GSM5454320","WT","WT","Unknown",TRUE
+"GSM5454321","WT","WT","Unknown",TRUE
+"GSM5454322","WT","WT","Unknown",TRUE
+"GSM5454323","WT","WT","Unknown",TRUE
+"GSM5454324","WT","WT","Unknown",TRUE
+"GSM5454325","WT","WT","Unknown",TRUE
+"GSM5454326","WT","WT","Unknown",TRUE
+"GSM5454327","WT","WT","Unknown",TRUE
+"GSM5454328","WT","WT","Unknown",TRUE
+"GSM5454329","WT","WT","Unknown",TRUE
+"GSM5454330","WT","WT","Unknown",TRUE
+"GSM5454331","WT","WT","Unknown",TRUE
+"GSM5460325","WT","WT","Unknown",TRUE
+"GSM5460327","WT","WT","Unknown",TRUE
+"GSM5460329","WT","WT","Unknown",TRUE
+"GSM5460330","WT","WT","Unknown",TRUE
+"GSM5460333","WT","WT","Unknown",TRUE
+"GSM5460334","WT","WT","Unknown",TRUE
+"GSM5467467","WT","WT","ad_lib",TRUE
+"GSM5467468","WT","WT","ad_lib",TRUE
+"GSM5467469","WT","WT","ad_lib",TRUE
+"GSM5467476","AD","P301S","ad_lib",TRUE
+"GSM5467477","AD","P301S","ad_lib",TRUE
+"GSM5467478","AD","P301S","ad_lib",TRUE
+"GSM5482102","WT","WT","None",TRUE
+"GSM5482103","WT","WT","None",TRUE
+"GSM5504582","WT","WT","none",TRUE
+"GSM5509164","WT","WT","Control",TRUE
+"GSM5509165","WT","WT","Control",TRUE
+"GSM5509166","WT","WT","Control",TRUE
+"GSM5509167","WT","WT","Control",TRUE
+"GSM5509168","AD","hTREM2_R47H_KI","Control",TRUE
+"GSM5509169","AD","hTREM2_R47H_KI","Control",TRUE
+"GSM5509170","AD","hTREM2_R47H_KI","Control",TRUE
+"GSM5509175","AD","P301S;hTREM2_R47H_KI","Control",TRUE
+"GSM5509176","AD","P301S;hTREM2_R47H_KI","Control",TRUE
+"GSM5509177","AD","P301S;hTREM2_R47H_KI","Control",TRUE
+"GSM5509178","AD","P301S;hTREM2_R47H_KI","Control",TRUE
+"GSM5511340","WT","WT","Unknown",TRUE
+"GSM5511341","AD","PS2;APP","Unknown",TRUE
+"GSM5511342","WT","WT","Unknown",TRUE
+"GSM5511343","AD","PS2;APP","Unknown",TRUE
+"GSM5511344","AD","Tau;PS2;APP","Unknown",TRUE
+"GSM5511345","WT","WT","Unknown",TRUE
+"GSM5511346","AD","PS2;APP","Unknown",TRUE
+"GSM5511347","AD","Tau;PS2;APP","Unknown",TRUE
+"GSM5511348","WT","WT","Unknown",TRUE
+"GSM5511349","AD","PS2;APP","Unknown",TRUE
+"GSM5511350","AD","Tau;PS2;APP","Unknown",TRUE
+"GSM5526168","WT","Cx3cr1_CreERT2;Rosa26_tdTomato;NestinTK_eGFP","Tamoxifen",TRUE
+"GSM5526169","WT","Cx3cr1_CreERT2;Rosa26_tdTomato;NestinTK_eGFP","Tamoxifen",TRUE
+"GSM5526170","WT","Cx3cr1_CreERT2;Rosa26_tdTomato;NestinTK_eGFP","Tamoxifen",TRUE
+"GSM5536423","AD","APOE4_KI","Vehicle",TRUE
+"GSM5536424","AD","APOE4_KI","Vehicle",TRUE
+"GSM5536425","AD","APOE4_KI","Vehicle",TRUE
+"GSM5536432","AD","J20;APOE4_KI","Vehicle",TRUE
+"GSM5536433","AD","J20;APOE4_KI","Vehicle",TRUE
+"GSM5536434","AD","J20;APOE4_KI","Vehicle",TRUE
+"GSM5550059","WT","WT","Unknown",TRUE
+"GSM5550060","WT","WT","Unknown",TRUE
+"GSM5550061","WT","WT","Unknown",TRUE
+"GSM5600669","WT","Aldh1l1_CreERT2;Sun1_GFP","Tamoxifen",TRUE
+"GSM6705043","WT","Aldh1l1_CreERT2;Sun1_GFP","Tamoxifen",TRUE
+"GSM6705056","WT","Aldh1l1_CreERT2;Sun1_GFP","Tamoxifen",TRUE
+"GSM6705062","WT","Aldh1l1_CreERT2;Sun1_GFP","Tamoxifen",TRUE
+"GSM5605519","WT","ApoE3_KI","none",TRUE
+"GSM5605520","AD","ApoE4_KI","none",TRUE
+"GSM5605521","AD","ApoE4_KI","none",TRUE
+"GSM5605522","AD","ApoE4_KI","none",TRUE
+"GSM5605523","WT","ApoE3_KI","none",TRUE
+"GSM5605524","WT","ApoE3_KI","none",TRUE
+"GSM5605525","AD","ApoE4_KI","none",TRUE
+"GSM5605526","AD","ApoE4_KI","none",TRUE
+"GSM5605527","WT","ApoE3_KI","none",TRUE
+"GSM5605528","AD","ApoE4_KI","none",TRUE
+"GSM5605529","WT","ApoE3_KI","none",TRUE
+"GSM5605530","AD","ApoE4_KI","none",TRUE
+"GSM5605531","AD","ApoE4_KI","none",TRUE
+"GSM5605532","WT","ApoE3_KI","none",TRUE
+"GSM5605533","WT","ApoE3_KI","none",TRUE
+"GSM5605534","AD","ApoE4_KI","none",TRUE
+"GSM5607464","WT","WT","Unknown",TRUE
+"GSM5607465","WT","WT","Unknown",TRUE
+"GSM5607466","WT","WT","Unknown",TRUE
+"GSM5607467","WT","WT","Unknown",TRUE
+"GSM5607468","WT","WT","Unknown",TRUE
+"GSM5607469","WT","WT","Unknown",TRUE
+"GSM5607470","WT","WT","Unknown",TRUE
+"GSM5607471","WT","WT","Unknown",TRUE
+"GSM5607472","WT","WT","Unknown",TRUE
+"GSM5607473","WT","WT","Unknown",TRUE
+"GSM5629156","WT","Snap25_IRES2_Cre;Ai14_RCL_tdT","Tamoxifen",TRUE
+"GSM5629157","WT","Snap25_IRES2_Cre;Ai14_RCL_tdT","Tamoxifen",TRUE
+"GSM5629158","WT","Snap25_IRES2_Cre;Ai14_RCL_tdT","Tamoxifen",TRUE
+"GSM5629159","WT","Snap25_IRES2_Cre;Ai14_RCL_tdT","Tamoxifen",TRUE
+"GSM5629160","WT","Snap25_IRES2_Cre;Ai14_RCL_tdT","Tamoxifen",TRUE
+"GSM5629161","WT","Snap25_IRES2_Cre;Ai14_RCL_tdT","Tamoxifen",TRUE
+"GSM5629162","WT","Snap25_IRES2_Cre;Ai14_RCL_tdT","Tamoxifen",TRUE
+"GSM5629163","WT","Snap25_IRES2_Cre;Ai14_RCL_tdT","Tamoxifen",TRUE
+"GSM5629164","WT","Snap25_IRES2_Cre;Ai14_RCL_tdT","Tamoxifen",TRUE
+"GSM5629165","WT","Snap25_IRES2_Cre;Ai14_RCL_tdT","Tamoxifen",TRUE
+"GSM5629166","WT","Snap25_IRES2_Cre;Ai14_RCL_tdT+Gad2_IRES_Cre;Ai14_RCL_tdT","Tamoxifen",TRUE
+"GSM5629167","WT","Snap25_IRES2_Cre;Ai14_RCL_tdT","Tamoxifen",TRUE
+"GSM5629168","WT","Snap25_IRES2_Cre;Ai14_RCL_tdT","Tamoxifen",TRUE
+"GSM5629169","WT","Snap25_IRES2_Cre;Ai14_RCL_tdT","Tamoxifen",TRUE
+"GSM5629170","WT","Snap25_IRES2_Cre;Ai14_RCL_tdT","Tamoxifen",TRUE
+"GSM5629171","WT","Snap25_IRES2_Cre;Ai14_RCL_tdT","Tamoxifen",TRUE
+"GSM5629172","WT","Snap25_IRES2_Cre;Ai14_RCL_tdT","Tamoxifen",TRUE
+"GSM5629173","WT","Snap25_IRES2_Cre;Ai14_RCL_tdT","Tamoxifen",TRUE
+"GSM5629174","WT","Snap25_IRES2_Cre;Ai14_RCL_tdT","Tamoxifen",TRUE
+"GSM5667890","WT","WT","Unknown",TRUE
+"GSM5667891","WT","WT","Unknown",TRUE
+"GSM5667892","WT","WT","Unknown",TRUE
+"GSM5667893","WT","WT","Unknown",TRUE
+"GSM5667894","WT","WT","Unknown",TRUE
+"GSM5667895","WT","WT","Unknown",TRUE
+"GSM5667896","WT","WT","Unknown",TRUE
+"GSM5667897","WT","WT","Unknown",TRUE
+"GSM5667898","WT","WT","Unknown",TRUE
+"GSM5667899","WT","WT","Unknown",TRUE
+"GSM5667900","WT","WT","Unknown",TRUE
+"GSM5667901","WT","WT","Unknown",TRUE
+"GSM5704972","WT","WT","p6NST90-hUb-mCherry-Lv13",TRUE
+"GSM5705650","WT","WT","Unknown",TRUE
+"GSM5723101","WT","hGFAP_eGFP","ad_lib",TRUE
+"GSM5723102","WT","hGFAP_eGFP","excercise",TRUE
+"GSM5723103","WT","hGFAP_eGFP","ad_lib",TRUE
+"GSM5726103","WT","Nestin_dVenus","Unknown",TRUE
+"GSM5732194","WT","WT","Control",TRUE
+"GSM5754061","WT","WT","Unknown",TRUE
+"GSM5754062","WT","WT","Unknown",TRUE
+"GSM5754063","WT","WT","Unknown",TRUE
+"GSM5754064","WT","WT","Unknown",TRUE
+"GSM5754065","WT","WT","Unknown",TRUE
+"GSM5754066","WT","WT","Unknown",TRUE
+"GSM5754067","WT","WT","Unknown",TRUE
+"GSM5754068","WT","WT","Unknown",TRUE
+"GSM5754069","WT","WT","Unknown",TRUE
+"GSM5754070","WT","WT","Unknown",TRUE
+"GSM5754071","WT","WT","Unknown",TRUE
+"GSM5754072","WT","WT","Unknown",TRUE
+"GSM5754073","WT","WT","Unknown",TRUE
+"GSM5754074","WT","WT","Unknown",TRUE
+"GSM5754075","WT","WT","Unknown",TRUE
+"GSM5754076","WT","WT","Unknown",TRUE
+"GSM5754077","WT","WT","Unknown",TRUE
+"GSM5754078","WT","WT","Unknown",TRUE
+"GSM5754079","WT","WT","Unknown",TRUE
+"GSM5754080","WT","WT","Unknown",TRUE
+"GSM5754081","WT","WT","Unknown",TRUE
+"GSM5754082","WT","WT","Unknown",TRUE
+"GSM5754083","WT","WT","Unknown",TRUE
+"GSM5754084","WT","WT","Unknown",TRUE
+"GSM5754085","WT","WT","Unknown",TRUE
+"GSM5754086","WT","WT","Unknown",TRUE
+"GSM5754087","WT","WT","Unknown",TRUE
+"GSM5754088","WT","WT","Unknown",TRUE
+"GSM5754089","WT","WT","Unknown",TRUE
+"GSM5754090","WT","WT","Unknown",TRUE
+"GSM5754091","WT","WT","Unknown",TRUE
+"GSM5754092","WT","WT","Unknown",TRUE
+"GSM5754093","WT","WT","Unknown",TRUE
+"GSM5754094","WT","WT","Unknown",TRUE
+"GSM5754095","WT","WT","Unknown",TRUE
+"GSM5900316","WT","Gad2_Cre;R26_LSL_TVA","Rabies",TRUE
+"GSM6190912","WT","Tlx_Cre_PL56","none",TRUE
+"GSM5915111","WT","WT","Unknown",TRUE
+"GSM5915112","WT","WT","Unknown",TRUE
+"GSM5915113","WT","WT","Unknown",TRUE
+"GSM5935857","WT","ikbkb_flox","none",TRUE
+"GSM5935858","WT","ikbkb_flox","none",TRUE
+"GSM5935859","WT","ikbkb_flox","none",TRUE
+"GSM5935860","WT","ikbkb_flox","none",TRUE
+"GSM5935861","AD","ikbkb_flox;P301S","none",TRUE
+"GSM5935862","AD","ikbkb_flox;P301S","none",TRUE
+"GSM5935863","AD","ikbkb_flox;P301S","none",TRUE
+"GSM5936117","WT","WT","Unknown",TRUE
+"GSM5936118","WT","WT","Unknown",TRUE
+"GSM5936119","WT","WT","Unknown",TRUE
+"GSM5936120","WT","WT","Unknown",TRUE
+"GSM5936121","WT","WT","Unknown",TRUE
+"GSM5936122","WT","WT","Unknown",TRUE
+"GSM5936123","WT","WT","Unknown",TRUE
+"GSM5936124","WT","WT","Unknown",TRUE
+"GSM5936125","WT","WT","Unknown",TRUE
+"GSM5936126","WT","WT","Unknown",TRUE
+"GSM5936127","WT","WT","Unknown",TRUE
+"GSM5936128","WT","WT","Unknown",TRUE
+"GSM5936129","WT","WT","Unknown",TRUE
+"GSM5936132","WT","WT","Unknown",TRUE
+"GSM5936133","WT","WT","Unknown",TRUE
+"GSM5936134","WT","WT","Unknown",TRUE
+"GSM5936135","WT","WT","Unknown",TRUE
+"GSM5936136","WT","WT","Unknown",TRUE
+"GSM5936137","WT","WT","Unknown",TRUE
+"GSM5936138","WT","WT","Unknown",TRUE
+"GSM5936139","WT","WT","Unknown",TRUE
+"GSM5936140","WT","WT","Unknown",TRUE
+"GSM5936141","AD","APP;PS1dE9","Unknown",TRUE
+"GSM5936142","AD","APP;PS1dE9","Unknown",TRUE
+"GSM5936143","AD","APP;PS1dE9","Unknown",TRUE
+"GSM5936144","AD","APP;PS1dE9","Unknown",TRUE
+"GSM5936145","AD","APP;PS1dE9","Unknown",TRUE
+"GSM5936146","AD","APP;PS1dE9","Unknown",TRUE
+"GSM5936147","AD","APP;PS1dE9","Unknown",TRUE
+"GSM5936148","AD","APP;PS1dE9","Unknown",TRUE
+"GSM5936149","AD","APP;PS1dE9","Unknown",TRUE
+"GSM5936150","AD","APP;PS1dE9","Unknown",TRUE
+"GSM5954173","WT","WT","none",TRUE
+"GSM5954174","WT","WT","none",TRUE
+"GSM5954175","WT","WT","none",TRUE
+"GSM5954176","WT","WT","none",TRUE
+"GSM5957722","AD","5xFAD","Control",TRUE
+"GSM5957725","WT","WT","Control",TRUE
+"GSM5957726","AD","5xFAD","Control",TRUE
+"GSM5957727","AD","5xFAD","Control",TRUE
+"GSM5957728","WT","WT","Control",TRUE
+"GSM5957729","AD","5xFAD","Control",TRUE
+"GSM5957732","WT","WT","Control",TRUE
+"GSM5957733","WT","WT","Control",TRUE
+"GSM5957734","AD","5xFAD","Control",TRUE
+"GSM5957741","WT","WT","Control",TRUE
+"GSM5957743","AD","5xFAD","Control",TRUE
+"GSM5957747","WT","WT","Control",TRUE
+"GSM5957748","AD","5xFAD","Control",TRUE
+"GSM5957749","WT","WT","Control",TRUE
+"GSM6468343","WT","WT","none",TRUE
+"GSM6468345","WT","WT","none",TRUE
+"GSM6468346","WT","WT","none",TRUE
+"GSM6124717","WT","WT","Unknown",TRUE
+"GSM6124719","WT","WT","Unknown",TRUE
+"GSM6131592","WT","WT","Unknown",TRUE
+"GSM6131593","WT","WT","Unknown",TRUE
+"GSM6131594","WT","WT","Unknown",TRUE
+"GSM6131595","WT","WT","Unknown",TRUE
+"GSM6131596","WT","WT","Unknown",TRUE
+"GSM6131597","WT","WT","Unknown",TRUE
+"GSM6131598","WT","WT","Unknown",TRUE
+"GSM6131599","WT","WT","Unknown",TRUE
+"GSM6131600","WT","WT","Unknown",TRUE
+"GSM6131601","WT","WT","Unknown",TRUE
+"GSM6131602","WT","WT","Unknown",TRUE
+"GSM6131603","WT","WT","Unknown",TRUE
+"GSM6131604","WT","WT","Unknown",TRUE
+"GSM6131605","WT","WT","Unknown",TRUE
+"GSM6131606","WT","WT","Unknown",TRUE
+"GSM6131607","WT","WT","Unknown",TRUE
+"GSM6131608","WT","WT","Unknown",TRUE
+"GSM6131609","WT","WT","Unknown",TRUE
+"GSM6235845","WT","WT","ad_lib",TRUE
+"GSM6235846","WT","WT","ad_lib",TRUE
+"GSM6243490","AD","5xFAD","Unknown",TRUE
+"GSM6243491","AD","5xFAD","Unknown",TRUE
+"GSM6243492","WT","WT","Unknown",TRUE
+"GSM6243493","WT","WT","Unknown",TRUE
+"GSM6251277","WT","WT","Unknown",TRUE
+"GSM6251279","WT","WT","Unknown",TRUE
+"GSM6251281","WT","WT","Unknown",TRUE
+"GSM6251283","WT","WT","Unknown",TRUE
+"GSM6252678","AD","P301S;ApoE4_KI;TREM2_KO","Unknown",TRUE
+"GSM6252679","AD","P301S;ApoE4_KI","Unknown",TRUE
+"GSM6252680","AD","ApoE4_KI","Unknown",TRUE
+"GSM6422992","WT","WT","rAAV-EGFP-BARCODE",TRUE
+"GSM6422993","WT","WT","rAAV-EGFP-BARCODE",TRUE
+"GSM6422994","WT","WT","rAAV-EGFP-BARCODE",TRUE
+"GSM6422995","WT","WT","rAAV-EGFP-BARCODE",TRUE
+"GSM6475204","WT","WT","none",TRUE
+"GSM6475205","WT","WT","none",TRUE
+"GSM6475206","WT","WT","none",TRUE
+"GSM6475207","WT","WT","none",TRUE
+"GSM6475208","WT","WT","none",TRUE
+"GSM6475209","WT","WT","none",TRUE
+"GSM6513450","WT","WT","Control",TRUE
+"GSM6513451","WT","WT","Control",TRUE
+"GSM6528450","WT","WT","ad_lib",TRUE
+"GSM6528451","WT","WT","ad_lib",TRUE
+"GSM6528452","WT","WT","ad_lib",TRUE
+"GSM6528453","WT","WT","ad_lib",TRUE
+"GSM6537880","WT","WT","ad_lib",TRUE
+"GSM6537881","WT","WT","ad_lib",TRUE
+"GSM6537882","WT","WT","ad_lib",TRUE
+"GSM6537883","WT","WT","ad_lib",TRUE
+"GSM6586233","WT","APOE3_KI","Vehicle",TRUE
+"GSM6586235","AD","APOE4_KI","Vehicle",TRUE
+"GSM6586237","WT","P301S;APOE3_KI","Vehicle",TRUE
+"GSM6586239","AD","P301S;APOE4_KI","Vehicle",TRUE
+"GSM6602011","WT","WT","Unknown",TRUE
+"GSM6602012","AD","App_NL-G-F","Unknown",TRUE
+"GSM6602015","WT","WT","Unknown",TRUE
+"GSM6602016","AD","App_NL-G-F","Unknown",TRUE
+"GSM6604364","WT","WT","AAV8-hSyn-FLAG-SIK3(WT)",TRUE
+"GSM6604365","WT","WT","Control",TRUE
+"GSM6615080","WT","WT","ad_lib",TRUE
+"GSM6637182","WT","WT","Unknown",TRUE
+"GSM6637184","WT","WT","Unknown",TRUE
+"GSM6637186","WT","WT","Unknown",TRUE
+"GSM6637188","WT","WT","Unknown",TRUE
+"GSM7528332","WT","WT","Unknown",TRUE
+"GSM7528333","WT","WT","Unknown",TRUE
+"GSM6724131","WT","Lepr_db","ad_lib",TRUE
+"GSM6727705","AD","P301S;APOE4_KI","ad_lib",TRUE
+"GSM6727706","AD","P301S;APOE4_KI","ad_lib",TRUE
+"GSM6727707","AD","P301S;APOE4_KI","ad_lib",TRUE
+"GSM6727708","AD","P301S;APOE4_KI","ad_lib",TRUE
+"GSM6727709","AD","P301S;APOE3_KI","ad_lib",TRUE
+"GSM6727710","AD","P301S;APOE3_KI","ad_lib",TRUE
+"GSM6727711","AD","P301S;APOE3_KI","ad_lib",TRUE
+"GSM6731193","WT","Bace1_flox","Unknown",TRUE
+"GSM6731195","WT","Bace1_flox","Unknown",TRUE
+"GSM6731197","WT","Bace1_flox","Unknown",TRUE
+"GSM6731199","WT","Bace1_flox","Unknown",TRUE
+"GSM6739130","AD","3xTgAD","none",TRUE
+"GSM6739131","AD","3xTgAD","none",TRUE
+"GSM6739132","AD","3xTgAD","none",TRUE
+"GSM6739135","AD","3xTgAD","none",TRUE
+"GSM6739136","WT","B6129","none",TRUE
+"GSM6739137","WT","B6129","none",TRUE
+"GSM6739138","WT","B6129","none",TRUE
+"GSM6739142","WT","B6129","none",TRUE
+"GSM6755758","WT","WT","Unknown",TRUE
+"GSM6755759","WT","WT","Unknown",TRUE
+"GSM6755760","WT","WT","Unknown",TRUE
+"GSM6755761","AD","PS19","Unknown",TRUE
+"GSM6755762","AD","PS19","Unknown",TRUE
+"GSM6755763","AD","PS19","Unknown",TRUE
+"GSM6797788","AD","5xFAD","none",TRUE
+"GSM6824894","WT","Nestin_CreERT2;ROSA_LSL_EYFP","Tamoxifen",TRUE
+"GSM6856030","AD","P301S;APOE3_KI","ad_lib",TRUE
+"GSM6856031","AD","P301S;APOE3_KI","ad_lib",TRUE
+"GSM6856032","AD","P301S;APOE3_KI","ad_lib",TRUE
+"GSM6856033","AD","P301S;APOE4_KI","ad_lib",TRUE
+"GSM6856034","AD","P301S;APOE4_KI","ad_lib",TRUE
+"GSM6856035","AD","P301S;APOE4_KI","ad_lib",TRUE
+"GSM6856036","AD","P301S;APOE4_KI","ad_lib",TRUE
+"GSM6856037","AD","P301S;APOE4_KO;Syn1_Cre","ad_lib",TRUE
+"GSM6856038","AD","P301S;APOE4_KO;Syn1_Cre","ad_lib",TRUE
+"GSM6856039","AD","P301S;APOE4_KO;Syn1_Cre","ad_lib",TRUE
+"GSM6856040","AD","P301S;APOE4_KO;Syn1_Cre","ad_lib",TRUE
+"GSM6893295","WT","WT","ad_lib",TRUE
+"GSM6893296","AD","5XFAD","ad_lib",TRUE
+"GSM6893297","AD","5XFAD","ad_lib",TRUE
+"GSM6893298","AD","5XFAD","ad_lib",TRUE
+"GSM6893299","AD","5XFAD","ad_lib",TRUE
+"GSM6893300","WT","WT","ad_lib",TRUE
+"GSM6893301","AD","5XFAD","ad_lib",TRUE
+"GSM6893302","WT","WT","ad_lib",TRUE
+"GSM6893303","WT","WT","ad_lib",TRUE
+"GSM6893304","WT","WT","ad_lib",TRUE
+"GSM6893305","WT","WT","ad_lib",TRUE
+"GSM6893306","WT","WT","ad_lib",TRUE
+"GSM6893307","AD","5XFAD","ad_lib",TRUE
+"GSM6893308","AD","5XFAD","ad_lib",TRUE
+"GSM6893309","WT","WT","ad_lib",TRUE
+"GSM6893310","AD","5XFAD","ad_lib",TRUE
+"GSM6893311","WT","WT","ad_lib",TRUE
+"GSM6893312","WT","WT","ad_lib",TRUE
+"GSM6893313","AD","5XFAD","ad_lib",TRUE
+"GSM6893314","WT","WT","ad_lib",TRUE
+"GSM6893315","AD","5XFAD","ad_lib",TRUE
+"GSM6893316","WT","WT","ad_lib",TRUE
+"GSM6893317","WT","WT","ad_lib",TRUE
+"GSM6893318","AD","5XFAD","ad_lib",TRUE
+"GSM6893319","AD","5XFAD","ad_lib",TRUE
+"GSM6893320","AD","5XFAD","ad_lib",TRUE
+"GSM6893321","WT","WT","ad_lib",TRUE
+"GSM6893322","WT","WT","ad_lib",TRUE
+"GSM6893323","WT","WT","ad_lib",TRUE
+"GSM6893324","AD","5XFAD","ad_lib",TRUE
+"GSM6893325","WT","WT","ad_lib",TRUE
+"GSM6893326","WT","WT","ad_lib",TRUE
+"GSM6893327","WT","WT","ad_lib",TRUE
+"GSM6893328","AD","5XFAD","ad_lib",TRUE
+"GSM6893329","AD","5XFAD","ad_lib",TRUE
+"GSM6893330","AD","5XFAD","ad_lib",TRUE
+"GSM6893331","WT","WT","ad_lib",TRUE
+"GSM6893332","AD","5XFAD","ad_lib",TRUE
+"GSM6893333","WT","WT","ad_lib",TRUE
+"GSM6893334","WT","WT","ad_lib",TRUE
+"GSM6893335","AD","5XFAD","ad_lib",TRUE
+"GSM6893336","AD","5XFAD","ad_lib",TRUE
+"GSM6893337","WT","WT","ad_lib",TRUE
+"GSM6893338","WT","5XFAD","ad_lib",TRUE
+"GSM6893339","WT","WT","ad_lib",TRUE
+"GSM6893340","AD","5XFAD","ad_lib",TRUE
+"GSM6893341","WT","WT","ad_lib",TRUE
+"GSM6893342","WT","WT","ad_lib",TRUE
+"GSM6893343","AD","5XFAD","ad_lib",TRUE
+"GSM6893344","AD","5XFAD","ad_lib",TRUE
+"GSM6893345","WT","WT","ad_lib",TRUE
+"GSM6893346","WT","WT","ad_lib",TRUE
+"GSM6893347","AD","5XFAD","ad_lib",TRUE
+"GSM6893348","AD","5XFAD","ad_lib",TRUE
+"GSM6893349","AD","5XFAD","ad_lib",TRUE
+"GSM6893350","WT","WT","ad_lib",TRUE
+"GSM6910754","WT","WT","Unknown",TRUE
+"GSM6910755","WT","WT","Unknown",TRUE
+"GSM6910756","WT","WT","Unknown",TRUE
+"GSM6910757","WT","WT","Unknown",TRUE
+"GSM6910758","WT","WT","Unknown",TRUE
+"GSM6910759","WT","WT","Unknown",TRUE
+"GSM6910760","WT","WT","Unknown",TRUE
+"GSM6910761","WT","WT","Unknown",TRUE
+"GSM6910762","WT","WT","Unknown",TRUE
+"GSM6910763","WT","WT","Unknown",TRUE
+"GSM6910764","WT","WT","Unknown",TRUE
+"GSM6910765","WT","WT","Unknown",TRUE
+"GSM6910766","WT","WT","Unknown",TRUE
+"GSM6910767","AD","5xFAD","Unknown",TRUE
+"GSM6910768","AD","5xFAD","Unknown",TRUE
+"GSM6910769","AD","5xFAD","Unknown",TRUE
+"GSM6910770","AD","5xFAD","Unknown",TRUE
+"GSM6910771","AD","5xFAD","Unknown",TRUE
+"GSM6910772","AD","5xFAD","Unknown",TRUE
+"GSM6910773","AD","5xFAD","Unknown",TRUE
+"GSM6910774","AD","5xFAD","Unknown",TRUE
+"GSM6910775","AD","5xFAD","Unknown",TRUE
+"GSM6910776","AD","5xFAD","Unknown",TRUE
+"GSM6910777","AD","5xFAD","Unknown",TRUE
+"GSM6910778","AD","5xFAD","Unknown",TRUE
+"GSM6910779","AD","5xFAD","Unknown",TRUE
+"GSM6910780","AD","5xFAD","Unknown",TRUE
+"GSM6910781","WT","WT","Unknown",TRUE
+"GSM6910782","WT","WT","Unknown",TRUE
+"GSM6910783","WT","WT","Unknown",TRUE
+"GSM6910784","WT","WT","Unknown",TRUE
+"GSM6910785","WT","WT","Unknown",TRUE
+"GSM6910786","WT","WT","Unknown",TRUE
+"GSM6910787","WT","WT","Unknown",TRUE
+"GSM6910788","WT","WT","Unknown",TRUE
+"GSM6910789","WT","WT","Unknown",TRUE
+"GSM6910790","WT","WT","Unknown",TRUE
+"GSM6910791","WT","WT","Unknown",TRUE
+"GSM6910792","WT","WT","Unknown",TRUE
+"GSM6910793","WT","WT","Unknown",TRUE
+"GSM6910794","WT","WT","Unknown",TRUE
+"GSM6910795","AD","5xFAD","Unknown",TRUE
+"GSM6910796","AD","5xFAD","Unknown",TRUE
+"GSM6910797","AD","5xFAD","Unknown",TRUE
+"GSM6910798","AD","5xFAD","Unknown",TRUE
+"GSM6910799","AD","5xFAD","Unknown",TRUE
+"GSM6910800","AD","5xFAD","Unknown",TRUE
+"GSM6910801","AD","5xFAD","Unknown",TRUE
+"GSM6910802","AD","5xFAD","Unknown",TRUE
+"GSM6910803","AD","5xFAD","Unknown",TRUE
+"GSM6910804","AD","5xFAD","Unknown",TRUE
+"GSM6910805","AD","5xFAD","Unknown",TRUE
+"GSM6910806","AD","5xFAD","Unknown",TRUE
+"GSM6932274","WT","WT","Group house",TRUE
+"GSM6932275","WT","WT","Single house",TRUE
+"GSM7031398","WT","WT","Unknown",TRUE
+"GSM7031399","WT","WT","Unknown",TRUE
+"GSM7031400","WT","WT","Unknown",TRUE
+"GSM7031401","WT","WT","Unknown",TRUE
+"GSM7048544","WT","WT","saline",TRUE
+"GSM7048545","WT","WT","saline",TRUE
+"GSM7048546","WT","WT","saline",TRUE
+"GSM7048550","WT","WT","saline",TRUE
+"GSM7048551","WT","WT","saline",TRUE
+"GSM7048552","WT","WT","saline",TRUE
+"GSM7048556","WT","WT","saline",TRUE
+"GSM7048557","WT","WT","saline",TRUE
+"GSM7048558","WT","WT","saline",TRUE
+"GSM7048559","WT","WT","saline",TRUE
+"GSM7048562","WT","WT","saline",TRUE
+"GSM7048566","WT","WT","saline",TRUE
+"GSM7048918","WT","WT","Unknown",TRUE
+"GSM7048919","WT","WT","Unknown",TRUE
+"GSM7048920","WT","WT","Unknown",TRUE
+"GSM7048921","WT","WT","Unknown",TRUE
+"GSM7048922","WT","WT","Unknown",TRUE
+"GSM7048923","WT","WT","Unknown",TRUE
+"GSM7048924","WT","WT","Unknown",TRUE
+"GSM7048925","WT","WT","Unknown",TRUE
+"GSM7048926","WT","WT","Unknown",TRUE
+"GSM7048927","WT","WT","Unknown",TRUE
+"GSM7048928","WT","WT","Unknown",TRUE
+"GSM7048929","WT","WT","Unknown",TRUE
+"GSM7048930","WT","WT","Unknown",TRUE
+"GSM7050275","WT","WT","none",TRUE
+"GSM7050276","WT","WT","none",TRUE
+"GSM7050277","WT","WT","none",TRUE
+"GSM7050665","WT","WT","none",TRUE
+"GSM7074195","WT","WT","ad_lib",TRUE
+"GSM7074196","WT","WT","ad_lib",TRUE
+"GSM7074201","AD","P301S","ad_lib",TRUE
+"GSM7074202","AD","P301S","ad_lib",TRUE
+"GSM7074203","AD","P301S","ad_lib",TRUE
+"GSM7074204","AD","P301S","ad_lib",TRUE
+"GSM7074205","AD","P301S","ad_lib",TRUE
+"GSM7074209","WT","WT","ad_lib",TRUE
+"GSM7074210","WT","WT","ad_lib",TRUE
+"GSM7074211","AD","P301S","ad_lib",TRUE
+"GSM7074212","AD","P301S","ad_lib",TRUE
+"GSM7074214","WT","WT","ad_lib",TRUE
+"GSM7074215","AD","P301S","ad_lib",TRUE
+"GSM7074218","AD","P301S","ad_lib",TRUE
+"GSM7074219","WT","WT","Vehicle",TRUE
+"GSM7074220","WT","WT","Vehicle",TRUE
+"GSM7074221","WT","WT","Vehicle",TRUE
+"GSM7074222","WT","WT","Vehicle",TRUE
+"GSM7074239","WT","WT","Control",TRUE
+"GSM7074240","WT","WT","Control",TRUE
+"GSM7074241","WT","WT","Control",TRUE
+"GSM7074242","WT","WT","Control",TRUE
+"GSM7074247","AD","P301S","Control",TRUE
+"GSM7074248","AD","P301S","Control",TRUE
+"GSM7074249","AD","P301S","Control",TRUE
+"GSM7074250","AD","P301S","Control",TRUE
+"GSM7096192","WT","D1R_Cre;R26_eGFP_flox","ad_lib",TRUE
+"GSM7096193","WT","D1R_Cre;R26_eGFP_flox","ad_lib",TRUE
+"GSM7096194","WT","D1R_Cre;R26_eGFP_flox","ad_lib",TRUE
+"GSM7096195","WT","D1R_Cre;R26_eGFP_flox","ad_lib",TRUE
+"GSM7096196","WT","D2R_Cre;R26_eGFP_flox","ad_lib",TRUE
+"GSM7096197","WT","D2R_Cre;R26_eGFP_flox","ad_lib",TRUE
+"GSM7096198","WT","D2R_Cre;R26_eGFP_flox","ad_lib",TRUE
+"GSM7096199","WT","D2R_Cre;R26_eGFP_flox","ad_lib",TRUE
+"GSM7157739","WT","WT","Sham",TRUE
+"GSM7157740","WT","WT","Sham",TRUE
+"GSM7224031","WT","Unknown","PBS",TRUE
+"GSM7224032","WT","Unknown","PBS",TRUE
+"GSM7224033","WT","Unknown","PBS",TRUE
+"GSM7224034","WT","Unknown","PBS",TRUE
+"GSM7333219","WT","Padi4_flox","sham operation",TRUE
+"GSM7372105","WT","WT","Unknown",TRUE
+"GSM7426316","WT","WT","ad_lib",TRUE
+"GSM7426317","WT","WT","ad_lib",TRUE
+"GSM7426318","WT","WT","ad_lib",TRUE
+"GSM7426319","WT","WT","ad_lib",TRUE
+"GSM7434367","WT","WT","none",TRUE
+"GSM7434368","WT","WT","none",TRUE
+"GSM7434370","WT","WT","none",TRUE
+"GSM7434373","WT","WT","none",TRUE
+"GSM7434374","WT","WT","none",TRUE
+"GSM7434375","WT","WT","none",TRUE
+"GSM7434376","WT","WT","none",TRUE
+"GSM7434377","WT","WT","none",TRUE
+"GSM7461484","WT","WT","Control",TRUE
+"GSM7461485","WT","WT","Control",TRUE
+"GSM7461486","WT","WT","Control",TRUE
+"GSM7461487","WT","WT","Control",TRUE
+"GSM7461488","WT","WT","Exercise",TRUE
+"GSM7461489","WT","WT","Exercise",TRUE
+"GSM7461490","WT","WT","Exercise",TRUE
+"GSM7461491","WT","WT","Exercise",TRUE
+"GSM7503688","WT","WT","Unknown",TRUE
+"GSM7503689","WT","WT","Unknown",TRUE
+"GSM7503690","WT","WT","Unknown",TRUE
+"GSM7503691","WT","WT","Unknown",TRUE
+"GSM7655989","WT","WT","ad_lib",TRUE
+"GSM7655990","WT","WT","Exercise",TRUE
+"GSM7655991","AD","APPNL-G-F","ad_lib",TRUE
+"GSM7655992","AD","APPNL-G-F","Exercise",TRUE
+"GSM7665862","WT","WT","ad_lib",TRUE
+"GSM7665864","WT","WT","ad_lib",TRUE
+"GSM7665866","WT","WT","ad_lib",TRUE
+"GSM7665868","WT","WT","ad_lib",TRUE
+"GSM7665870","WT","WT","ad_lib",TRUE
+"GSM7665872","WT","WT","ad_lib",TRUE
+"GSM7665874","WT","WT","ad_lib",TRUE
+"GSM7665876","WT","WT","ad_lib",TRUE
+"GSM7665878","WT","WT","ad_lib",TRUE
+"GSM7665888","WT","WT","ad_lib",TRUE
+"GSM7665880","WT","WT","ad_lib",TRUE
+"GSM7665882","WT","WT","ad_lib",TRUE
+"GSM7665884","WT","WT","ad_lib",TRUE
+"GSM7665885","WT","WT","ad_lib",TRUE
+"GSM7665886","WT","WT","ad_lib",TRUE
+"GSM7665887","WT","WT","ad_lib",TRUE
+"GSM7665890","WT","WT","ad_lib",TRUE
+"GSM7665892","WT","WT","ad_lib",TRUE
+"GSM7665894","WT","WT","ad_lib",TRUE
+"GSM7665896","WT","WT","ad_lib",TRUE
+"GSM7665898","WT","WT","ad_lib",TRUE
+"GSM7665900","WT","WT","ad_lib",TRUE
+"GSM7665902","WT","WT","ad_lib",TRUE
+"GSM7665904","WT","WT","ad_lib",TRUE
+"GSM7665906","WT","WT","ad_lib",TRUE
+"GSM7665913","WT","WT","ad_lib",TRUE
+"GSM7665915","WT","WT","ad_lib",TRUE
+"GSM7665917","WT","WT","ad_lib",TRUE
+"GSM7665919","WT","WT","ad_lib",TRUE
+"GSM7665921","WT","WT","ad_lib",TRUE
+"GSM7665923","WT","WT","ad_lib",TRUE
+"GSM7665925","WT","WT","ad_lib",TRUE
+"GSM7665927","WT","WT","ad_lib",TRUE
+"GSM7665929","WT","WT","ad_lib",TRUE
+"GSM7697241","WT","Map1k2_flox;Map2k2_flox","none",TRUE
+"GSM7707556","AD","5XFAD","unknown",TRUE
+"GSM7707558","AD","5XFAD","unknown",TRUE
+"GSM7707561","AD","5XFAD","unknown",TRUE
+"GSM7707562","AD","5XFAD","unknown",TRUE
+"GSM7713226","WT","WT","LFP_measurement;FIT",TRUE
+"GSM7713227","WT","WT","LFP_measurement;FIT",TRUE
+"GSM7713228","WT","WT","LFP_measurement;FIT",TRUE
+"GSM7713229","WT","WT","LFP_measurement;FIT",TRUE
+"GSM7713230","WT","WT","LFP_measurement;FIT",TRUE
+"GSM7713231","WT","WT","LFP_measurement;FIT",TRUE
+"GSM7713232","WT","WT","LFP_measurement;FIT",TRUE
+"GSM7713233","WT","WT","LFP_measurement;FIT",TRUE
+"GSM7713234","WT","WT","LFP_measurement;FIT",TRUE
+"GSM7713235","WT","WT","LFP_measurement;FIT",TRUE
+"GSM7713236","WT","WT","LFP_measurement;FIT",TRUE
+"GSM7713237","WT","WT","LFP_measurement;FIT",TRUE
+"GSM7730873","AD","APP;ApoE3_KI;Cx3cr1_CreERT2","Control",TRUE
+"GSM7730874","AD","APP;ApoE3_KI;Cx3cr1_CreERT2","Control",TRUE
+"GSM7730875","AD","APP;ApoE3_KI;Cx3cr1_CreERT2","Tamoxifen",TRUE
+"GSM7730876","AD","APP;ApoE3_KI;Cx3cr1_CreERT2","Tamoxifen",TRUE
+"GSM7730877","AD","APP;ApoE3_KI;Cx3cr1_CreERT2","Control",TRUE
+"GSM7730878","AD","APP;ApoE3_KI;Cx3cr1_CreERT2","Control",TRUE
+"GSM7730879","AD","APP;ApoE3_KI;Cx3cr1_CreERT2","Tamoxifen",TRUE
+"GSM7730880","AD","APP;ApoE3_KI;Cx3cr1_CreERT2","Tamoxifen",TRUE
+"GSM7730881","AD","APP;ApoE3_KI;Cx3cr1_CreERT2","Control",TRUE
+"GSM7730882","AD","APP;ApoE4_KI;Cx3cr1_CreERT2","Control",TRUE
+"GSM7730883","AD","APP;ApoE4_KI;Cx3cr1_CreERT2","Control",TRUE
+"GSM7730884","AD","APP;ApoE4_KI;Cx3cr1_CreERT2","Control",TRUE
+"GSM7730885","AD","APP;ApoE4_KI;Cx3cr1_CreERT2","Control",TRUE
+"GSM7730886","AD","APP;ApoE4_KI;Cx3cr1_CreERT2","Control",TRUE
+"GSM7730887","AD","APP;ApoE4_KI;Cx3cr1_CreERT2","Control",TRUE
+"GSM7730888","AD","APP;ApoE3_KI;Cx3cr1_CreERT2","Control",TRUE
+"GSM7730889","AD","APP;ApoE3_KI;Cx3cr1_CreERT2","Tamoxifen",TRUE
+"GSM7730890","AD","APP;ApoE4_KI;Cx3cr1_CreERT2","Tamoxifen",TRUE
+"GSM7730891","AD","APP;ApoE4_KI;Cx3cr1_CreERT2","Tamoxifen",TRUE
+"GSM7730892","AD","APP;ApoE4_KI;Cx3cr1_CreERT2","Tamoxifen",TRUE
+"GSM7730893","AD","APP;ApoE4_KI;Cx3cr1_CreERT2","Tamoxifen",TRUE
+"GSM7730894","AD","APP;ApoE4_KI;Cx3cr1_CreERT2","Tamoxifen",TRUE
+"GSM7730895","AD","APP;ApoE4_KI;Cx3cr1_CreERT2","Tamoxifen",TRUE
+"GSM7730896","AD","APP;ApoE3_KI;Cx3cr1_CreERT2","Tamoxifen",TRUE
+"GSM7749729","AD","P301S;APOE3_KI","Vehicle",TRUE
+"GSM7749730","AD","P301S;APOE3_KI","Vehicle",TRUE
+"GSM7749731","AD","P301S;APOE3_KI","Vehicle",TRUE
+"GSM7749732","AD","P301S;APOE3_KI","Vehicle",TRUE
+"GSM7749736","AD","P301S;APOE4_KI","Vehicle",TRUE
+"GSM7749737","AD","P301S;APOE4_KI","Vehicle",TRUE
+"GSM7749738","AD","P301S;APOE4_KI","Vehicle",TRUE
+"GSM7749739","AD","P301S;APOE4_KI","Vehicle",TRUE
+"GSM7766590","WT","WT","ad_lib",TRUE
+"GSM7817739","WT","B6N","none",TRUE
+"GSM7817740","WT","B6N","none",TRUE
+"GSM7817741","WT","B6N","none",TRUE
+"GSM7847823","WT","WT","Control",TRUE
+"GSM7847824","AD","APP;PS1_KI","Control",TRUE
+"GSM7847827","AD","APP;PS1_KI","Control",TRUE
+"GSM7847829","WT","WT","Control",TRUE
+"GSM7847830","WT","WT","Control",TRUE
+"GSM7847831","WT","WT","Control",TRUE
+"GSM7847834","AD","APP;PS1_KI","Control",TRUE
+"GSM7847836","WT","APP;PS1_KI","Control",TRUE
+"GSM7847842","WT","WT","Control",TRUE
+"GSM7841383","WT","WT","Unknown",TRUE
+"GSM7841384","WT","WT","Unknown",TRUE
+"GSM7841385","WT","WT","Unknown",TRUE
+"GSM7841386","WT","WT","Unknown",TRUE
+"GSM7893462","WT","WT","AAV_retrograde",TRUE
+"GSM7893463","WT","WT","AAV_retrograde",TRUE
+"GSM7893464","WT","WT","AAV_retrograde",TRUE
+"GSM7893465","WT","WT","AAV_retrograde",TRUE
+"GSM7893466","WT","WT","AAV_retrograde",TRUE
+"GSM7893467","WT","WT","AAV_retrograde",TRUE
+"GSM7893478","WT","WT","AAV_retrograde",TRUE
+"GSM7893479","WT","WT","AAV_retrograde",TRUE
+"GSM7893480","WT","WT","AAV_retrograde",TRUE
+"GSM7893481","WT","WT","AAV_retrograde",TRUE
+"GSM7904794","WT","APOE3_KI","ad_lib",TRUE
+"GSM7904795","AD","APOE4_KI","ad_lib",TRUE
+"GSM7932612","WT","Matn4m_EGFP","ad_lib",TRUE
+"GSM7932613","WT","Matn4m_EGFP","ad_lib",TRUE
+"GSM7932614","WT","Matn4m_EGFP","ad_lib",TRUE
+"GSM7932615","WT","Matn4m_EGFP","ad_lib",TRUE
+"GSM7932616","WT","Matn4m_EGFP","ad_lib",TRUE
+"GSM7932617","WT","Matn4m_EGFP","ad_lib",TRUE
+"GSM7932618","WT","Matn4m_EGFP","ad_lib",TRUE
+"GSM7932619","WT","Matn4m_EGFP","ad_lib",TRUE
+"GSM7932620","WT","Matn4m_EGFP","ad_lib",TRUE
+"GSM7932621","WT","Matn4m_EGFP","ad_lib",TRUE
+"GSM7932622","WT","Matn4m_EGFP","ad_lib",TRUE
+"GSM7932623","WT","Matn4m_EGFP","ad_lib",TRUE
+"GSM7932624","WT","Matn4m_EGFP","ad_lib",TRUE
+"GSM7932625","WT","Matn4m_EGFP","ad_lib",TRUE
+"GSM7932626","WT","Matn4m_EGFP","ad_lib",TRUE
+"GSM7932627","WT","Matn4m_EGFP","ad_lib",TRUE
+"GSM7932628","WT","Matn4m_EGFP","ad_lib",TRUE
+"GSM7932629","WT","Matn4m_EGFP","ad_lib",TRUE
+"GSM7932630","WT","Matn4m_EGFP","ad_lib",TRUE
+"GSM7932631","WT","Matn4m_EGFP","ad_lib",TRUE
+"GSM7982530","WT","NG2_CreERT2;Ai14_flox","Naive;Tamoxifen",TRUE
+"GSM7982533","WT","Tbx18_CreERT2;Ai14_flox","Naive;Tamoxifen",TRUE
+"GSM8008765","WT","WT","ad_lib",TRUE
+"GSM8008766","WT","WT","ad_lib",TRUE
+"GSM8008767","WT","WT","ad_lib",TRUE
+"GSM8024487","WT","Aldh1l1_CreERT1","Tamoxifen",TRUE
+"GSM8033395","WT","APOE3_KI","ad_lib",TRUE
+"GSM8033396","WT","APOE3_KI","ad_lib",TRUE
+"GSM8033397","WT","APOE3_KI","ad_lib",TRUE
+"GSM8033398","WT","APOE3_KI","ad_lib",TRUE
+"GSM8033399","WT","APOE3_KI","ad_lib",TRUE
+"GSM8033400","WT","APOE3_KI","ad_lib",TRUE
+"GSM8033401","WT","APOE3_KI","ad_lib",TRUE
+"GSM8033402","WT","APOE3_KI","ad_lib",TRUE
+"GSM8033403","WT","APOE3_KI","ad_lib",TRUE
+"GSM8033404","AD","APOE4_KI","ad_lib",TRUE
+"GSM8033405","AD","APOE4_KI","ad_lib",TRUE
+"GSM8033406","AD","APOE4_KI","ad_lib",TRUE
+"GSM8033407","AD","APOE4_KI","ad_lib",TRUE
+"GSM8033408","AD","APOE4_KI","ad_lib",TRUE
+"GSM8033409","AD","APOE4_KI","ad_lib",TRUE
+"GSM8033410","AD","APOE4_KI","ad_lib",TRUE
+"GSM8033411","AD","APOE4_KI","ad_lib",TRUE
+"GSM8033412","AD","APOE4_KI","ad_lib",TRUE
+"GSM8072107","WT","WT","none",TRUE
+"GSM8072108","WT","WT","none",TRUE
+"GSM8072110","WT","WT","none",TRUE
+"GSM8072111","WT","WT","none",TRUE
+"GSM8086289","WT","WT","Control",TRUE
+"GSM8086290","WT","WT","Control",TRUE
+"GSM8086291","WT","WT","Control",TRUE
+"GSM8086292","WT","WT","Control",TRUE
+"GSM8128512","WT","Nestin_EGFP","Unknown",TRUE
+"GSM8128513","WT","Nestin_EGFP","Unknown",TRUE
+"GSM8128514","WT","Nestin_EGFP","Unknown",TRUE
+"GSM8144093","WT","Sepw1_Cre","monosynaptic rabies tracing",TRUE
+"GSM8144094","WT","Sepw1_Cre","monosynaptic rabies tracing",TRUE
+"GSM8144095","WT","Sepw1_Cre","monosynaptic rabies tracing",TRUE
+"GSM8144096","WT","Sepw1_Cre","monosynaptic rabies tracing",TRUE
+"GSM8144097","WT","Scnn1a_Cre","monosynaptic rabies tracing",TRUE
+"GSM8144098","WT","Scnn1a_Cre","monosynaptic rabies tracing",TRUE
+"GSM8144099","WT","Scnn1a_Cre","monosynaptic rabies tracing",TRUE
+"GSM8144100","WT","Scnn1a_Cre","monosynaptic rabies tracing",TRUE
+"GSM8144101","WT","Tlx3_Cre","monosynaptic rabies tracing",TRUE
+"GSM8144102","WT","Tlx3_Cre","monosynaptic rabies tracing",TRUE
+"GSM8144103","WT","Tlx3_Cre","monosynaptic rabies tracing",TRUE
+"GSM8144104","WT","Tlx3_Cre","monosynaptic rabies tracing",TRUE
+"GSM8144105","WT","Npr3_Cre","monosynaptic rabies tracing",TRUE
+"GSM8144106","WT","Npr3_Cre","monosynaptic rabies tracing",TRUE
+"GSM8144107","WT","Npr3_Cre","monosynaptic rabies tracing",TRUE
+"GSM8144108","WT","Npr3_Cre","monosynaptic rabies tracing",TRUE
+"GSM8144109","WT","Npr3_Cre","monosynaptic rabies tracing",TRUE
+"GSM8144110","WT","Ntsr1_Cre","monosynaptic rabies tracing",TRUE
+"GSM8144111","WT","Ntsr1_Cre","monosynaptic rabies tracing",TRUE
+"GSM8144112","WT","Ntsr1_Cre","monosynaptic rabies tracing",TRUE
+"GSM8144113","WT","Ntsr1_Cre","monosynaptic rabies tracing",TRUE
+"GSM8144478","WT","WT","Unknown",TRUE
+"GSM8144479","WT","WT","Unknown",TRUE
+"GSM8144480","WT","WT","Unknown",TRUE
+"GSM8196538","AD","5xFAD;Cx3cr1_CreErt2;Eif2s1A;Tg(Eif2s1);Eef1a1_LSL_eGFPL10a","Tamoxifen",TRUE
+"GSM8239678","WT","WT","Sham",TRUE
+"GSM8239680","WT","WT","Sham",TRUE
+"GSM8239682","WT","WT","Sham",TRUE
+"GSM8239684","AD","5xFAD","Sham",TRUE
+"GSM8239686","AD","5xFAD","Sham",TRUE
+"GSM8275372","AD","5xFAD","Unknown",TRUE
+"GSM8275373","AD","5xFAD","Unknown",TRUE
+"GSM8281758","WT","WT","Control",TRUE
+"GSM8281759","WT","WT","Control",TRUE
+"GSM8281760","WT","WT","Control",TRUE
+"GSM8316309","WT","WT","Control",TRUE
+"GSM8316310","WT","WT","Control",TRUE
+"GSM8316311","WT","WT","Control",TRUE
+"GSM8316312","WT","WT","Control",TRUE
+"GSM8316313","WT","WT","Control",TRUE
+"GSM8316314","WT","WT","Control",TRUE
+"GSM8316790","WT","WT","Social",TRUE
+"GSM8316791","WT","WT","Control",TRUE
+"GSM8316792","WT","WT","Social",TRUE
+"GSM8316793","WT","WT","Control",TRUE
+"GSM8316794","WT","WT","Control",TRUE
+"GSM8316795","WT","WT","Social",TRUE
+"GSM8316796","WT","WT","Control",TRUE
+"GSM8316797","WT","WT","Social",TRUE
+"GSM8316798","WT","WT","Control",TRUE
+"GSM8316799","WT","WT","Social",TRUE
+"GSM8316800","WT","WT","Control",TRUE
+"GSM8316801","WT","WT","Social",TRUE
+"GSM8316802","WT","WT","Social",TRUE
+"GSM8316803","WT","WT","Social",TRUE
+"GSM8335420","WT","WT","ad_lib",TRUE
+"GSM8335421","WT","WT","ad_lib",TRUE
+"GSM8335422","WT","WT","ad_lib",TRUE
+"GSM8335710","WT","WT","Unknown",TRUE
+"GSM8335711","WT","WT","Unknown",TRUE
+"GSM8335712","WT","WT","Unknown",TRUE
+"GSM8335713","WT","WT","Unknown",TRUE
+"GSM8335714","WT","WT","Unknown",TRUE
+"GSM8335715","WT","WT","Unknown",TRUE
+"GSM8341613","AD","AppNL-G-F;MAPT_KI","Control",TRUE
+"GSM8341772","AD","AppNL-G-F;MAPT_KI","Control",TRUE
+"GSM8341775","AD","AppNL-G-F;MAPT_KI","Control",TRUE
+"GSM8384872","WT","WT","No injury control",TRUE
+"GSM8384873","WT","WT","No injury control",TRUE
+"GSM8384874","WT","WT","No injury control",TRUE
+"GSM8384875","WT","WT","No injury control",TRUE
+"GSM8409498","WT","Dlx5/6_Cre;Sun1_eGFP","Unknown",TRUE
+"GSM8412961","WT","WT","Ctrl",TRUE
+"GSM8412963","WT","WT","Ctrl",TRUE
+"GSM8412966","WT","WT","Ctrl",TRUE
+"GSM8412968","WT","WT","Ctrl",TRUE
+"GSM8436612","WT","WT","Unknown",TRUE
+"GSM8436613","WT","WT","Unknown",TRUE
+"GSM8436614","WT","WT","Unknown",TRUE
+"GSM8436615","WT","WT","Unknown",TRUE
+"GSM8447102","WT","WT","Control",TRUE
+"GSM8452705","WT","MAP2K1_flox;MAP2K2_flox","Unknown",TRUE
+"GSM8541677","WT","WT","Na√Øve",TRUE
+"GSM8541678","WT","WT","Na√Øve",TRUE
+"GSM8541679","WT","WT","Na√Øve",TRUE
+"GSM8541680","WT","WT","Na√Øve",TRUE
+"GSM8541681","WT","WT","Na√Øve",TRUE
+"GSM8541682","WT","WT","Na√Øve",TRUE
+"GSM8541683","WT","WT","Na√Øve",TRUE
+"GSM8541684","WT","WT","Na√Øve",TRUE
+"GSM8541685","WT","WT","Na√Øve",TRUE
+"GSM8541686","WT","WT","Na√Øve",TRUE
+"GSM8541687","WT","WT","Na√Øve",TRUE
+"GSM8541688","WT","WT","Na√Øve",TRUE
+"GSM8541689","WT","WT","Na√Øve",TRUE
+"GSM8541690","WT","WT","Na√Øve",TRUE
+"GSM8541691","WT","WT","Na√Øve",TRUE
+"GSM8551859","WT","WT","Saline",TRUE
+"GSM8551861","WT","WT","Saline",TRUE
+"GSM8609230","WT","WT","Saline;sub-threshold SOR",TRUE
+"GSM8609232","WT","WT","Saline;sub-threshold SOR",TRUE
+"GSM8657363","WT","WT","Unknown",TRUE
+"GSM8657364","WT","WT","Unknown",TRUE
+"GSM8657365","WT","WT","Unknown",TRUE
+"GSM8657366","WT","WT","Unknown",TRUE
+"GSM8702680","WT","WT","aCSF",TRUE
+"GSM8702681","WT","WT","aCSF",TRUE
+"GSM8702682","WT","WT","aCSF",TRUE
+"GSM8702683","AD","APP;PS1","aCSF",TRUE
+"GSM8702684","AD","APP;PS1","aCSF",TRUE
+"GSM8702685","AD","APP;PS1","aCSF",TRUE
+"GSM8707208","AD","PS19","Tamoxifen",TRUE
+"GSM8707210","AD","PS19;TREM2_R47H","Control",TRUE
+"GSM8707211","AD","PS19","Control",TRUE
+"GSM8707212","AD","PS19","Tamoxifen",TRUE
+"GSM8707213","AD","PS19","Control",TRUE
+"GSM8707215","AD","PS19;TREM2_R47H","Control",TRUE
+"GSM8707216","AD","PS19","Tamoxifen",TRUE
+"GSM8707217","AD","PS19","Control",TRUE
+"GSM8707219","AD","PS19;TREM2_R47H","Control",TRUE
+"GSM8707220","AD","PS19","Tamoxifen",TRUE
+"GSM8707221","AD","PS19","Control",TRUE
+"GSM8707223","AD","PS19;TREM2_R47H","Control",TRUE
+"GSM8707224","AD","PS19","Tamoxifen",TRUE
+"GSM8707225","AD","PS19","Control",TRUE
+"GSM8707227","AD","PS19;TREM2_R47H","Control",TRUE
+"GSM8707228","AD","PS19","Tamoxifen",TRUE
+"GSM8707229","AD","PS19","Control",TRUE
+"GSM8707231","AD","PS19;TREM2_R47H","Control",TRUE
+"GSM8709774","AD","P301S","Unknown",TRUE
+"GSM8709775","AD","P301S","Unknown",TRUE
+"GSM8709776","AD","P301S","Unknown",TRUE
+"GSM8709777","AD","P301S","Unknown",TRUE
+"GSM8751060","WT","WT","Vehicle",TRUE
+"GSM8751061","WT","WT","Vehicle",TRUE
+"GSM8751066","WT","WT","Vehicle",TRUE
+"GSM8751067","WT","WT","Vehicle",TRUE
+"GSM8776782","WT","WT","unknown",TRUE
+"GSM8776784","WT","WT","unknown",TRUE
+"GSM8807035","WT","WT","Sham",TRUE
+"GSM8807036","WT","WT","Sham",TRUE
+"GSM8807037","WT","WT","Sham",TRUE
+"GSM5341444","WT","WT","none",TRUE
+"GSM5341446","AD","APP_swe;PS1_E9_del","none",TRUE
+"GSM5341448","WT","WT","none",TRUE
+"GSM5341450","AD","APP_swe;PS1_E9_del","none",TRUE
+"GSM5341452","WT","WT","none",TRUE
+"GSM5341454","AD","APP_swe;PS1_E9_del","none",TRUE
+"GSM5385957","WT","VCP_flox","none",TRUE
+"GSM5385958","WT","VCP_flox","none",TRUE
+"GSM5385959","WT","VCP_flox","none",TRUE
+"GSM4160643","WT","WT","unknown",TRUE
+"GSM4160645","AD","5XFAD","unknown",TRUE
+"GSM4160647","WT","WT","unknown",TRUE
+"GSM4160649","AD","5XFAD","unknown",TRUE
+"GSM4173504","WT","WT","unknown",TRUE
+"GSM4173505","WT","WT","unknown",TRUE
+"GSM4173506","WT","WT","unknown",TRUE
+"GSM4173510","AD","5XFAD","unknown",TRUE
+"GSM4173511","AD","5XFAD","unknown",TRUE
+"GSM4173512","AD","5XFAD","unknown",TRUE
+"GSM4874797","AD","APP/PS1","ad_lib",TRUE
+"GSM4874796","AD","APP/PS1","ad_lib",TRUE
+"GSM7496624","Unknown","Scn8a_N1768D","unknown",FALSE
+"GSM7496625","Unknown","Scn8a_N1768D","unknown",FALSE
+"GSM7496626","Unknown","Scn8a_N1768D","unknown",FALSE
+"GSM3634418","Unknown","ST2_KO","Unknown",FALSE
+"GSM3634419","Unknown","ST2_KO","Unknown",FALSE
+"GSM3634420","Unknown","ST2_KO","Unknown",FALSE
+"GSM3634421","Unknown","ST2_KO","Unknown",FALSE
+"GSM4422855","Unknown","Syn_Cre;Il17ra_flox","ad_lib",FALSE
+"GSM4809493","Maternal alcohol","WT","Maternal alcohol",FALSE
+"GSM5704087","Culture","WT","H2O2;Culture",FALSE
+"GSM5732193","Alcohol","WT","METH",FALSE
+"GSM7048564","MG_depletion","Csf1r_KO","saline",FALSE
+"GSM7048568","MG_depletion","Csf1r_KO","saline",FALSE
+"GSM7462265","Unknown","WT","Diphtheria toxin",FALSE
+"GSM6805349","Unknown","GFAP_CreERT2;p53_flox;LSL_tdTomato","EGF;FGF;4OHT",FALSE
+"GSM3688810","Unknown","Unknown","Unknown",FALSE
+"GSM3688811","Unknown","Unknown","Unknown",FALSE
+"GSM3688812","Unknown","Unknown","Unknown",FALSE
+"GSM3688813","Unknown","Unknown","Unknown",FALSE
+"GSM3733520","Unknown","Va14","Unknown",FALSE
+"GSM3733521","Unknown","Va14","Unknown",FALSE
+"GSM3733522","WT","WT","Unknown",FALSE
+"GSM3733523","WT","WT","Unknown",FALSE
+"GSM3733524","WT","WT","Unknown",FALSE
+"GSM3733525","WT","WT","Unknown",FALSE
+"GSM3733526","WT","WT","Unknown",FALSE
+"GSM3733527","WT","WT","Unknown",FALSE
+"GSM3746423","Unknown","Drd1a_tdTomato;Emx1_Cre;Foxp2_flox","Unknown",FALSE
+"GSM3746424","Unknown","Drd1a_tdTomato;Emx1_Cre;Foxp2_flox","Unknown",FALSE
+"GSM3746427","Unknown","golliT_eGFP;Emx1_Cre;Foxp2_flox","Unknown",FALSE
+"GSM3746428","Unknown","golliT_eGFP;Emx1_Cre;Foxp2_flox","Unknown",FALSE
+"GSM3748086","WT","WT","Unknown",FALSE
+"GSM3748087","WT","WT","Unknown",FALSE
+"GSM3748088","WT","WT","Unknown",FALSE
+"GSM3748089","WT","WT","Unknown",FALSE
+"GSM3839712","WT","WT","unknown",FALSE
+"GSM3839713","WT","unknown","unknown",FALSE
+"GSM3839714","WT","WT","unknown",FALSE
+"GSM3839715","WT","unknown","unknown",FALSE
+"GSM3904821","EAE","WT","EAE",FALSE
+"GSM3904822","EAE","WT","EAE",FALSE
+"GSM4083919","WT","WT","Unknown",FALSE
+"GSM4083920","WT","WT","Unknown",FALSE
+"GSM4083921","WT","WT","Unknown",FALSE
+"GSM4083922","WT","WT","Unknown",FALSE
+"GSM4083923","WT","WT","Unknown",FALSE
+"GSM4083924","WT","WT","Unknown",FALSE
+"GSM4126209","Unknown","WT","Culture;Control",FALSE
+"GSM4126210","Unknown","WT","Culture;Control",FALSE
+"GSM4126211","Unknown","WT","Culture;Control",FALSE
+"GSM4126212","Unknown","WT","Culture;Sevoflurane",FALSE
+"GSM4126213","Unknown","WT","Culture;Sevoflurane",FALSE
+"GSM4126214","Unknown","WT","Culture;Sevoflurane",FALSE
+"GSM4230531","Unknown","Unknown","Unknown",FALSE
+"GSM4230532","Unknown","Unknown","Unknown",FALSE
+"GSM4251663","Fear conditioning","SCID","Doxycycline;AAV-cfos-tTA;AAV-TRE-H2B-GFP;contextual fear conditioning",FALSE
+"GSM4251664","Fear conditioning","WT","Doxycycline;AAV-cfos-tTA;AAV-TRE-H2B-GFP;contextual fear conditioning",FALSE
+"GSM4251665","Fear conditioning","SCID","Doxycycline;AAV-cfos-tTA;AAV-TRE-H2B-GFP;contextual fear conditioning",FALSE
+"GSM4251666","Fear conditioning","WT","Doxycycline;AAV-cfos-tTA;AAV-TRE-H2B-GFP;contextual fear conditioning",FALSE
+"GSM4251673","Fear conditioning","WT","Doxycycline;AAV-cfos-tTA;AAV-TRE-H2B-GFP;contextual fear conditioning",FALSE
+"GSM4251674","Fear conditioning","WT","Doxycycline;AAV-cfos-tTA;AAV-TRE-H2B-GFP;contextual fear conditioning",FALSE
+"GSM4251677","Fear conditioning","WT","Doxycycline;AAV-cfos-tTA;AAV-TRE-H2B-GFP;contextual fear conditioning",FALSE
+"GSM4251678","Fear conditioning","WT","Doxycycline;AAV-cfos-tTA;AAV-TRE-H2B-GFP;contextual fear conditioning",FALSE
+"GSM4251679","Fear conditioning","SCIDplusWT","Doxycycline;AAV-cfos-tTA;AAV-TRE-H2B-GFP;contextual fear conditioning",FALSE
+"GSM4251680","Fear conditioning","SCIDplusWT","Doxycycline;AAV-cfos-tTA;AAV-TRE-H2B-GFP;contextual fear conditioning",FALSE
+"GSM4251683","Fear conditioning","SCIDplusIL4KO","Doxycycline;AAV-cfos-tTA;AAV-TRE-H2B-GFP;contextual fear conditioning",FALSE
+"GSM4251684","Fear conditioning","SCIDplusIL4KO","Doxycycline;AAV-cfos-tTA;AAV-TRE-H2B-GFP;contextual fear conditioning",FALSE
+"GSM4331048","WT","control","unknown",FALSE
+"GSM4331049","Kidney development","Hoxb7Cre;Grhl2 fl/fl","unknown",FALSE
+"GSM4654220","WT","control","unknown",FALSE
+"GSM4654221","Kidney development","Hoxb7Cre;Grhl2 fl/fl","unknown",FALSE
+"GSM4331291","Unknown","TNFtg","Unknown",FALSE
+"GSM4339800","Culture","WT","Culture",FALSE
+"GSM4339801","Culture","WT","Culture",FALSE
+"GSM4339802","Culture","WT","Culture",FALSE
+"GSM5071338","WT","WT","unknown",FALSE
+"GSM4339804","Unknown","Foxm1_flox;Nestin_Cre","Unknown",FALSE
+"GSM4386205","WT","WT","Unknown",FALSE
+"GSM4386206","Unknown","Sting_flox;Nestin_Cre","Unknown",FALSE
+"GSM4422851","Fear conditioning","WT","Doxycycline;AAV-RAM-d2TTA::TRE-NLS-mKate2-WPRE",FALSE
+"GSM4422852","Fear conditioning","WT","Doxycycline",FALSE
+"GSM4443815","Unknown","Pigv341E_KI","Unknown",FALSE
+"GSM4494884","WT","C57BL/6","control",FALSE
+"GSM4494885","Radiation","C57BL/6","Irradiated",FALSE
+"GSM4494886","WT","C57BL/6","control",FALSE
+"GSM4494887","Radiation","C57BL/6","Irradiated",FALSE
+"GSM4604866","Unknown","Unknown","Sevoflurane",FALSE
+"GSM4604867","Unknown","Unknown","Sevoflurane",FALSE
+"GSM4604868","Unknown","Unknown","Sevoflurane",FALSE
+"GSM4610591","WT","Emx1_Cre;R26_LSL_EYFP","Unknown",FALSE
+"GSM4610592","WT","Emx1_Cre;R26_LSL_EYFP","Unknown",FALSE
+"GSM4610593","WT","Emx1_Cre;R26_LSL_EYFP","Unknown",FALSE
+"GSM4610594","WT","Emx1_Cre;R26_LSL_EYFP","Unknown",FALSE
+"GSM4610595","WT","Emx1_Cre;R26_LSL_EYFP","Unknown",FALSE
+"GSM4610596","WT","Nkx2.1_Cre;R26_LSL_EYFP","Unknown",FALSE
+"GSM4610597","WT","Nkx2.1_Cre;R26_LSL_EYFP","Unknown",FALSE
+"GSM4610598","WT","Emx1_Cre;R26_LSL_EYFP","Unknown",FALSE
+"GSM4610599","WT","Emx1_Cre;R26_LSL_EYFP","Unknown",FALSE
+"GSM4610600","WT","Emx1_Cre;R26_LSL_EYFP","Unknown",FALSE
+"GSM4610601","WT","Emx1_Cre;R26_LSL_EYFP","Unknown",FALSE
+"GSM4610602","WT","Emx1_Cre;R26_LSL_EYFP","Unknown",FALSE
+"GSM4635082","Unknown","Fezf2_KO","Unknown",FALSE
+"GSM4635083","Unknown","Fezf2_KO","Unknown",FALSE
+"GSM4635084","Unknown","Fezf2_KO","Unknown",FALSE
+"GSM4635085","Unknown","Fezf2_KO","Unknown",FALSE
+"GSM4635086","Unknown","Fezf2_KO","Unknown",FALSE
+"GSM4635087","Unknown","Fezf2_KO","Unknown",FALSE
+"GSM4635088","Unknown","Fezf2_KO","Unknown",FALSE
+"GSM4644058","Unknown","Unknown","Unknown",FALSE
+"GSM4644059","Unknown","Unknown","Unknown",FALSE
+"GSM4644060","Unknown","Unknown","Unknown",FALSE
+"GSM4644061","Unknown","Unknown","Unknown",FALSE
+"GSM4644062","Unknown","Unknown","Unknown",FALSE
+"GSM4644063","Unknown","Unknown","Unknown",FALSE
+"GSM4644064","Unknown","Unknown","Unknown",FALSE
+"GSM4644065","Unknown","Unknown","Unknown",FALSE
+"GSM4644066","Unknown","Unknown","Unknown",FALSE
+"GSM4644067","Unknown","Unknown","Unknown",FALSE
+"GSM4644068","Unknown","Unknown","Unknown",FALSE
+"GSM4644069","Unknown","Unknown","Unknown",FALSE
+"GSM4644070","Unknown","Unknown","Unknown",FALSE
+"GSM4644071","Unknown","Unknown","Unknown",FALSE
+"GSM4644072","Unknown","Unknown","Unknown",FALSE
+"GSM4644073","Unknown","Unknown","Unknown",FALSE
+"GSM4644074","Unknown","Unknown","Unknown",FALSE
+"GSM4644075","Unknown","Unknown","Unknown",FALSE
+"GSM4644076","Unknown","Unknown","Unknown",FALSE
+"GSM4644077","Unknown","Unknown","Unknown",FALSE
+"GSM4644078","Unknown","Unknown","Unknown",FALSE
+"GSM4658244","Unknown","PS2;APP;P301L;TREM2_KO","ad_lib",FALSE
+"GSM4658246","Unknown","PS2;APP;P301L;TREM2_KO","ad_lib",FALSE
+"GSM4658250","Unknown","TREM2_KO","ad_lib",FALSE
+"GSM4666930","Unknown","WT","AAV_GFAP_hM3D;CNO",FALSE
+"GSM4666931","Unknown","WT","AAV_GFAP_hM3D;CNO",FALSE
+"GSM4666932","Sugar","WT","AAV_GFAP_hM3D;Saccharin",FALSE
+"GSM4666933","Sugar","WT","AAV_GFAP_hM3D;Saccharin",FALSE
+"GSM4726197","Unknown","TREM2_CV;5XFAD","hT2AB",FALSE
+"GSM4726198","Unknown","TREM2_CV;5XFAD","hT2AB",FALSE
+"GSM4726199","Unknown","TREM2_CV;5XFAD","hT2AB",FALSE
+"GSM4726200","Unknown","TREM2_CV;5XFAD","IgG",FALSE
+"GSM4726201","Unknown","TREM2_CV;5XFAD","IgG",FALSE
+"GSM4726202","Unknown","TREM2_CV;5XFAD","IgG",FALSE
+"GSM4726203","Unknown","TREM2_CV;5XFAD","IgG",FALSE
+"GSM4726204","Unknown","TREM2_CV;5XFAD","hT2AB",FALSE
+"GSM4726205","Unknown","TREM2_CV;5XFAD","hT2AB",FALSE
+"GSM4726206","Unknown","Trem2_KO;5XFAD","hT2AB",FALSE
+"GSM4726207","Unknown","Trem2_KO;5XFAD","hT2AB",FALSE
+"GSM4726208","Unknown","Trem2_KO;5XFAD","hT2AB",FALSE
+"GSM4726209","Unknown","Trem2_KO;5XFAD","IgG",FALSE
+"GSM4726210","Unknown","Trem2_KO;5XFAD","IgG",FALSE
+"GSM4726211","Unknown","Trem2_KO;5XFAD","IgG",FALSE
+"GSM4726212","Unknown","TREM2_R47H_5XFAD","hT2AB",FALSE
+"GSM4726213","Unknown","TREM2_R47H_5XFAD","hT2AB",FALSE
+"GSM4726214","Unknown","TREM2_R47H_5XFAD","hT2AB",FALSE
+"GSM4726215","Unknown","TREM2_R47H_5XFAD","IgG",FALSE
+"GSM4726216","Unknown","TREM2_R47H_5XFAD","IgG",FALSE
+"GSM4726217","Unknown","TREM2_R47H_5XFAD","IgG",FALSE
+"GSM4726218","Unknown","TREM2_R47H_5XFAD","IgG",FALSE
+"GSM4726219","Unknown","TREM2_R47H_5XFAD","IgG",FALSE
+"GSM4726220","Unknown","TREM2_R47H_5XFAD","IgG",FALSE
+"GSM4782532","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782534","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782535","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782536","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782538","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782539","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782541","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782542","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782544","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782545","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782546","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782548","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782549","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782551","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782553","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782554","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782556","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782558","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782559","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782561","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782562","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782564","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782566","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782567","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782569","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782570","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782572","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782573","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782575","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782577","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782578","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782580","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782582","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782583","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782584","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782586","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782588","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4782589","Unknown","Cas9_KI","In utero lentiviral injection; Purterb-seq",FALSE
+"GSM4783642","Unknown","Gfap_Cre;Wls_flox","Unknown",FALSE
+"GSM4783643","Unknown","Gfap_Cre;Wls_flox","Unknown",FALSE
+"GSM4783644","Unknown","Gfap_Cre;Wls_flox","Unknown",FALSE
+"GSM4783645","Unknown","Gfap_Cre;Wls_flox","Unknown",FALSE
+"GSM4783649","Unknown","GSAP_KO","Unknown",FALSE
+"GSM4783650","Unknown","GSAP_KO","Unknown",FALSE
+"GSM4783651","Unknown","GSAP_KO","Unknown",FALSE
+"GSM4783653","Unknown","J20;GSAP_KO","Unknown",FALSE
+"GSM4792183","Unknown","Fezf2_KO","unknown",FALSE
+"GSM4792184","Unknown","Fezf2_KO","unknown",FALSE
+"GSM4792187","Unknown","Fezf2_KO","unknown",FALSE
+"GSM4792188","Unknown","Fezf2_KO","unknown",FALSE
+"GSM4792189","Unknown","Fezf2_KO","unknown",FALSE
+"GSM5808130","Unknown","Fezf2_KO","unknown",FALSE
+"GSM5808131","Unknown","Fezf2_KO","unknown",FALSE
+"GSM5808132","Unknown","Fezf2_KO","unknown",FALSE
+"GSM5808133","Unknown","Fezf2_KO","unknown",FALSE
+"GSM5808134","Unknown","Fezf2_KO","unknown",FALSE
+"GSM5808135","Unknown","Fezf2_KO","unknown",FALSE
+"GSM5808136","Unknown","Fezf2_KO","unknown",FALSE
+"GSM5808137","Unknown","Fezf2_KO","unknown",FALSE
+"GSM5808138","Unknown","Fezf2_KO","unknown",FALSE
+"GSM4809489","Maternal alcohol","WT","Maternal alcohol",FALSE
+"GSM4809490","Maternal alcohol","WT","Maternal alcohol",FALSE
+"GSM4809494","Maternal alcohol","WT","Maternal alcohol",FALSE
+"GSM4809497","Maternal alcohol","WT","Maternal alcohol",FALSE
+"GSM4809498","Maternal alcohol","WT","Maternal alcohol",FALSE
+"GSM4811944","Seizure","WT","Kainic acid",FALSE
+"GSM4811945","Seizure","WT","Kainic acid",FALSE
+"GSM4811946","Seizure","WT","Kainic acid",FALSE
+"GSM4811947","Seizure","WT","Kainic acid",FALSE
+"GSM4811948","Seizure","WT","Kainic acid",FALSE
+"GSM4811949","Seizure","WT","Kainic acid",FALSE
+"GSM4811950","Seizure","WT","Kainic acid",FALSE
+"GSM4811951","Seizure","WT","Kainic acid",FALSE
+"GSM4811952","Seizure","WT","Kainic acid",FALSE
+"GSM4811953","Seizure","WT","Kainic acid",FALSE
+"GSM4844255","Unknown","unknown","unknown",FALSE
+"GSM4844256","Unknown","unknown","unknown",FALSE
+"GSM4844257","Unknown","unknown","unknown",FALSE
+"GSM4844258","Unknown","unknown","unknown",FALSE
+"GSM4844259","Unknown","unknown","unknown",FALSE
+"GSM4844260","Unknown","unknown","unknown",FALSE
+"GSM4844261","Unknown","unknown","unknown",FALSE
+"GSM4844262","Unknown","unknown","unknown",FALSE
+"GSM4851103","Unknown","Cx3cr1_Cre;Gabab_flox","Unknown",FALSE
+"GSM4851104","Unknown","Cx3cr1_Cre;Gabab_flox","Unknown",FALSE
+"GSM4878688","MG_depletion","C57BL/6","PLX5622",FALSE
+"GSM4878689","MG_depletion","C57BL/6","PLX5622",FALSE
+"GSM4878690","TBI","C57BL/6","TBI;Vehicle",FALSE
+"GSM4878691","TBI","C57BL/6","TBI;Vehicle",FALSE
+"GSM4878692","MG_depletion;TBI","C57BL/6","TBI;PLX5622",FALSE
+"GSM4878693","MG_depletion;TBI","C57BL/6","TBI;PLX5622",FALSE
+"GSM4892166","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","Tamoxifen",FALSE
+"GSM4892167","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","Tamoxifen",FALSE
+"GSM4892168","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","Tamoxifen",FALSE
+"GSM4892169","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","Tamoxifen",FALSE
+"GSM4892170","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","Tamoxifen",FALSE
+"GSM4892171","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","Tamoxifen",FALSE
+"GSM4892178","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","Tamoxifen",FALSE
+"GSM4892179","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","Tamoxifen",FALSE
+"GSM4892180","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","Tamoxifen",FALSE
+"GSM4892181","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","Tamoxifen",FALSE
+"GSM4892182","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","Tamoxifen",FALSE
+"GSM4892183","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","Tamoxifen",FALSE
+"GSM4898664","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","Tamoxifen",FALSE
+"GSM4898667","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","Tamoxifen",FALSE
+"GSM4898669","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","Tamoxifen",FALSE
+"GSM4898671","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","Tamoxifen",FALSE
+"GSM4898674","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","Tamoxifen",FALSE
+"GSM4898676","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_flox","Tamoxifen",FALSE
+"GSM4898693","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","Tamoxifen",FALSE
+"GSM4898695","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","Tamoxifen",FALSE
+"GSM4898697","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","Tamoxifen",FALSE
+"GSM4898700","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","Tamoxifen",FALSE
+"GSM4898702","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","Tamoxifen",FALSE
+"GSM4898704","Unknown","5xFAD;Cx3cr1_CreERT2;hTREM2_R47H_flox","Tamoxifen",FALSE
+"GSM4903744","Unknown","Cx3cr1_CreERT2;hTREM2_flox","Tamoxifen",FALSE
+"GSM4903745","Unknown","Cx3cr1_CreERT2;hTREM2_flox","Tamoxifen",FALSE
+"GSM4903746","Unknown","Cx3cr1_CreERT2;hTREM2_flox","Tamoxifen",FALSE
+"GSM4903747","Unknown","Cx3cr1_CreERT2;hTREM2_flox","Tamoxifen",FALSE
+"GSM4903752","Unknown","Cx3cr1_CreERT2;hTREM2_R47H_flox","Tamoxifen",FALSE
+"GSM4903753","Unknown","Cx3cr1_CreERT2;hTREM2_R47H_flox","Tamoxifen",FALSE
+"GSM4903754","Unknown","Cx3cr1_CreERT2;hTREM2_R47H_flox","Tamoxifen",FALSE
+"GSM4903755","Unknown","Cx3cr1_CreERT2;hTREM2_R47H_flox","Tamoxifen",FALSE
+"GSM4905055","Unknown","INK_ATTAC","Unknown",FALSE
+"GSM4905056","Unknown","INK_ATTAC","Unknown",FALSE
+"GSM4905057","Unknown","INK_ATTAC","Unknown",FALSE
+"GSM4905058","Unknown","INK_ATTAC","Unknown",FALSE
+"GSM4905059","Unknown","INK_ATTAC","unknown",FALSE
+"GSM4905060","Unknown","INK_ATTAC","Unknown",FALSE
+"GSM4905061","Unknown","INK_ATTAC","Unknown",FALSE
+"GSM4905062","Unknown","INK_ATTAC","Unknown",FALSE
+"GSM4956266","WT","WT","Unknown",FALSE
+"GSM4956267","WT","WT","Unknown",FALSE
+"GSM4956268","WT","WT","Unknown",FALSE
+"GSM5014302","Unknown","Unknown","Unknown",FALSE
+"GSM5014303","Unknown","Unknown","Unknown",FALSE
+"GSM5014304","Unknown","Unknown","Unknown",FALSE
+"GSM5014305","Unknown","Unknown","Unknown",FALSE
+"GSM5014306","Unknown","Unknown","Unknown",FALSE
+"GSM5014307","Unknown","Unknown","Unknown",FALSE
+"GSM5014308","Unknown","Unknown","Unknown",FALSE
+"GSM5014309","Unknown","Unknown","Unknown",FALSE
+"GSM5018613","Unknown","WT","Zika virus",FALSE
+"GSM5022561","WT","B5t-CTRL_I-Ab-KO","unknown",FALSE
+"GSM5022562","Autoimmune disease","B5t-KO_I-Ab-KO","unknown",FALSE
+"GSM5022563","WT","B5t-CTRL_I-Ab-KO","unknown",FALSE
+"GSM5022564","Obesity","B5t-KO_I-Ab-KO","unknown",FALSE
+"GSM5022565","AD","B5t-CTRL_I-Ab-KO","unknown",FALSE
+"GSM5022566","Autoimmune disease","B5t-KO_I-Ab-KO","unknown",FALSE
+"GSM5022567","WT","B5t-CTRL_I-Ab-KO","unknown",FALSE
+"GSM5022568","Obesity","B5t-KO_I-Ab-KO","unknown",FALSE
+"GSM5033671","Unknown","Nestin_Cre;hSERPINA3_flox_KI","none",FALSE
+"GSM5034809","Unknown","WT","Complex paradim",FALSE
+"GSM5034810","Unknown","WT","Complex paradim",FALSE
+"GSM5034811","Unknown","WT","Complex paradim",FALSE
+"GSM5034812","Unknown","WT","Complex paradim",FALSE
+"GSM5034813","Unknown","WT","Complex paradim",FALSE
+"GSM5034814","Unknown","WT","Complex paradim",FALSE
+"GSM5067108","Unknown","LDLR_OE","ad_lib",FALSE
+"GSM5067109","Unknown","Apoe_KO","ad_lib",FALSE
+"GSM5067111","Unknown","P301S;LDLR_OE","ad_lib",FALSE
+"GSM5067112","Unknown","P301S:Apoe_KO","ad_lib",FALSE
+"GSM5075499","WT","WT","Unknown",FALSE
+"GSM5075500","WT","WT","Unknown",FALSE
+"GSM5075501","WT","WT","Unknown",FALSE
+"GSM5075502","WT","WT","Unknown",FALSE
+"GSM5075503","Unknown","Apoe_KO","unknown",FALSE
+"GSM5075504","Unknown","Apoe_KO","unknown",FALSE
+"GSM5075505","Unknown","Apoe_KO","unknown",FALSE
+"GSM5075506","Unknown","Apoe_KO","unknown",FALSE
+"GSM5075507","Unknown","Apoe_KO","unknown",FALSE
+"GSM5090775","WT","WT","Unknown",FALSE
+"GSM5090776","WT","WT","Unknown",FALSE
+"GSM5090777","WT","WT","Unknown",FALSE
+"GSM5208042","Swim stress","WT","Swim stress",FALSE
+"GSM5208044","Swim stress","WT","Swim stress",FALSE
+"GSM5223065","Unknown","Myt1l_KO","none",FALSE
+"GSM5223066","Unknown","Myt1l_KO","none",FALSE
+"GSM5223067","Unknown","Myt1l_KO","none",FALSE
+"GSM5223068","Unknown","Myt1l_KO","none",FALSE
+"GSM5223069","Unknown","Myt1l_KO","none",FALSE
+"GSM5223070","Unknown","Myt1l_KO","none",FALSE
+"GSM5223071","Unknown","Myt1l_KO","none",FALSE
+"GSM5223072","Unknown","Myt1l_KO","none",FALSE
+"GSM5224823","Ischemia","WT","2VO",FALSE
+"GSM5224824","Ischemia","WT","2VO",FALSE
+"GSM5239406","Unknown","Smek1_KO","Unknown",FALSE
+"GSM5264245","Unknown","APP;PS1_KI;Il12b_KO","ad_lib",FALSE
+"GSM5264248","Unknown","WT","ad_lib",FALSE
+"GSM5264251","Unknown","WT","ad_lib",FALSE
+"GSM5265027","Unknown","Nestin_Cre;Phf2_flox","unknown",FALSE
+"GSM5341445","Unknown","CamKII_tTA;TetO_TauRDdeltaK","none",FALSE
+"GSM5341447","Unknown","CamKII_tTA;TetO_TauRDdeltaK;APP_swe;PS1_E9_del","none",FALSE
+"GSM5341449","Unknown","CamKII_tTA;TetO_TauRDdeltaK","none",FALSE
+"GSM5341451","Unknown","CamKII_tTA;TetO_TauRDdeltaK;APP_swe;PS1_E9_del","none",FALSE
+"GSM5341453","Unknown","CamKII_tTA;TetO_TauRDdeltaK","none",FALSE
+"GSM5341455","Unknown","CamKII_tTA;TetO_TauRDdeltaK;APP_swe;PS1_E9_del","none",FALSE
+"GSM6668261","Seizure","WT","Kainic acid",FALSE
+"GSM6668262","Seizure","WT","Kainic acid",FALSE
+"GSM6668263","Seizure","WT","Kainic acid",FALSE
+"GSM6668264","Seizure","WT","Kainic acid",FALSE
+"GSM6668265","Seizure","WT","Kainic acid",FALSE
+"GSM6668266","Seizure","WT","Kainic acid",FALSE
+"GSM6668267","Seizure","WT","Kainic acid",FALSE
+"GSM6668268","Seizure","WT","Kainic acid",FALSE
+"GSM6668269","Seizure","WT","Kainic acid",FALSE
+"GSM6668270","Seizure","WT","Kainic acid",FALSE
+"GSM5363096","WT","WT","retroAAV-CAG-H2B-GFP",FALSE
+"GSM5363097","WT","WT","retroAAV-CAG-H2B-GFP",FALSE
+"GSM5365908","WT","Aldh1l1_eGFP","Unknown",FALSE
+"GSM5385960","Unknown","Camk2a_Cre;Vcp_flox","none",FALSE
+"GSM5385961","Unknown","Camk2a_Cre;Vcp_flox","none",FALSE
+"GSM5385962","Unknown","Camk2a_Cre;Vcp_flox","none",FALSE
+"GSM5385963","Unknown","Camk2a_Cre;Vcp_flox","none",FALSE
+"GSM5385964","Unknown","Camk2a_Cre;Vcp_flox","none",FALSE
+"GSM5385965","Unknown","Camk2a_Cre;Vcp_flox","none",FALSE
+"GSM5387181","WT","WT","Unknown",FALSE
+"GSM5387182","Unknown","Cnp_KO","Unknown",FALSE
+"GSM5387183","WT","WT","Unknown",FALSE
+"GSM5387184","Unknown","Cnp_KO","Unknown",FALSE
+"GSM6364144","Unknown","Foxg1_Cre;Mbp_flox","Unknown",FALSE
+"GSM6364145","Unknown","Foxg1_Cre;Mbp_flox","Unknown",FALSE
+"GSM5401061","Unknown","WT","Unknown",FALSE
+"GSM5420219","WT","WT","sham",FALSE
+"GSM5420220","WT","WT","sham",FALSE
+"GSM5420221","TBI","WT","mild traumatic brain injury",FALSE
+"GSM5420222","TBI","WT","mild traumatic brain injury",FALSE
+"GSM5436646","WT","WT","Unknown",FALSE
+"GSM5436647","Unknown","Surf1_KO","Unknown",FALSE
+"GSM5454284","WT","WT","Unknown",FALSE
+"GSM5454285","WT","WT","Unknown",FALSE
+"GSM5454286","WT","WT","Unknown",FALSE
+"GSM5454287","WT","WT","Unknown",FALSE
+"GSM5454288","WT","WT","Unknown",FALSE
+"GSM5454289","WT","WT","Unknown",FALSE
+"GSM5454290","WT","WT","Unknown",FALSE
+"GSM5454291","WT","WT","Unknown",FALSE
+"GSM5454292","WT","WT","Unknown",FALSE
+"GSM5454293","WT","WT","Unknown",FALSE
+"GSM5454294","WT","WT","Unknown",FALSE
+"GSM5454295","WT","WT","Unknown",FALSE
+"GSM5454296","WT","WT","Unknown",FALSE
+"GSM5454297","WT","WT","Unknown",FALSE
+"GSM5454298","WT","WT","Unknown",FALSE
+"GSM5454299","WT","WT","Unknown",FALSE
+"GSM5454300","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454301","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454302","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454303","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454304","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454305","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454306","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454307","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454308","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454309","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454310","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454311","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454312","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454313","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454314","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454315","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454332","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454333","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454334","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454335","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454336","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454337","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454338","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454339","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454340","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454341","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454342","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454343","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454344","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454345","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454346","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5454347","Unknown","Rnt2ab_KO","Unknown",FALSE
+"GSM5460313","WT","WT","Unknown",FALSE
+"GSM5460314","HD","R6/2","Unknown",FALSE
+"GSM5460315","WT","WT","Unknown",FALSE
+"GSM5460316","HD","R6/2","Unknown",FALSE
+"GSM5460317","WT","WT","Unknown",FALSE
+"GSM5460318","WT","WT","Unknown",FALSE
+"GSM5460319","HD","R6/2","Unknown",FALSE
+"GSM5460320","HD","R6/2","Unknown",FALSE
+"GSM5460321","WT","WT","Unknown",FALSE
+"GSM5460322","WT","WT","Unknown",FALSE
+"GSM5460323","HD","R6/2","Unknown",FALSE
+"GSM5460324","HD","R6/2","Unknown",FALSE
+"GSM5460326","HD","R6/2","Unknown",FALSE
+"GSM5460328","HD","R6/2","Unknown",FALSE
+"GSM5460331","HD","R6/2","Unknown",FALSE
+"GSM5460332","HD","R6/2","Unknown",FALSE
+"GSM5460335","HD","R6/2","Unknown",FALSE
+"GSM5460336","HD","R6/2","Unknown",FALSE
+"GSM5467470","Unknown","Grn_KO","ad_lib",FALSE
+"GSM5467471","Unknown","Grn_KO","ad_lib",FALSE
+"GSM5467472","Unknown","Grn_KO","ad_lib",FALSE
+"GSM5467473","Unknown","Grn_KO","ad_lib",FALSE
+"GSM5467474","Unknown","Grn_KO","ad_lib",FALSE
+"GSM5467475","Unknown","Grn_KO","ad_lib",FALSE
+"GSM5467479","Unknown","P301S;Grn_KO","ad_lib",FALSE
+"GSM5467480","Unknown","P301S;Grn_KO","ad_lib",FALSE
+"GSM5467481","Unknown","P301S;Grn_KO","ad_lib",FALSE
+"GSM5467482","Unknown","P301S;Grn_KO","ad_lib",FALSE
+"GSM5467483","Unknown","P301S;Grn_KO","ad_lib",FALSE
+"GSM5467484","Unknown","P301S;Grn_KO","ad_lib",FALSE
+"GSM5482104","Unknown","Setd1_KO","Setd1a CRISPR-Cas9",FALSE
+"GSM5482105","Unknown","Setd1_KO","Setd1a CRISPR-Cas9",FALSE
+"GSM5482106","WT","WT","None",FALSE
+"GSM5482107","WT","WT","None",FALSE
+"GSM5482108","Unknown","Setd1_KO","Setd1a CRISPR-Cas9",FALSE
+"GSM5482109","Unknown","Setd1_KO","Setd1a CRISPR-Cas9",FALSE
+"GSM5509171","Unknown","hTREM2_R47H_KI","AKT_inhibitior",FALSE
+"GSM5509172","Unknown","hTREM2_R47H_KI","AKT_inhibitior",FALSE
+"GSM5509173","Unknown","hTREM2_R47H_KI","AKT_inhibitior",FALSE
+"GSM5509174","Unknown","hTREM2_R47H_KI","AKT_inhibitior",FALSE
+"GSM5509179","Unknown","P301S;hTREM2_R47H_KI","AKT_inhibitior",FALSE
+"GSM5509180","Unknown","P301S;hTREM2_R47H_KI","AKT_inhibitior",FALSE
+"GSM5509181","Unknown","P301S;hTREM2_R47H_KI","AKT_inhibitior",FALSE
+"GSM5509182","Unknown","P301S;hTREM2_R47H_KI","AKT_inhibitior",FALSE
+"GSM5536420","Unknown","APOE4_KI","Bumetanide",FALSE
+"GSM5536421","Unknown","APOE4_KI","Bumetanide",FALSE
+"GSM5536422","Unknown","APOE4_KI","Bumetanide",FALSE
+"GSM5536429","Unknown","J20;APOE4_KI","Bumetanide",FALSE
+"GSM5536430","Unknown","J20;APOE4_KI","Bumetanide",FALSE
+"GSM5536431","Unknown","J20;APOE4_KI","Bumetanide",FALSE
+"GSM5585216","WT","wild type","unknown",FALSE
+"GSM5585217","WT","wild type","unknown",FALSE
+"GSM5585218","WT","wild type","unknown",FALSE
+"GSM5585219","WT","wild type","unknown",FALSE
+"GSM5585220","WT","wild type","unknown",FALSE
+"GSM5585221","WT","wild type","unknown",FALSE
+"GSM5585222","WT","wild type","unknown",FALSE
+"GSM5585223","WT","wild type","EESREHAB",FALSE
+"GSM5585224","WT","wild type","unknown",FALSE
+"GSM5585225","WT","wild type","unknown",FALSE
+"GSM5585226","WT","wild type","unknown",FALSE
+"GSM5585227","WT","wild type","unknown",FALSE
+"GSM5585228","WT","wild type","EESREHAB->EES",FALSE
+"GSM5585229","WT","wild type","EESREHAB->EES",FALSE
+"GSM5585230","WT","wild type","EESREHAB->EES",FALSE
+"GSM5585231","WT","wild type","unknown",FALSE
+"GSM5585232","WT","wild type","unknown",FALSE
+"GSM5585233","WT","wild type","unknown",FALSE
+"GSM5585234","WT","wild type","unknown",FALSE
+"GSM5585235","WT","wild type","unknown",FALSE
+"GSM5585236","WT","wild type","unknown",FALSE
+"GSM5585237","WT","wild type","unknown",FALSE
+"GSM5585238","WT","wild type","unknown",FALSE
+"GSM5585239","WT","wild type","unknown",FALSE
+"GSM5600670","Unknown","Aldh1l1_CreERT2;Ptbp1_flox;Sun1_GFP","Tamoxifen",FALSE
+"GSM5600671","Unknown","Aldh1l1_CreERT2;Ptbp1_flox;Sun1_GFP","Tamoxifen",FALSE
+"GSM5600672","WT","Aldh1l1_CreERT2;Sun1_GFP","Tamoxifen",FALSE
+"GSM5600673","Unknown","Aldh1l1_CreERT2;Ptbp1_flox;Sun1_GFP","Tamoxifen",FALSE
+"GSM5600674","Unknown","Aldh1l1_CreERT2;Ptbp1_flox;Sun1_GFP","Tamoxifen",FALSE
+"GSM5600675","WT","Aldh1l1_CreERT2;Sun1_GFP","Tamoxifen",FALSE
+"GSM5600676","Unknown","Aldh1l1_CreERT2;Ptbp1_flox;Sun1_GFP","Tamoxifen",FALSE
+"GSM5600677","Unknown","Aldh1l1_CreERT2;Ptbp1_flox;Sun1_GFP","Tamoxifen",FALSE
+"GSM5600678","Unknown","Aldh1l1_CreERT2;Ptbp1_flox;Sun1_GFP","Tamoxifen",FALSE
+"GSM5600679","Unknown","Aldh1l1_CreERT2;Ptbp1_flox;Sun1_GFP","Tamoxifen",FALSE
+"GSM5600680","Unknown","Aldh1l1_CreERT2;Ptbp1_flox;Sun1_GFP","Tamoxifen",FALSE
+"GSM5600681","WT","Aldh1l1_CreERT2;Sun1_GFP","Tamoxifen",FALSE
+"GSM6705044","Unknown","Aldh1l1_CreERT2;Ptbp1_flox;Sun1_GFP","Tamoxifen",FALSE
+"GSM6705045","Unknown","Aldh1l1_CreERT2;Ptbp1_flox;Sun1_GFP","Tamoxifen",FALSE
+"GSM6705046","WT","Aldh1l1_CreERT2;Sun1_GFP","Tamoxifen",FALSE
+"GSM6705047","Unknown","Aldh1l1_CreERT2;Ptbp1_flox;Sun1_GFP","Tamoxifen",FALSE
+"GSM6705048","Unknown","Aldh1l1_CreERT2;Ptbp1_flox;Sun1_GFP","Tamoxifen",FALSE
+"GSM6705049","WT","Aldh1l1_CreERT2;Sun1_GFP","Tamoxifen",FALSE
+"GSM6705050","Unknown","Aldh1l1_CreERT2;Ptbp1_flox;Sun1_GFP","Tamoxifen",FALSE
+"GSM6705051","Unknown","Aldh1l1_CreERT2;Ptbp1_flox;Sun1_GFP","Tamoxifen",FALSE
+"GSM6705052","Unknown","Aldh1l1_CreERT2;Ptbp1_flox;Sun1_GFP","Tamoxifen",FALSE
+"GSM6705053","Unknown","Aldh1l1_CreERT2;Ptbp1_flox;Sun1_GFP","Tamoxifen",FALSE
+"GSM6705054","Unknown","Aldh1l1_CreERT2;Ptbp1_flox;Sun1_GFP","Tamoxifen",FALSE
+"GSM6705055","WT","Aldh1l1_CreERT2;Sun1_GFP","Tamoxifen",FALSE
+"GSM6705057","Unknown","Aldh1l1_CreERT2;Ptbp1_flox;Sun1_GFP","Tamoxifen",FALSE
+"GSM6705058","Unknown","Aldh1l1_CreERT2;Ptbp1_flox;Sun1_GFP","Tamoxifen",FALSE
+"GSM6705059","Unknown","Aldh1l1_CreERT2;Ptbp1_flox;Sun1_GFP","Tamoxifen",FALSE
+"GSM6705060","WT","Aldh1l1_CreERT2;Sun1_GFP","Tamoxifen",FALSE
+"GSM6705061","WT","Aldh1l1_CreERT2;Sun1_GFP","Tamoxifen",FALSE
+"GSM5611446","Unknown","Unknown","Unknown",FALSE
+"GSM5611447","Unknown","Unknown","Unknown",FALSE
+"GSM5611448","Unknown","Unknown","Unknown",FALSE
+"GSM5611449","Unknown","Unknown","Unknown",FALSE
+"GSM5611450","Unknown","Unknown","Unknown",FALSE
+"GSM5615602","Fear conditioning","WT","Vehicle;Fear conditioning",FALSE
+"GSM5615603","Fear conditioning","WT","Vehicle;Fear conditioning",FALSE
+"GSM5615604","Unknown","WT","HDACi;Fear conditioning",FALSE
+"GSM5615605","Unknown","WT","HDACi;Fear conditioning",FALSE
+"GSM5917220","Fear conditioning","WT","Vehicle;Fear conditioning",FALSE
+"GSM5917221","Unknown","WT","HDACi;Fear conditioning",FALSE
+"GSM5629175","WT","Snap25_IRES2_Cre;Ai14_RCL_tdT","Tamoxifen",FALSE
+"GSM5663248","WT","Stag2_flox","Unknown",FALSE
+"GSM5663249","Unknown","Stag2_flox;R26_Cre","Unknown",FALSE
+"GSM5663250","WT","Stag2_flox","Unknown",FALSE
+"GSM5663251","Unknown","Stag2_flox;R26_Cre","Unknown",FALSE
+"GSM5704973","Unknown","WT","p6NST90-hUb-mNGFR-T2A-mCherry-Lv16",FALSE
+"GSM5705651","Unknown","Mr1_KO","Unknown",FALSE
+"GSM5726104","WT","Nestin_dVenus","Unknown",FALSE
+"GSM5726105","WT","Nestin_dVenus","Unknown",FALSE
+"GSM5726106","WT","Nestin_dVenus","Unknown",FALSE
+"GSM5726107","WT","Nestin_dVenus","Unknown",FALSE
+"GSM5726108","WT","Nestin_dVenus","Unknown",FALSE
+"GSM5726109","WT","Nestin_dVenus","Unknown",FALSE
+"GSM5726110","WT","Nestin_dVenus","Unknown",FALSE
+"GSM5726111","WT","Nestin_dVenus","Unknown",FALSE
+"GSM5726112","WT","Nestin_dVenus","Unknown",FALSE
+"GSM5726113","WT","WT","Unknown",FALSE
+"GSM5726114","WT","WT","Unknown",FALSE
+"GSM5726115","WT","WT","Unknown",FALSE
+"GSM5823257","AD","CX3CR1gfp/wt","unknown",FALSE
+"GSM5823258","WT","CX3CR1gfp/wt","unknown",FALSE
+"GSM5823259","AD","CX3CR1gfp/gfp knockout","No treatments",FALSE
+"GSM5823260","AD","CX3CR1gfp/gfp knockout","unknown",FALSE
+"GSM5850314","WT",NA,NA,FALSE
+"GSM5850315","WT",NA,NA,FALSE
+"GSM5935864","Unknown","Cx3cr1_CreERT2;ikbkb_flox;P301S","Tamoxifen",FALSE
+"GSM5935865","Unknown","Cx3cr1_CreERT2;ikbkb_flox;P301S","Tamoxifen",FALSE
+"GSM5935866","Unknown","Cx3cr1_CreERT2;ikbkb_CA;P301S","Tamoxifen",FALSE
+"GSM5935867","Unknown","Cx3cr1_CreERT2;ikbkb_CA;P301S","Tamoxifen",FALSE
+"GSM5936130","WT","WT","Unknown",FALSE
+"GSM5936131","WT","WT","Unknown",FALSE
+"GSM5947035","Unknown","Unknown","Unknown",FALSE
+"GSM5955443","Unknown","Unknown","FUS+MB",FALSE
+"GSM5955444","Unknown","Unknown","MB",FALSE
+"GSM5955445","Unknown","Unknown","FUS+MB, MB, FUS, Naive",FALSE
+"GSM5955446","Unknown","Unknown","FUS+MB, MB, FUS, Naive",FALSE
+"GSM5955447","Unknown","Unknown","FUS+MB, MB, FUS, Naive",FALSE
+"GSM5957723","AD;HFD","5xFAD","HFD",FALSE
+"GSM5957724","HFD","WT","HFD",FALSE
+"GSM5957730","AD;HFD","5xFAD","HFD",FALSE
+"GSM5957731","AD;HFD","5xFAD","HFD",FALSE
+"GSM5957735","HFD","WT","HFD",FALSE
+"GSM5957736","HFD","WT","HFD",FALSE
+"GSM5957737","AD;HFD","5xFAD","HFD",FALSE
+"GSM5957738","AD;HFD","5xFAD","HFD",FALSE
+"GSM5957739","HFD","WT","HFD",FALSE
+"GSM5957740","HFD","WT","HFD",FALSE
+"GSM5957742","AD;HFD","5xFAD","HFD",FALSE
+"GSM5957744","HFD","WT","HFD",FALSE
+"GSM5957745","AD;HFD","5xFAD","HFD",FALSE
+"GSM5957746","HFD","WT","HFD",FALSE
+"GSM5957750","AD","5xFAD, WT","unknown",FALSE
+"GSM5957751","AD","5xFAD, WT","unknown",FALSE
+"GSM5957752","AD","5xFAD, WT","High-Fat Diet (HFD)",FALSE
+"GSM5957753","AD","5xFAD, WT","HFD, CD",FALSE
+"GSM5957754","AD","5xFAD, WT","HFD, CD",FALSE
+"GSM5957755","AD","5xFAD","CD",FALSE
+"GSM5957756","AD","5xFAD, WT","unknown",FALSE
+"GSM5957757","AD","5xFAD, WT","HFD, CD",FALSE
+"GSM5957758","AD","5xFAD, WT","HFD, CD",FALSE
+"GSM5957759","AD","5xFAD","CD",FALSE
+"GSM5957760","AD","5xFAD, WT","HFD, CD",FALSE
+"GSM5957761","AD","5xFAD, WT","HFD",FALSE
+"GSM5957762","AD","5xFAD, WT","unknown",FALSE
+"GSM5957763","AD","5xFAD","CD",FALSE
+"GSM5957764","AD","","",FALSE
+"GSM5957765","AD","5xFAD","CD",FALSE
+"GSM5957766","AD","5xFAD, WT","HFD, CD",FALSE
+"GSM5957767","AD","5xFAD, WT","unknown",FALSE
+"GSM5957768","AD","5xFAD","HFD",FALSE
+"GSM5957769","AD","5xFAD, WT","HFD, CD",FALSE
+"GSM5957770","AD","5xFAD, WT","HFD, CD",FALSE
+"GSM5957771","AD","5xFAD, WT","unknown",FALSE
+"GSM6468344","Unknown","H3f3a_G34R","none",FALSE
+"GSM6468347","Unknown","H3f3a_G34R","none",FALSE
+"GSM6468348","Unknown","H3f3a_G34R","none",FALSE
+"GSM6062573","WT","C57BL/6J","relaxed",FALSE
+"GSM6062574","Stress","C57BL/6J","restraint stressed for 1 hour",FALSE
+"GSM6062575","Stress;Recovered","C57BL/6J","restraint stressed for 1 hour followed by recovery for 3 hours",FALSE
+"GSM6084090","Lupus","MRL/lpr","unknown",FALSE
+"GSM6084092","WT","unknown","unknown",FALSE
+"GSM6084093","Lupus","MRL/lpr","unknown",FALSE
+"GSM6084094","WT","C57BL/6","unknown",FALSE
+"GSM6123616","WT","WT","Unknown",FALSE
+"GSM6124718","WT","WT","Unknown",FALSE
+"GSM6124720","WT","WT","Unknown",FALSE
+"GSM6124721","Unknown","Rag1_KO","Unknown",FALSE
+"GSM6124722","Unknown","Rag1_KO","Unknown",FALSE
+"GSM6124723","Unknown","Rag1_KO","Unknown",FALSE
+"GSM6124724","Unknown","Rag1_KO","Unknown",FALSE
+"GSM6153750","WT","unknown","unknown",FALSE
+"GSM6153751","WT","C57Bl/6","unknown",FALSE
+"GSM6190636","WT","WT","Control",FALSE
+"GSM6190637","WT","WT","Control",FALSE
+"GSM6190638","Demyelination","WT","Cuprizone",FALSE
+"GSM6190639","Demyelination","WT","Cuprizone",FALSE
+"GSM6190640","Demyelination","WT","Cuprizone",FALSE
+"GSM6190641","Demyelination","WT","Cuprizone",FALSE
+"GSM6190642","Demyelination","WT","Cuprizone",FALSE
+"GSM6190643","Demyelination","WT","Cuprizone",FALSE
+"GSM6190829","WT","WT","Control",FALSE
+"GSM6190830","WT","WT","Control",FALSE
+"GSM6190831","Unknown","Trem2_KO","Control",FALSE
+"GSM6190832","Unknown","Trem2_KO","Control",FALSE
+"GSM6190833","Demyelination","WT","Cuprizone",FALSE
+"GSM6190834","Demyelination","WT","Cuprizone",FALSE
+"GSM6190835","Demyelination","WT","Cuprizone",FALSE
+"GSM6190836","Unknown","Trem2_KO","Cuprizone",FALSE
+"GSM6190837","Unknown","Trem2_KO","Cuprizone",FALSE
+"GSM6190838","Unknown","Trem2_KO","Cuprizone",FALSE
+"GSM6190839","Demyelination","WT","Cuprizone",FALSE
+"GSM6190840","Demyelination","WT","Cuprizone",FALSE
+"GSM6190841","Demyelination","WT","Cuprizone",FALSE
+"GSM6190842","Unknown","Trem2_KO","Cuprizone",FALSE
+"GSM6190843","Unknown","Trem2_KO","Cuprizone",FALSE
+"GSM6190844","Unknown","Trem2_KO","Cuprizone",FALSE
+"GSM6190845","WT","WT","Control",FALSE
+"GSM6190846","Unknown","Trem2_KO","Control",FALSE
+"GSM6204659","WT","WT","Control",FALSE
+"GSM6204660","HIV/AIDS","Tg26","Control",FALSE
+"GSM6204661","HIV/AIDS","Tg26","C16",FALSE
+"GSM6204662","HIV/AIDS","Tg26","Control",FALSE
+"GSM7401905","WT","WT","Control",FALSE
+"GSM7401906","HIV/AIDS","Tg26","Control",FALSE
+"GSM7401907","HIV/AIDS","Tg26","C16",FALSE
+"GSM7401908","WT","WT","Control",FALSE
+"GSM6211038","WT","WT","Control",FALSE
+"GSM6211039","PD","WT","MPTP",FALSE
+"GSM6238933","Obesity","unknown","unknown",FALSE
+"GSM6238934","Obesity","10-w db","unknown",FALSE
+"GSM6238935","Obesity","10-w db","unknown",FALSE
+"GSM6238936","Obesity","unknown","unknown",FALSE
+"GSM6238937","Obesity","6-w db","unknown",FALSE
+"GSM6238938","Obesity","6-w db","unknown",FALSE
+"GSM6246128","Unknown","Apoe_KO","Unknown",FALSE
+"GSM6246129","Unknown","Apoe_KO","Unknown",FALSE
+"GSM6246130","Unknown","Apoe_KO","Unknown",FALSE
+"GSM6246131","Unknown","Apoe_KO;ApoE4_KI;Alb_Cre","Unknown",FALSE
+"GSM6246132","Unknown","Apoe_KO;ApoE3_KI;Alb_Cre","Unknown",FALSE
+"GSM6246133","Unknown","Apoe_KO","Unknown",FALSE
+"GSM6246134","Unknown","Apoe_KO;ApoE4_KI;Alb_Cre","Unknown",FALSE
+"GSM6246135","Unknown","Apoe_KO","Unknown",FALSE
+"GSM6246136","Unknown","Apoe_KO;ApoE3_KI;Alb_Cre","Unknown",FALSE
+"GSM6246137","Unknown","Apoe_KO","Unknown",FALSE
+"GSM6246138","Unknown","Apoe_KO;ApoE4_KI;Alb_Cre","Unknown",FALSE
+"GSM6246139","Unknown","Apoe_KO","Unknown",FALSE
+"GSM6246140","Unknown","Apoe_KO;ApoE3_KI;Alb_Cre","Unknown",FALSE
+"GSM6246141","Unknown","Apoe_KO","Unknown",FALSE
+"GSM6246142","Unknown","Apoe_KO;ApoE4_KI;Alb_Cre","Unknown",FALSE
+"GSM6246143","Unknown","Apoe_KO;ApoE3_KI;Alb_Cre","Unknown",FALSE
+"GSM6251278","ALS","SOD1_G93A","Unknown",FALSE
+"GSM6251280","ALS","SOD1_G93A","Unknown",FALSE
+"GSM6251282","ALS","SOD1_G93A","Unknown",FALSE
+"GSM6251284","ALS","SOD1_G93A","Unknown",FALSE
+"GSM6252681","Unknown","P301S;Apoe_KO","Unknown",FALSE
+"GSM6252682","Unknown","P301S;Apoe_KO;TREM2_KO","Unknown",FALSE
+"GSM6252683","Unknown","ApoE4_KI;TREM2_KO","Unknown",FALSE
+"GSM6321073","WT","unknown","unknown",FALSE
+"GSM6321074","WT","C57BL6J","unknown",FALSE
+"GSM6321075","WT","C57BL6J","unknown",FALSE
+"GSM6321076","WT","C57BL6J","unknown",FALSE
+"GSM6321077","WT","unknown","unknown",FALSE
+"GSM6321078","WT","unknown","unknown",FALSE
+"GSM6321079","WT","C57BL6J","unknown",FALSE
+"GSM6321080","WT","unknown","unknown",FALSE
+"GSM6364806","WT","WT","Unknown",FALSE
+"GSM6364807","WT","WT","Unknown",FALSE
+"GSM6364808","WT","WT","Unknown",FALSE
+"GSM6364809","WT","WT","Unknown",FALSE
+"GSM7062613","WT","WT","Unknown",FALSE
+"GSM7062614","WT","WT","Unknown",FALSE
+"GSM7062615","WT","WT","Unknown",FALSE
+"GSM7062616","WT","WT","Unknown",FALSE
+"GSM7062617","WT","WT","Unknown",FALSE
+"GSM7062618","WT","WT","Unknown",FALSE
+"GSM6377031","WT","WT","Unknown",FALSE
+"GSM6377032","WT","WT","Unknown",FALSE
+"GSM6377033","WT","WT","Unknown",FALSE
+"GSM6377034","WT","WT","Unknown",FALSE
+"GSM6377035","WT","WT","Unknown",FALSE
+"GSM6377036","WT","WT","Unknown",FALSE
+"GSM6377037","WT","WT","Unknown",FALSE
+"GSM6377038","WT","WT","Unknown",FALSE
+"GSM6377039","WT","WT","Unknown",FALSE
+"GSM6377040","WT","WT","Unknown",FALSE
+"GSM6377041","WT","WT","Unknown",FALSE
+"GSM6377013","WT","WT","Unknown",FALSE
+"GSM6377015","WT","WT","Unknown",FALSE
+"GSM6377016","WT","WT","Unknown",FALSE
+"GSM6422661","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","CRISPR editing-based lineage specific tracing",FALSE
+"GSM6422662","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","CRISPR editing-based lineage specific tracing",FALSE
+"GSM6422663","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","CRISPR editing-based lineage specific tracing",FALSE
+"GSM6422664","Organoid","En1_Cre;CREST_sgRNAs;CREST_Cas9","CRISPR editing-based lineage specific tracing",FALSE
+"GSM6422665","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","CRISPR editing-based lineage specific tracing",FALSE
+"GSM6422666","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","CRISPR editing-based lineage specific tracing",FALSE
+"GSM6422667","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","CRISPR editing-based lineage specific tracing",FALSE
+"GSM6422668","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","CRISPR editing-based lineage specific tracing",FALSE
+"GSM6422669","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","CRISPR editing-based lineage specific tracing",FALSE
+"GSM6422670","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","CRISPR editing-based lineage specific tracing",FALSE
+"GSM6422671","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","CRISPR editing-based lineage specific tracing",FALSE
+"GSM6422672","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","CRISPR editing-based lineage specific tracing",FALSE
+"GSM6422673","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","CRISPR editing-based lineage specific tracing",FALSE
+"GSM6422674","Organoid","En1_Cre;CREST_sgRNAs;CREST_Cas9","CRISPR editing-based lineage specific tracing",FALSE
+"GSM6422675","Organoid","En1_Cre;CREST_sgRNAs;CREST_Cas9","CRISPR editing-based lineage specific tracing",FALSE
+"GSM6422676","Organoid","En1_Cre;CREST_sgRNAs;CREST_Cas9","CRISPR editing-based lineage specific tracing",FALSE
+"GSM6956628","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956629","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956630","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","pandaCREST",FALSE
+"GSM6956631","Organoid","En1_Cre;CREST_sgRNAs;CREST_Cas9","pandaCREST",FALSE
+"GSM6956632","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956633","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956634","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","pandaCREST",FALSE
+"GSM6956635","Organoid","En1_Cre;CREST_sgRNAs;CREST_Cas9","pandaCREST",FALSE
+"GSM6956636","WT","En1_Cre;Ai9","Unknown",FALSE
+"GSM6956646","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","pandaCREST",FALSE
+"GSM6956647","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","pandaCREST",FALSE
+"GSM6956648","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","pandaCREST",FALSE
+"GSM6956649","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","pandaCREST",FALSE
+"GSM6956650","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","pandaCREST",FALSE
+"GSM6956651","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","pandaCREST",FALSE
+"GSM6956652","Organoid","En1_Cre;CREST_sgRNAs;CREST_Cas9","pandaCREST",FALSE
+"GSM6956653","Organoid","En1_Cre;CREST_sgRNAs;CREST_Cas9","pandaCREST",FALSE
+"GSM6956654","Organoid","En1_Cre;CREST_sgRNAs;CREST_Cas9","pandaCREST",FALSE
+"GSM6956655","Organoid","En1_Cre;CREST_sgRNAs;CREST_Cas9","pandaCREST",FALSE
+"GSM6956656","Organoid","En1_Cre;CREST_sgRNAs;CREST_Cas9","pandaCREST",FALSE
+"GSM6956657","Organoid","En1_Cre;CREST_sgRNAs;CREST_Cas9","pandaCREST",FALSE
+"GSM6956658","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956659","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956660","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956661","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956662","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956663","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956664","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956665","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956666","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956667","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956668","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956669","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956670","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956671","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956672","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956673","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956674","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956675","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956676","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956677","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956678","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956679","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956680","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6956681","WT","En1_Cre;CREST_sgRNAs;CREST_Cas9","snapCREST",FALSE
+"GSM6432754","WT","WT","Unknown",FALSE
+"GSM6432755","WT","WT","Unknown",FALSE
+"GSM6432756","WT","WT","Unknown",FALSE
+"GSM6432757","WT","WT","Unknown",FALSE
+"GSM6432758","Unknown","Pantr2_KO","Unknown",FALSE
+"GSM6432759","Unknown","Pantr2_KO","Unknown",FALSE
+"GSM6432760","Unknown","Pantr2_KO","Unknown",FALSE
+"GSM6432761","Unknown","Pantr2_KO","Unknown",FALSE
+"GSM6475210","Alcohol","WT","alcohol",FALSE
+"GSM6475211","Alcohol","WT","alcohol",FALSE
+"GSM6475212","Alcohol","WT","alcohol",FALSE
+"GSM6475213","Alcohol","WT","alcohol",FALSE
+"GSM6475214","Alcohol","WT","alcohol",FALSE
+"GSM6475215","Alcohol","WT","alcohol",FALSE
+"GSM6510409","WT","WT","IUE for STARR-seq plasmids",FALSE
+"GSM6510410","WT","WT","IUE for STARR-seq plasmids",FALSE
+"GSM6513452","Unknown","WT","WNV",FALSE
+"GSM6513453","Unknown","WT","WNV",FALSE
+"GSM6528454","DS","Ts65Dn","ad_lib",FALSE
+"GSM6528455","DS","Ts65Dn","ad_lib",FALSE
+"GSM6528456","DS","Ts65Dn","ad_lib",FALSE
+"GSM6528457","DS","Ts65Dn","ad_lib",FALSE
+"GSM6537884","WT","WT","ad_lib",FALSE
+"GSM6537885","WT","WT","ad_lib",FALSE
+"GSM6537886","WT","WT","ad_lib",FALSE
+"GSM6537887","WT","WT","ad_lib",FALSE
+"GSM6552483","Culture","Unknown","Culture",FALSE
+"GSM6552484","Culture","Unknown","Culture",FALSE
+"GSM6552485","Culture","Unknown","Culture",FALSE
+"GSM6552486","Culture","Unknown","Culture",FALSE
+"GSM6552487","Culture","Unknown","Culture",FALSE
+"GSM6552488","Culture","Unknown","Culture",FALSE
+"GSM6552489","Culture","Unknown","Culture",FALSE
+"GSM6568667","Unknown","Smad4_flox;Crybb1_Cre","Unknown",FALSE
+"GSM6568669","Unknown","Smad4_flox;Crybb1_Cre","Unknown",FALSE
+"GSM6568671","Unknown","Smad4_flox;Crybb1_Cre","Unknown",FALSE
+"GSM6568673","Unknown","Smad4_flox;Crybb1_Cre","Unknown",FALSE
+"GSM6568675","WT","Smad4_flox","Unknown",FALSE
+"GSM6568677","WT","Smad4_flox","Unknown",FALSE
+"GSM6568679","WT","Smad4_flox","Unknown",FALSE
+"GSM6568681","WT","Smad4_flox","Unknown",FALSE
+"GSM6705221","WT","WT","Unknown",FALSE
+"GSM6705222","WT","WT","Unknown",FALSE
+"GSM6705223","AD","5XFAD","Unknown",FALSE
+"GSM6705224","AD","5XFAD","Unknown",FALSE
+"GSM6705225","AD","5XFAD","Unknown",FALSE
+"GSM6705226","AD","5XFAD","Unknown",FALSE
+"GSM6705227","WT","WT","Unknown",FALSE
+"GSM6705228","WT","WT","Unknown",FALSE
+"GSM6705229","WT","WT","Unknown",FALSE
+"GSM6586234","Unknown","APOE3_KI","Antibiotic_cocktail",FALSE
+"GSM6586236","Unknown","APOE4_KI","Antibiotic_cocktail",FALSE
+"GSM6586238","Unknown","P301S;APOE3_KI","Antibiotic_cocktail",FALSE
+"GSM6586240","Unknown","P301S;APOE4_KI","Antibiotic_cocktail",FALSE
+"GSM6586241","Unknown","P301S;Aldh1l1_CreERT2;APOE_flox","Vehicle",FALSE
+"GSM6586242","Unknown","P301S;Aldh1l1_CreERT2;APOE_flox","Unknown",FALSE
+"GSM6602009","WT","WT","Unknown",FALSE
+"GSM6602010","AD","App_NL-G-F","Unknown",FALSE
+"GSM6602013","WT","WT","Unknown",FALSE
+"GSM6602014","AD","App_NL-G-F","Unknown",FALSE
+"GSM6604363","Sleepy","WT","AAV8-hSyn-FLAG-SIK3(Ex13del)",FALSE
+"GSM6604366","SD","WT","Sleep deprivation",FALSE
+"GSM6613598","Culture","WT","Control",FALSE
+"GSM6613599","Culture","WT","Control",FALSE
+"GSM6613600","Culture","WT","Control",FALSE
+"GSM6613601","Culture","WT","Control",FALSE
+"GSM6613602","Culture","WT","Control",FALSE
+"GSM6613603","Culture","WT","Control",FALSE
+"GSM6613604","Culture","WT","Control",FALSE
+"GSM6613605","Culture","WT","Control",FALSE
+"GSM6613606","Culture","WT","SBARRO",FALSE
+"GSM6613607","Culture","WT","SBARRO",FALSE
+"GSM6613608","Culture","WT","SBARRO",FALSE
+"GSM6613609","Culture","WT","SBARRO",FALSE
+"GSM6613610","Culture","WT","Control",FALSE
+"GSM6613611","Culture","WT","Control",FALSE
+"GSM6613612","Culture","WT","Control",FALSE
+"GSM6613613","Culture","WT","Control",FALSE
+"GSM6613614","Culture","WT","Control",FALSE
+"GSM6613615","Culture","WT","Control",FALSE
+"GSM6613616","Culture","WT","Control",FALSE
+"GSM6613617","Culture","WT","Control",FALSE
+"GSM6613618","Culture","WT","SBARRO",FALSE
+"GSM6613619","Culture","WT","SBARRO",FALSE
+"GSM6613620","Culture","WT","SBARRO",FALSE
+"GSM6613621","Culture","WT","SBARRO",FALSE
+"GSM6613622","Culture","WT","Control",FALSE
+"GSM6613623","Culture","WT","Control",FALSE
+"GSM6613624","Culture","WT","Control",FALSE
+"GSM6613625","Culture","WT","Control",FALSE
+"GSM6613626","Culture","WT","Control",FALSE
+"GSM6613627","Culture","WT","Control",FALSE
+"GSM6613628","Culture","WT","Control",FALSE
+"GSM6613629","Culture","WT","Control",FALSE
+"GSM6613630","Culture","WT","Control",FALSE
+"GSM6613631","Culture","WT","SBARRO",FALSE
+"GSM6613632","Culture","WT","SBARRO",FALSE
+"GSM6613633","Culture","WT","SBARRO",FALSE
+"GSM6613634","Culture","WT","SBARRO",FALSE
+"GSM6613635","Culture","WT","SBARRO",FALSE
+"GSM6613636","Culture","WT","SBARRO",FALSE
+"GSM6613637","Culture","WT","SBARRO",FALSE
+"GSM6613638","Culture","WT","SBARRO",FALSE
+"GSM6613639","Culture","WT","SBARRO",FALSE
+"GSM6613640","Culture","WT","SBARRO",FALSE
+"GSM6613641","Culture","WT","SBARRO",FALSE
+"GSM6613642","Culture","WT","SBARRO",FALSE
+"GSM6613643","Culture","WT","SBARRO",FALSE
+"GSM6613644","Culture","WT","SBARRO",FALSE
+"GSM6613645","Culture","WT","SBARRO",FALSE
+"GSM6613646","Culture","WT","SBARRO",FALSE
+"GSM6613647","Culture","WT","SBARRO",FALSE
+"GSM6613648","Culture","WT","SBARRO",FALSE
+"GSM6613649","Culture","WT","SBARRO",FALSE
+"GSM6613650","Culture","WT","SBARRO",FALSE
+"GSM6613651","Culture","WT","SBARRO",FALSE
+"GSM6613652","Culture","WT","SBARRO",FALSE
+"GSM6613653","Culture","WT","SBARRO",FALSE
+"GSM6613654","Culture","WT","SBARRO",FALSE
+"GSM6613655","Culture","WT","SBARRO",FALSE
+"GSM6613656","Culture","WT","SBARRO",FALSE
+"GSM6613657","Culture","WT","SBARRO",FALSE
+"GSM6613658","Culture","WT","SBARRO",FALSE
+"GSM6613659","Culture","WT","SBARRO",FALSE
+"GSM6613660","Culture","WT","SBARRO",FALSE
+"GSM6613661","Culture","WT","SBARRO",FALSE
+"GSM6613662","Culture","WT","SBARRO",FALSE
+"GSM6613663","Culture","WT","SBARRO",FALSE
+"GSM6613664","Culture","WT","SBARRO",FALSE
+"GSM6613665","Culture","WT","SBARRO",FALSE
+"GSM6613666","Culture","WT","SBARRO",FALSE
+"GSM6613667","Culture","WT","SBARRO",FALSE
+"GSM6613668","Culture","WT","SBARRO",FALSE
+"GSM6613669","Culture","WT","SBARRO",FALSE
+"GSM6613670","Culture","WT","SBARRO",FALSE
+"GSM6613671","Culture","WT","SBARRO",FALSE
+"GSM6613672","Culture","WT","SBARRO",FALSE
+"GSM6613673","Culture","WT","SBARRO",FALSE
+"GSM6613674","Culture","WT","SBARRO",FALSE
+"GSM6613675","Culture","WT","SBARRO",FALSE
+"GSM6613676","Culture","WT","SBARRO",FALSE
+"GSM6613677","Culture","WT","SBARRO",FALSE
+"GSM6613678","Culture","WT","SBARRO",FALSE
+"GSM6613679","Culture","WT","SBARRO",FALSE
+"GSM6613680","Culture","WT","SBARRO",FALSE
+"GSM6613681","Culture","WT","SBARRO",FALSE
+"GSM6613682","Culture","WT","SBARRO",FALSE
+"GSM6613683","Culture","WT","SBARRO",FALSE
+"GSM6613684","Culture","WT","SBARRO",FALSE
+"GSM6613685","Culture","WT","SBARRO",FALSE
+"GSM6613686","Culture","WT","SBARRO",FALSE
+"GSM6613687","Culture","WT","SBARRO",FALSE
+"GSM6613688","Culture","WT","SBARRO",FALSE
+"GSM6613689","Culture","WT","SBARRO",FALSE
+"GSM6613690","Culture","WT","SBARRO",FALSE
+"GSM6613691","Culture","WT","SBARRO",FALSE
+"GSM6613692","Culture","WT","SBARRO",FALSE
+"GSM6613693","Culture","WT","SBARRO",FALSE
+"GSM6613694","Culture","WT","SBARRO",FALSE
+"GSM6613695","Culture","WT","SBARRO",FALSE
+"GSM6613696","Culture","WT","SBARRO",FALSE
+"GSM6613697","Culture","WT","SBARRO",FALSE
+"GSM6613698","Culture","WT","SBARRO",FALSE
+"GSM6613699","Culture","WT","SBARRO",FALSE
+"GSM6613700","Culture","WT","SBARRO",FALSE
+"GSM6613701","Culture","WT","SBARRO",FALSE
+"GSM6613702","Culture","WT","SBARRO",FALSE
+"GSM6613703","Culture","WT","SBARRO",FALSE
+"GSM6613704","Culture","WT","SBARRO",FALSE
+"GSM6613705","Culture","WT","SBARRO",FALSE
+"GSM6613706","Culture","WT","SBARRO",FALSE
+"GSM6613707","Culture","WT","SBARRO",FALSE
+"GSM6613708","Culture","WT","SBARRO",FALSE
+"GSM6613709","Culture","WT","SBARRO",FALSE
+"GSM6613710","Culture","WT","SBARRO",FALSE
+"GSM6613711","Culture","WT","SBARRO",FALSE
+"GSM6613712","Culture","WT","SBARRO",FALSE
+"GSM6613713","Culture","WT","SBARRO",FALSE
+"GSM6613714","Culture","WT","SBARRO",FALSE
+"GSM6613715","Culture","WT","SBARRO",FALSE
+"GSM6613716","Culture","WT","SBARRO",FALSE
+"GSM6613717","Culture","WT","SBARRO",FALSE
+"GSM6613718","Culture","WT","SBARRO",FALSE
+"GSM6613719","Culture","WT","SBARRO",FALSE
+"GSM6613720","Culture","WT","SBARRO",FALSE
+"GSM6613721","Culture","WT","SBARRO",FALSE
+"GSM6613722","Culture","WT","SBARRO",FALSE
+"GSM6613723","Culture","WT","SBARRO",FALSE
+"GSM6613724","Culture","WT","SBARRO",FALSE
+"GSM6613725","Culture","WT","SBARRO",FALSE
+"GSM6613726","Culture","WT","SBARRO",FALSE
+"GSM6613727","Culture","WT","SBARRO",FALSE
+"GSM6613728","Culture","WT","SBARRO",FALSE
+"GSM6613729","Culture","WT","SBARRO",FALSE
+"GSM6613730","Culture","WT","SBARRO",FALSE
+"GSM6613731","Culture","WT","SBARRO",FALSE
+"GSM6613732","Culture","WT","SBARRO",FALSE
+"GSM6613733","Culture","WT","SBARRO",FALSE
+"GSM6613734","Culture","WT","SBARRO",FALSE
+"GSM6613735","Culture","WT","SBARRO",FALSE
+"GSM6613736","Culture","WT","SBARRO",FALSE
+"GSM6613737","Culture","WT","SBARRO",FALSE
+"GSM6613738","Culture","WT","SBARRO",FALSE
+"GSM6613739","Culture","WT","SBARRO",FALSE
+"GSM6613740","Culture","WT","SBARRO",FALSE
+"GSM6613741","Culture","WT","SBARRO",FALSE
+"GSM6613742","Culture","WT","SBARRO",FALSE
+"GSM6613743","Culture","WT","SBARRO",FALSE
+"GSM6613744","Culture","WT","SBARRO",FALSE
+"GSM6613745","Culture","WT","SBARRO",FALSE
+"GSM6613746","Culture","WT","SBARRO",FALSE
+"GSM6613747","Culture","WT","SBARRO",FALSE
+"GSM6613748","Culture","WT","SBARRO",FALSE
+"GSM6613749","Culture","WT","SBARRO",FALSE
+"GSM6613750","Culture","WT","SBARRO",FALSE
+"GSM6613751","Culture","WT","SBARRO",FALSE
+"GSM6613752","Culture","WT","SBARRO",FALSE
+"GSM6613753","Culture","WT","SBARRO",FALSE
+"GSM6614324","WT","WT","unknown",FALSE
+"GSM6614325","WT","Ctcf homozygous mutation","unknown",FALSE
+"GSM6614326","WT","WT","unknown",FALSE
+"GSM6614327","WT","Ctcf homozygous mutation","unknown",FALSE
+"GSM6615081","BD","ADCY2_V151L","ad_lib",FALSE
+"GSM6634275","Unknown","Nex_Cre;Foxg1_flox","Unknown",FALSE
+"GSM6634276","WT","Foxg1_flox","Unknown",FALSE
+"GSM6637183","MG_depletion","FIRE_delta","Unknown",FALSE
+"GSM6637185","MG_depletion","FIRE_delta","Unknown",FALSE
+"GSM6637187","MG_depletion","FIRE_delta","Unknown",FALSE
+"GSM6637189","MG_depletion","FIRE_delta","Unknown",FALSE
+"GSM7528334","Unknown","Silc1_KO","Unknown",FALSE
+"GSM7528335","Unknown","Silc1_KO","Unknown",FALSE
+"GSM6704385","Unknown","Sst_Cre;RCE_flox","Unknown",FALSE
+"GSM6704386","Unknown","Sst_Cre;RCE_flox","Unknown",FALSE
+"GSM6704387","Unknown","Sst_Cre;RCE_flox","Unknown",FALSE
+"GSM6720056","Unknown","WT","Unknown",FALSE
+"GSM6720057","Unknown","WT","Unknown",FALSE
+"GSM6720058","Unknown","WT","Unknown",FALSE
+"GSM6720059","Unknown","WT","Unknown",FALSE
+"GSM6720060","Unknown","WT","Unknown",FALSE
+"GSM6720061","Unknown","WT","Unknown",FALSE
+"GSM6720062","Unknown","WT","Unknown",FALSE
+"GSM6720063","Unknown","WT","Unknown",FALSE
+"GSM6720064","Unknown","WT","Unknown",FALSE
+"GSM6720065","Unknown","WT","Unknown",FALSE
+"GSM6720066","Unknown","WT","Unknown",FALSE
+"GSM6720067","Unknown","WT","Unknown",FALSE
+"GSM6720068","Unknown","WT","Unknown",FALSE
+"GSM6720069","Unknown","WT","Unknown",FALSE
+"GSM6720070","Unknown","WT","Unknown",FALSE
+"GSM6720071","Unknown","WT","Unknown",FALSE
+"GSM6724130","diabete","Lepr_db","ad_lib",FALSE
+"GSM6727712","Unknown","P301S;APOE4_R136S","ad_lib",FALSE
+"GSM6727713","Unknown","P301S;APOE4_R136S","ad_lib",FALSE
+"GSM6727714","Unknown","P301S;APOE4_R136S","ad_lib",FALSE
+"GSM6727715","Unknown","P301S;APOE4_R136S","ad_lib",FALSE
+"GSM6727716","Unknown","P301S;APOE4_R136S","ad_lib",FALSE
+"GSM6727717","Unknown","P301S;APOE4_R136S","ad_lib",FALSE
+"GSM6727718","Unknown","P301S;APOE4_R136S","ad_lib",FALSE
+"GSM6727719","Unknown","P301S;APOE4_R136S","ad_lib",FALSE
+"GSM6731194","Unknown","Bace1_flox;Thy1-cre","Unknown",FALSE
+"GSM6731196","Unknown","Bace1_flox;Thy1-cre","Unknown",FALSE
+"GSM6731198","Unknown","Bace1_flox;Thy1-cre","Unknown",FALSE
+"GSM6731200","Unknown","Bace1_flox;Thy1-cre","Unknown",FALSE
+"GSM6739127","Alcohol;AD","3xTgAD","alcohol",FALSE
+"GSM6739128","Alcohol","B6129","alcohol",FALSE
+"GSM6739129","Alcohol","B6129","alcohol",FALSE
+"GSM6739133","Alcohol","B6129","alcohol",FALSE
+"GSM6739134","Alcohol","B6129","alcohol",FALSE
+"GSM6739139","Alcohol;AD","3xTgAD","alcohol",FALSE
+"GSM6739140","Alcohol;AD","3xTgAD","alcohol",FALSE
+"GSM6739141","Alcohol;AD","3xTgAD","alcohol",FALSE
+"GSM6755764","Unknown","CLEAR","Unknown",FALSE
+"GSM6755765","Unknown","CLEAR","Unknown",FALSE
+"GSM6755766","Unknown","CLEAR","Unknown",FALSE
+"GSM6755767","Unknown","CLEAR","Unknown",FALSE
+"GSM6755768","Unknown","CLEAR;PS19","Unknown",FALSE
+"GSM6755769","Unknown","CLEAR;PS19","Unknown",FALSE
+"GSM6755770","Unknown","CLEAR;PS19","Unknown",FALSE
+"GSM6755771","Unknown","CLEAR;PS19","Unknown",FALSE
+"GSM6774420","Unknown","Unknown","Unknown",FALSE
+"GSM6797789","Unknown","5xFAD;Cx3cr1_CreERT2;Inpp5d_KO","tamoxifen",FALSE
+"GSM6805689","WT","unknown","unknown",FALSE
+"GSM6805692","WT","unknown","unknown",FALSE
+"GSM6824895","Unknown","Nestin_CreERT2;VEGF_flox;ROSA_LSL_EYFP","Tamoxifen",FALSE
+"GSM6969932","B-NHL","C57BL/6","B-NHL + CD19 CAR T cell therapy",FALSE
+"GSM6969933","Control","C57BL/6","B-NHL + NT T cell therapy (control)",FALSE
+"GSM6995235","WT","WT","Salt Depletion",FALSE
+"GSM6995236","High calory","Pepck-Vpr","Salt Depletion",FALSE
+"GSM7865908","Obesity","Pepck-Vpr","Salt Depletion",FALSE
+"GSM7865909","High calory","Pepck-Vpr","Salt Depletion",FALSE
+"GSM7010054","WT","WT","Unknown",FALSE
+"GSM7010055","Unknown","Atoh1_S193A","Unknown",FALSE
+"GSM7010056","WT","WT","Unknown",FALSE
+"GSM7010057","Unknown","Atoh1_S193A","Unknown",FALSE
+"GSM7010058","WT","WT","Unknown",FALSE
+"GSM7010059","Unknown","Atoh1_S193A","Unknown",FALSE
+"GSM7010060","WT","WT","Unknown",FALSE
+"GSM7010061","Unknown","Atoh1_S193A","Unknown",FALSE
+"GSM7010062","WT","WT","Unknown",FALSE
+"GSM7010063","Unknown","Atoh1_S193A","Unknown",FALSE
+"GSM7010064","WT","WT","Unknown",FALSE
+"GSM7010065","Unknown","Atoh1_S193A","Unknown",FALSE
+"GSM7010066","WT","WT","Unknown",FALSE
+"GSM7010067","WT","WT","Unknown",FALSE
+"GSM7029483","Water restriction","B6","Water restriction",FALSE
+"GSM7029484","Water restriction","B6","Water restriction",FALSE
+"GSM7029485","Water restriction","B6","Water restriction; Motor training",FALSE
+"GSM7029486","Water restriction","B6","Water restriction; Motor training",FALSE
+"GSM7029487","Water restriction","B6","Water restriction",FALSE
+"GSM7029488","Water restriction","B6","Water restriction",FALSE
+"GSM7029489","Water restriction","B6","Water restriction; Motor training",FALSE
+"GSM7029490","Water restriction","B6","Water restriction; Motor training",FALSE
+"GSM7029491","Water restriction","B6","Water restriction",FALSE
+"GSM7029492","Water restriction","B6","Water restriction",FALSE
+"GSM7029493","Water restriction","B6","Water restriction; Motor training",FALSE
+"GSM7029494","Water restriction","B6","Water restriction; Motor training",FALSE
+"GSM7031402","Unknown","hCLOCK_KI","Unknown",FALSE
+"GSM7031403","Unknown","hCLOCK_KI","Unknown",FALSE
+"GSM7031404","Unknown","hCLOCK_KI","Unknown",FALSE
+"GSM7031405","Unknown","hCLOCK_KI","Unknown",FALSE
+"GSM7031406","Unknown","Clock_KO","Unknown",FALSE
+"GSM7031407","Unknown","Clock_KO","Unknown",FALSE
+"GSM7031408","Unknown","Clock_KO","Unknown",FALSE
+"GSM7031409","Unknown","Clock_KO","Unknown",FALSE
+"GSM7031410","Unknown","hCLOCK_KI","Unknown",FALSE
+"GSM7031411","Unknown","hCLOCK_KI","Unknown",FALSE
+"GSM7031412","Unknown","hCLOCK_KI","Unknown",FALSE
+"GSM7031413","Unknown","hCLOCK_KI","Unknown",FALSE
+"GSM7031414","Unknown","Clock_KO","Unknown",FALSE
+"GSM7031415","Unknown","Clock_KO","Unknown",FALSE
+"GSM7031416","Unknown","Clock_KO","Unknown",FALSE
+"GSM7031417","Unknown","Clock_KO","Unknown",FALSE
+"GSM7048547","Unknown","WT","poly(I:C)",FALSE
+"GSM7048548","Unknown","WT","poly(I:C)",FALSE
+"GSM7048549","Unknown","WT","poly(I:C)",FALSE
+"GSM7048553","Unknown","WT","poly(I:C)",FALSE
+"GSM7048554","Unknown","WT","poly(I:C)",FALSE
+"GSM7048555","Unknown","WT","poly(I:C)",FALSE
+"GSM7048560","Unknown","WT","poly(I:C)",FALSE
+"GSM7048561","Unknown","WT","poly(I:C)",FALSE
+"GSM7048563","Unknown","WT","poly(I:C)",FALSE
+"GSM7048565","Unknown","Csf1r_KO","poly(I:C)",FALSE
+"GSM7048567","Unknown","WT","poly(I:C)",FALSE
+"GSM7048569","Unknown","Csf1r_KO","poly(I:C)",FALSE
+"GSM7050278","DS","Ts65Dn","none",FALSE
+"GSM7050279","DS","Ts65Dn","none",FALSE
+"GSM7050280","DS","Ts65Dn","none",FALSE
+"GSM7050666","TBI","WT","TBI",FALSE
+"GSM7070456","Unknown","WT","RH;HFD;STZ",FALSE
+"GSM7070457","Unknown","WT","AH;HFD;STZ",FALSE
+"GSM7070458","Unknown","WT","RH;HFD;STZ",FALSE
+"GSM7070459","Unknown","WT","AH;HFD;STZ",FALSE
+"GSM7070460","Unknown","WT","RH;HFD;STZ",FALSE
+"GSM7070461","Unknown","WT","AH;HFD;STZ",FALSE
+"GSM7070462","Unknown","WT","RH;HFD;STZ",FALSE
+"GSM7070463","Unknown","WT","AH;HFD;STZ",FALSE
+"GSM7070798","glioblastoma","WT","400 μg Trem2 ASO",FALSE
+"GSM7070799","glioblastoma","WT","401 μg Trem2 ASO",FALSE
+"GSM7070800","glioblastoma","WT","400 μg inactive ASO",FALSE
+"GSM7070801","glioblastoma","WT","400 μg inactive ASO",FALSE
+"GSM7074197","Unknown","P301S;cGas_KO","ad_lib",FALSE
+"GSM7074198","Unknown","P301S;cGas_KO","ad_lib",FALSE
+"GSM7074199","Unknown","P301S;cGas_KO","ad_lib",FALSE
+"GSM7074200","Unknown","P301S;cGas_KO","ad_lib",FALSE
+"GSM7074206","Unknown","P301S;cGas_KO","ad_lib",FALSE
+"GSM7074207","Unknown","P301S;cGas_KO","ad_lib",FALSE
+"GSM7074208","Unknown","P301S;cGas_KO","ad_lib",FALSE
+"GSM7074213","Unknown","P301S;cGas_KO","ad_lib",FALSE
+"GSM7074216","Unknown","P301S;cGas_KO","ad_lib",FALSE
+"GSM7083891","Unknown","cGas_KO","ad_lib",FALSE
+"GSM7083892","Unknown","cGas_KO","ad_lib",FALSE
+"GSM7083893","Unknown","cGas_KO","ad_lib",FALSE
+"GSM7083894","Unknown","cGas_KO","ad_lib",FALSE
+"GSM7074223","Unknown","WT","DMXAA",FALSE
+"GSM7074224","Unknown","WT","DMXAA",FALSE
+"GSM7074225","Unknown","WT","DMXAA",FALSE
+"GSM7074226","Unknown","WT","DMXAA",FALSE
+"GSM7074227","Unknown","Ifnar1_KO","Vehicle",FALSE
+"GSM7074228","Unknown","Ifnar1_KO","Vehicle",FALSE
+"GSM7074229","Unknown","Ifnar1_KO","Vehicle",FALSE
+"GSM7074230","Unknown","Ifnar1_KO","Vehicle",FALSE
+"GSM7074231","Unknown","Ifnar1_KO","DMXAA",FALSE
+"GSM7074232","Unknown","Ifnar1_KO","DMXAA",FALSE
+"GSM7074233","Unknown","Ifnar1_KO","DMXAA",FALSE
+"GSM7074234","Unknown","Ifnar1_KO","DMXAA",FALSE
+"GSM7074235","Unknown","WT","cGAS_inhibitor",FALSE
+"GSM7074236","Unknown","WT","cGAS_inhibitor",FALSE
+"GSM7074237","Unknown","WT","cGAS_inhibitor",FALSE
+"GSM7074238","Unknown","WT","cGAS_inhibitor",FALSE
+"GSM7074243","Unknown","P301S","cGAS_inhibitor",FALSE
+"GSM7074244","Unknown","P301S","cGAS_inhibitor",FALSE
+"GSM7074245","Unknown","P301S","cGAS_inhibitor",FALSE
+"GSM7074246","Unknown","P301S","cGAS_inhibitor",FALSE
+"GSM7102021","Dietary restriction","WT","Acute dietary restriction",FALSE
+"GSM7102022","Dietary restriction","WT","Acute dietary restriction",FALSE
+"GSM7102023","Dietary restriction","WT","Acute dietary restriction",FALSE
+"GSM7102024","WT","WT","ad_lib",FALSE
+"GSM7102025","WT","WT","ad_lib",FALSE
+"GSM7102027","WT","WT","ad_lib",FALSE
+"GSM7102028","WT","WT","ad_lib",FALSE
+"GSM7102029","WT","WT","ad_lib",FALSE
+"GSM7102030","WT","WT","ad_lib",FALSE
+"GSM7102031","Dietary restriction","WT","Long-term dietary restriction",FALSE
+"GSM7102032","Dietary restriction","WT","Long-term dietary restriction",FALSE
+"GSM7102033","Dietary restriction","WT","Long-term dietary restriction",FALSE
+"GSM7102034","Dietary restriction","WT","Long-term dietary restriction",FALSE
+"GSM7157741","Vascular dementia","WT","bilateral carotid artery stenosis",FALSE
+"GSM7157742","Vascular dementia","WT","bilateral carotid artery stenosis",FALSE
+"GSM7165399","Unknown","P301S;INK_ATTAC","none",FALSE
+"GSM7165400","Unknown","P301S;INK_ATTAC","none",FALSE
+"GSM7165401","AD","P301S","none",FALSE
+"GSM7165402","AD","P301S","none",FALSE
+"GSM7165403","Unknown","INK_ATTAC","none",FALSE
+"GSM7165404","Unknown","INK_ATTAC","none",FALSE
+"GSM7224035","Unknown","Unknown","USCs treatment",FALSE
+"GSM7224036","Unknown","Unknown","USCs treatment",FALSE
+"GSM7224037","Unknown","Unknown","USCs treatment",FALSE
+"GSM7224038","Unknown","Unknown","USCs treatment",FALSE
+"GSM7333220","Ischemia","Padi4_flox","transient brain ischemia",FALSE
+"GSM7333221","Ischemia","Padi4_flox","transient brain ischemia",FALSE
+"GSM7333222","Unknown","Slc17a7_Cre;Slc32a1_Cre;Padi4_flox","transient brain ischemia",FALSE
+"GSM7333223","Unknown","Slc17a7_Cre;Slc32a1_Cre;Padi4_flox","transient brain ischemia",FALSE
+"GSM7372101","WT","Plp1-eGFP","unknown",FALSE
+"GSM7372102","WT","wildtype","unknown",FALSE
+"GSM7372103","WT","Plp1-eGFP","unknown",FALSE
+"GSM7372104","WT","wildtype","unknown",FALSE
+"GSM7428953","WT","Nestin_CreERT2;R26_YFP","Unknown",FALSE
+"GSM7428954","Unknown","Nestin_CreERT2;Opa1_flox;R26_YFP","Unknown",FALSE
+"GSM7434365","Alcohol","WT","alcohol",FALSE
+"GSM7434366","Alcohol","WT","alcohol",FALSE
+"GSM7434369","Alcohol","WT","alcohol",FALSE
+"GSM7434371","Alcohol","WT","alcohol",FALSE
+"GSM7434372","Alcohol","WT","alcohol",FALSE
+"GSM7434378","Alcohol","WT","alcohol",FALSE
+"GSM7442823","Stroke","RGS5::GFP het","Contra (stroke)",FALSE
+"GSM7442825","Stroke","RGS5::GFP het","IPSI (stroke)",FALSE
+"GSM7442826","Stroke","RGS5::GFP het","Contra (stroke)",FALSE
+"GSM7442827","Stroke","RGS5::GFP het","IPSI (stroke)",FALSE
+"GSM7442828","Stroke","RGS5::GFP het","Contra (stroke)",FALSE
+"GSM7442829","Stroke","RGS5::GFP het","IPSI (stroke)",FALSE
+"GSM7462259","WT","Foxp3_GFP","Unknown",FALSE
+"GSM7462262","WT","WT","Unknown",FALSE
+"GSM7462266","Unknown","Foxp3_DTR","Diphtheria toxin",FALSE
+"GSM7467232","Unknown","Tmem119_creERT2;cGas_R241E","Unknown",FALSE
+"GSM7467233","Unknown","Tmem119_creERT2;cGas_R241E","Unknown",FALSE
+"GSM7467234","Unknown","Tmem119_creERT2","Unknown",FALSE
+"GSM7467235","Unknown","Tmem119_creERT2","Unknown",FALSE
+"GSM7467236","Unknown","Tmem119_creERT2","Unknown",FALSE
+"GSM7467268","Unknown","Tmem119_creERT2;cGas_R241E","H151 or DMSO",FALSE
+"GSM7467269","Unknown","Tmem119_creERT2;cGas_R241E","H151 or DMSO",FALSE
+"GSM7467270","Unknown","Tmem119_creERT2;cGas_R241E","H151 or DMSO",FALSE
+"GSM7467271","Unknown","Tmem119_creERT2;cGas_R241E","H151 or DMSO",FALSE
+"GSM7467272","Unknown","Tmem119_creERT2","H151 or DMSO",FALSE
+"GSM7467273","Unknown","Tmem119_creERT2","H151 or DMSO",FALSE
+"GSM7467274","Unknown","Tmem119_creERT2","H151 or DMSO",FALSE
+"GSM7467275","Unknown","Tmem119_creERT2","H151 or DMSO",FALSE
+"GSM7503684","Unknown","Kdm5a_KO","Unknown",FALSE
+"GSM7503685","Unknown","Kdm5a_KO","Unknown",FALSE
+"GSM7503686","Unknown","Kdm5a_KO","Unknown",FALSE
+"GSM7503687","Unknown","Kdm5a_KO","Unknown",FALSE
+"GSM7595834","WT","wild type","unknown",FALSE
+"GSM7595835","WT","Sox2-eGFP","unknown",FALSE
+"GSM7656310","WT","WT","DMEM",FALSE
+"GSM7656311","WT","WT","DMEM",FALSE
+"GSM7656312","WT","WT","DMEM",FALSE
+"GSM7656313","Unknown","WT","Japanese Encephalitis virus",FALSE
+"GSM7656314","Unknown","WT","Japanese Encephalitis virus",FALSE
+"GSM7656315","Unknown","WT","Japanese Encephalitis virus",FALSE
+"GSM7656316","Unknown","WT","Japanese Encephalitis virus",FALSE
+"GSM7656317","Unknown","WT","Japanese Encephalitis virus",FALSE
+"GSM7659475","Unknown","Unknown","Unknown",FALSE
+"GSM7659476","Unknown","Unknown","Unknown",FALSE
+"GSM7665908","Wild-derived mice","WT","ad_lib",FALSE
+"GSM7665910","Wild-derived mice","WT","ad_lib",FALSE
+"GSM7665911","Wild-derived mice","WT","ad_lib",FALSE
+"GSM7665912","Wild-derived mice","WT","ad_lib",FALSE
+"GSM7665931","Wild-derived mice","WT","ad_lib",FALSE
+"GSM7665933","Wild-derived mice","WT","ad_lib",FALSE
+"GSM7697242","Unknown","Emx1_Cre;Map2k1_flox;Map2k2_flox","none",FALSE
+"GSM7697243","Unknown","hGfap_Cre;Smom2","none",FALSE
+"GSM7697325","WT","WT","Unknown",FALSE
+"GSM7697326","WT","WT","Unknown",FALSE
+"GSM7707557","Unknown","5XFAD;Cpa3_Cre","unknown",FALSE
+"GSM7707559","Unknown","5XFAD;Cpa3_Cre","unknown",FALSE
+"GSM7707560","Unknown","5XFAD;Cpa3_Cre","unknown",FALSE
+"GSM7707563","Unknown","5XFAD;Cpa3_Cre","unknown",FALSE
+"GSM7713975","WT","Ctnnb1_flox;Smarca4_flox","unknown",FALSE
+"GSM7713976","Unknown","Blbp_Cre;Ctnnb1_flox;Smarca4_flox","unknown",FALSE
+"GSM7729200","Unknown","Unknown","MeOH-fixed",FALSE
+"GSM7749725","Unknown","P301S;APOE3_KI","HMGB1_inhibitors",FALSE
+"GSM7749726","Unknown","P301S;APOE3_KI","HMGB1_inhibitors",FALSE
+"GSM7749727","Unknown","P301S;APOE3_KI","HMGB1_inhibitors",FALSE
+"GSM7749728","Unknown","P301S;APOE3_KI","HMGB1_inhibitors",FALSE
+"GSM7749733","Unknown","P301S;APOE4_KI","HMGB1_inhibitors",FALSE
+"GSM7749734","Unknown","P301S;APOE4_KI","HMGB1_inhibitors",FALSE
+"GSM7749735","Unknown","P301S;APOE4_KI","HMGB1_inhibitors",FALSE
+"GSM7766591","AxD","hGFAP_R239H","ad_lib",FALSE
+"GSM7793652","AD","D2 Foxp1CTL","unknown",FALSE
+"GSM7793653","AD","D2 Foxp1CTL","unknown",FALSE
+"GSM7793654","AD","D2 Foxp1CTL","unknown",FALSE
+"GSM7793655","AD","D2 Foxp1cKO","ControlAAV or Foxp1AAV",FALSE
+"GSM7793656","AD","D2 Foxp1cKO","unknown",FALSE
+"GSM7793657","AD","D2 Foxp1cKO","unknown",FALSE
+"GSM7793658","WT","D2 Foxp1cKO","ControlAAV or Foxp1AAV",FALSE
+"GSM7793659","AD","D2 Foxp1cKO","unknown",FALSE
+"GSM7793660","AD","D2 Foxp1cKO","unknown",FALSE
+"GSM7793661","AD","D2 Foxp1CTL","unknown",FALSE
+"GSM7793662","AD","D2 Foxp1CTL","ControlAAV or Foxp1AAV",FALSE
+"GSM7793663","AD","D2 Foxp1CTL","ControlAAV or Foxp1AAV",FALSE
+"GSM7793664","AD","D2 Foxp1cKO","unknown",FALSE
+"GSM7793665","AD","D2 Foxp1cKO","unknown",FALSE
+"GSM7793666","Unknown","D2 Foxp1cKO","ControlAAV or Foxp1AAV",FALSE
+"GSM7793667","AD","D2 Foxp1cKO","unknown",FALSE
+"GSM7793668","AD","D2 Foxp1cKO","unknown",FALSE
+"GSM7793669","AD","D2 Foxp1cKO","unknown",FALSE
+"GSM7813681","WT","wild type","sham",FALSE
+"GSM7813682","WT","wild type","I/R",FALSE
+"GSM7813683","WT","wild type","sham",FALSE
+"GSM7813684","WT","wild type","I/R",FALSE
+"GSM7817742","Unknown","Gatad2b_KO","none",FALSE
+"GSM7817743","Unknown","Gatad2b_KO","none",FALSE
+"GSM7817744","Unknown","Gatad2b_KO","none",FALSE
+"GSM7817745","Unknown","Gatad2b_KO","none",FALSE
+"GSM7817746","Unknown","Gatad2b_KO","none",FALSE
+"GSM7817747","Unknown","Gatad2b_KO","none",FALSE
+"GSM7817748","Unknown","Gatad2b_KO","none",FALSE
+"GSM7847825","Anesthesia","WT","Isofluran",FALSE
+"GSM7847826","AD;Anesthesia","APP;PS1_KI","Isofluran",FALSE
+"GSM7847828","AD;Anesthesia","APP;PS1_KI","Isofluran",FALSE
+"GSM7847832","AD;Anesthesia","APP;PS1_KI","Isofluran",FALSE
+"GSM7847833","Anesthesia","WT","Isofluran",FALSE
+"GSM7847835","Anesthesia","WT","Isofluran",FALSE
+"GSM7847837","AD;Anesthesia","APP;PS1_KI","Isofluran",FALSE
+"GSM7847838","AD;Anesthesia","APP;PS1_KI","Ketamine",FALSE
+"GSM7847839","AD;Anesthesia","APP;PS1_KI","Ketamine",FALSE
+"GSM7847840","AD;Anesthesia","APP;PS1_KI","Ketamine",FALSE
+"GSM7847841","Anesthesia","WT","Ketamine",FALSE
+"GSM7869035","Unknown","Unknown","saline",FALSE
+"GSM7869036","Psilocybin treatment'","Unknown","psilocybin",FALSE
+"GSM7888498","Stroke","Spp1_CreER;R26_Tdtomato","Unknown",FALSE
+"GSM7888499","Stroke","Spp1_CreER;R26_Tdtomato","Unknown",FALSE
+"GSM7893468","WT","WT","AAV_retrograde",FALSE
+"GSM7893469","WT","WT","AAV_retrograde",FALSE
+"GSM7893470","WT","WT","AAV_retrograde",FALSE
+"GSM7893471","WT","WT","AAV_retrograde",FALSE
+"GSM7893472","WT","WT","AAV_retrograde",FALSE
+"GSM7893473","WT","WT","AAV_retrograde",FALSE
+"GSM7893474","WT","WT","AAV_retrograde",FALSE
+"GSM7893475","WT","WT","AAV_retrograde",FALSE
+"GSM7893476","WT","WT","AAV_retrograde",FALSE
+"GSM7893477","WT","WT","AAV_retrograde",FALSE
+"GSM7893482","WT","WT","AAV_retrograde",FALSE
+"GSM7893483","WT","WT","AAV_retrograde",FALSE
+"GSM7893484","WT","WT","AAV_retrograde",FALSE
+"GSM7893485","WT","WT","AAV_retrograde",FALSE
+"GSM7893486","WT","WT","AAV_retrograde",FALSE
+"GSM7893487","WT","WT","AAV_retrograde",FALSE
+"GSM7893488","WT","WT","AAV_retrograde",FALSE
+"GSM7893489","WT","WT","AAV_retrograde",FALSE
+"GSM7893490","WT","WT","AAV_retrograde",FALSE
+"GSM7893491","WT","WT","AAV_retrograde",FALSE
+"GSM7893492","WT","WT","AAV_retrograde",FALSE
+"GSM7893493","WT","WT","AAV_retrograde",FALSE
+"GSM7893494","WT","WT","AAV_retrograde",FALSE
+"GSM7893495","WT","WT","AAV_retrograde",FALSE
+"GSM7904792","hiPSc_implantation","APOE3_KI","hiPSc_APOE3_implantation",FALSE
+"GSM7904793","hiPSc_implantation","APOE4_KI","hiPSc_APOE4_implantation",FALSE
+"GSM7904796","hiPSc_implantation","APOE3_KI","hiPSc_APOE_KO_implantation",FALSE
+"GSM7946926","WT","C57BL/6","IUE;AAV-CAG-EGFP",FALSE
+"GSM7946927","WT","C57BL/6","AAV-CAG-EGFP",FALSE
+"GSM7946928","Pertubation","Cas9_KI","AAV-SCH9-hypPB and tdTomato-KASH injected into lateral ventricle at E14.5",FALSE
+"GSM7946929","Pertubation","Cas9_KI","AAV-SCH9-hypPB and tdTomato-KASH injected into lateral ventricle at E14.5",FALSE
+"GSM7946930","Pertubation","Cas9_KI","AAV-SCH9-hypPB and gRNA library injected into lateral ventricle at E14.5",FALSE
+"GSM7946931","Pertubation","Cas9_KI","AAV-SCH9-hypPB and gRNA library injected into lateral ventricle at E14.5",FALSE
+"GSM7946932","Pertubation","Cas9_KI","AAV-SCH9-hypPB and gRNA library injected into lateral ventricle at E14.5",FALSE
+"GSM7946933","Pertubation","Cas9_KI","AAV-SCH9-hypPB and gRNA library injected into lateral ventricle at E14.5",FALSE
+"GSM7946934","Pertubation","Cas9_KI","AAV-SCH9-hypPB and gRNA library injected into lateral ventricle at E14.5",FALSE
+"GSM7946935","Pertubation","Cas9_KI","AAV-SCH9-hypPB and gRNA library injected",FALSE
+"GSM7946936","Pertubation","Cas9_KI","AAV-SCH9-hypPB and gRNA library injected into lateral ventricle at E14.5",FALSE
+"GSM7946937","Pertubation","Cas9_KI","AAV-SCH9-hypPB and gRNA library injected into lateral ventricle at E14.5",FALSE
+"GSM7946938","Pertubation","Cas9_KI","AAV-SCH9-hypPB and gRNA library injected into lateral ventricle at E14.5",FALSE
+"GSM7946939","Pertubation","Cas9_KI","AAV-SCH9-hypPB and gRNA library injected into lateral ventricle at E14.5",FALSE
+"GSM7947047","WT","Omp_GFP","Unknown",FALSE
+"GSM7947048","Unknown","Omp_GFP;HS5-1_del","Unknown",FALSE
+"GSM7947049","Unknown","Omp_GFP;ac1pCBS_del","Unknown",FALSE
+"GSM7947050","Unknown","Omp_GFP;3xCBS","Unknown",FALSE
+"GSM7947051","Unknown","Omp_GFP;HS5-1_inv","Unknown",FALSE
+"GSM7982531","Neural injury","NG2_CreERT2;Ai14_flox","Tamoxifen;Physical injury",FALSE
+"GSM7982532","Stroke","NG2_CreERT2;Ai14_flox","Tamoxifen;ET-1/L-NAME",FALSE
+"GSM7982534","Neural injury","Tbx18_CreERT2;Ai14_flox","Tamoxifen;Physical injury",FALSE
+"GSM7982535","Stroke","Tbx18_CreERT2;Ai14_flox","Tamoxifen;ET-1/L-NAME",FALSE
+"GSM8024488","WT","Aldh1l1_CreERT2","Tamoxifen",FALSE
+"GSM8024489","WT","Aldh1l1_CreERT3","Tamoxifen",FALSE
+"GSM8024490","Unknown","Aldh1l1_CreERT2;Arl13b_flox","Tamoxifen",FALSE
+"GSM8024491","Unknown","Aldh1l1_CreERT2;Arl13b_flox","Tamoxifen",FALSE
+"GSM8024492","Unknown","Aldh1l1_CreERT2;Smo_flox","Tamoxifen",FALSE
+"GSM8024493","Unknown","Aldh1l1_CreERT2;Smo_flox","Tamoxifen",FALSE
+"GSM8024494","Unknown","Aldh1l1_CreERT2;SmoM2_flox;Arl13b_flox","Tamoxifen",FALSE
+"GSM8024495","Unknown","Aldh1l1_CreERT2;SmoM2_flox;Arl13b_flox","Tamoxifen",FALSE
+"GSM8024496","Unknown","Aldh1l1_CreERT2;Ift88_flox","Tamoxifen",FALSE
+"GSM8386415","Unknown","APOE4_KI;TREM2_R47H","ad_lib",FALSE
+"GSM8386416","Unknown","APOE4_KI;TREM2_R47H","ad_lib",FALSE
+"GSM8386417","Unknown","APOE4_KI;TREM2_R47H","ad_lib",FALSE
+"GSM8386418","Unknown","APOE4_KI;TREM2_R47H","ad_lib",FALSE
+"GSM8386419","Unknown","APOE4_KI;TREM2_R47H","ad_lib",FALSE
+"GSM8386420","Unknown","APOE4_KI;TREM2_R47H","ad_lib",FALSE
+"GSM8386421","Unknown","APOE4_KI;TREM2_R47H","ad_lib",FALSE
+"GSM8386422","Unknown","APOE4_KI;TREM2_R47H","ad_lib",FALSE
+"GSM8386423","Unknown","APOE4_KI;TREM2_R47H","ad_lib",FALSE
+"GSM8038023","Unknown","WT","Control and Maternal separation",FALSE
+"GSM8038024","Unknown","WT","Control and Maternal separation",FALSE
+"GSM8041247","Fear condition","WT","fear conditioned",FALSE
+"GSM8041248","Fear condition","WT","fear conditioned",FALSE
+"GSM8041249","Fear condition","WT","fear conditioned",FALSE
+"GSM8041250","Fear condition","WT","fear conditioned",FALSE
+"GSM8041251","Fear condition","WT","fear conditioned",FALSE
+"GSM8041252","Fear condition","WT","fear conditioned",FALSE
+"GSM8041253","Fear condition","WT","fear conditioned",FALSE
+"GSM8041254","Fear condition","WT","fear conditioned",FALSE
+"GSM8041255","Fear condition","WT","fear conditioned",FALSE
+"GSM8041256","WT","WT","home caged",FALSE
+"GSM8041257","WT","WT","home caged",FALSE
+"GSM8041258","WT","WT","home caged",FALSE
+"GSM8041259","WT","WT","home caged",FALSE
+"GSM8041260","WT","WT","home caged",FALSE
+"GSM8041261","WT","WT","home caged",FALSE
+"GSM8041262","WT","WT","home caged",FALSE
+"GSM8041263","WT","WT","home caged",FALSE
+"GSM8041264","WT","WT","home caged",FALSE
+"GSM8047578","Unknown","Scn8aD_KO","Unknown",FALSE
+"GSM8047579","Unknown","Scn8aD_KO","Unknown",FALSE
+"GSM8047580","Unknown","Scn8aD_KO","Unknown",FALSE
+"GSM8070652","WT","13","Control",FALSE
+"GSM8070653","WT","13","Control",FALSE
+"GSM8070654","Obesity","13","Control",FALSE
+"GSM8070655","Obesity","13","Control",FALSE
+"GSM8070656","WT","13","Control",FALSE
+"GSM8070657","WT","14","Control",FALSE
+"GSM8070658","WT","14","Control",FALSE
+"GSM8070659","WT","14","Control",FALSE
+"GSM8070660","WT","14","Control",FALSE
+"GSM8070661","WT","14","Control",FALSE
+"GSM8070662","WT","53","Control",FALSE
+"GSM8070663","AD","53","Control",FALSE
+"GSM8070664","AD","53","Control",FALSE
+"GSM8070665","WT","53","Control",FALSE
+"GSM8070666","WT","53","Control",FALSE
+"GSM8070667","AD","43","Cuprizone",FALSE
+"GSM8070668","AD","43","Cuprizone",FALSE
+"GSM8070669","AD","43","Cuprizone",FALSE
+"GSM8070670","AD","43","Cuprizone",FALSE
+"GSM8070671","AD","43","Cuprizone",FALSE
+"GSM8070672","AD","45","Cuprizone",FALSE
+"GSM8070673","AD","45","Cuprizone",FALSE
+"GSM8070674","AD","45","Cuprizone",FALSE
+"GSM8070675","AD","45","Cuprizone",FALSE
+"GSM8070676","AD","45","Cuprizone",FALSE
+"GSM8070677","AD","46","Cuprizone",FALSE
+"GSM8070678","AD","46","Cuprizone",FALSE
+"GSM8070679","AD","46","Cuprizone",FALSE
+"GSM8070680","AD","46","Cuprizone",FALSE
+"GSM8070681","AD","46","Cuprizone",FALSE
+"GSM8070682","AD","39","Recovery",FALSE
+"GSM8070683","AD","39","Recovery",FALSE
+"GSM8070684","AD","39","Recovery",FALSE
+"GSM8070685","AD","39","Recovery",FALSE
+"GSM8070686","AD","39","Recovery",FALSE
+"GSM8070687","Obesity","40","Recovery",FALSE
+"GSM8070688","AD","40","Recovery",FALSE
+"GSM8070689","AD","40","Recovery",FALSE
+"GSM8070690","AD","40","Recovery",FALSE
+"GSM8070691","Recovery","40","Recovery",FALSE
+"GSM8070692","AD","41","Recovery",FALSE
+"GSM8070693","AD","41","Recovery",FALSE
+"GSM8070694","AD","41","Recovery",FALSE
+"GSM8070695","AD","41","Recovery",FALSE
+"GSM8070696","AD","41","Recovery",FALSE
+"GSM8072109","WT","WT","none",FALSE
+"GSM8072112","WT","WT","none",FALSE
+"GSM8072113","WT","WT","none",FALSE
+"GSM8077772","WT","WT","Unknown",FALSE
+"GSM8077773","WT","WT","Unknown",FALSE
+"GSM8077774","WT","WT","Unknown",FALSE
+"GSM8077775","WT","WT","Unknown",FALSE
+"GSM8077776","WT","WT","Unknown",FALSE
+"GSM8077777","WT","WT","Unknown",FALSE
+"GSM8077778","WT","WT","Unknown",FALSE
+"GSM8077779","WT","WT","Unknown",FALSE
+"GSM8077780","WT","WT","Unknown",FALSE
+"GSM8077781","WT","WT","Unknown",FALSE
+"GSM8077782","WT","WT","Unknown",FALSE
+"GSM8077783","WT","WT","Unknown",FALSE
+"GSM8077784","WT","WT","Control",FALSE
+"GSM8077785","Unknown","WT","Visual Deprivation",FALSE
+"GSM8077786","WT","WT","Control",FALSE
+"GSM8077787","Unknown","WT","Visual Deprivation",FALSE
+"GSM8077788","WT","WT","Control",FALSE
+"GSM8077789","Unknown","WT","Visual Deprivation",FALSE
+"GSM8077790","WT","WT","Control",FALSE
+"GSM8077791","Unknown","WT","Visual Deprivation",FALSE
+"GSM8086293","SD","WT","SD",FALSE
+"GSM8086294","SD","WT","SD",FALSE
+"GSM8086295","SD","WT","SD",FALSE
+"GSM8086296","SD","WT","SD",FALSE
+"GSM8144472","WT","WT","Unknown",FALSE
+"GSM8144473","WT","WT","Unknown",FALSE
+"GSM8144474","WT","WT","Unknown",FALSE
+"GSM8144475","WT","WT","Unknown",FALSE
+"GSM8144476","WT","WT","Unknown",FALSE
+"GSM8144477","WT","WT","Unknown",FALSE
+"GSM8190784","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190785","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190786","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190787","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190788","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190789","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190790","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190791","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190792","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190793","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190794","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190795","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190796","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190797","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190798","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190799","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190800","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190801","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190802","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190803","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190804","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190805","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190806","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8190807","Brain_calcification","Pdgfb_ret","ad_lib",FALSE
+"GSM8196536","Unknown","5xFAD;Cx3cr1_CreErt2;Eef1a1_LSL_eGFPL10a","Tamoxifen and VEGF/ASV",FALSE
+"GSM8196537","Unknown","5xFAD;Cx3cr1_CreErt2;Eef1a1_LSL_NS3_eGFPL10a_iPKR","Tamoxifen and VEGF/ASV",FALSE
+"GSM8232403","Melanoma","C57BL/6","Melanoma+Anti-PD1",FALSE
+"GSM8232404","WT","C57BL/6","Melanoma+Isotype (control)",FALSE
+"GSM8239679","Stroke","WT","MCAO",FALSE
+"GSM8239681","Stroke","WT","MCAO",FALSE
+"GSM8239683","Stroke","WT","MCAO",FALSE
+"GSM8239685","AD;Stroke","5xFAD","MCAO",FALSE
+"GSM8239687","AD;Stroke","5xFAD","MCAO",FALSE
+"GSM8252421","TBI","WT","TBI;Saline",FALSE
+"GSM8252422","Unknown","WT","TBI;IMP",FALSE
+"GSM8268580","MG_depletion","Csf1r_delta_FIRE","Unknown",FALSE
+"GSM8268581","MG_depletion","Csf1r_delta_FIRE","Unknown",FALSE
+"GSM8268582","MG_depletion","Csf1r_delta_FIRE","Unknown",FALSE
+"GSM8268583","MG_depletion","Csf1r_delta_FIRE","Unknown",FALSE
+"GSM8268584","WT","WT","Unknown",FALSE
+"GSM8268585","WT","WT","Unknown",FALSE
+"GSM8268586","WT","WT","Unknown",FALSE
+"GSM8268587","MG_depletion","Csf1r_delta_FIRE","Unknown",FALSE
+"GSM8268588","MG_depletion","Csf1r_delta_FIRE","Unknown",FALSE
+"GSM8268589","MG_depletion","Csf1r_delta_FIRE","Unknown",FALSE
+"GSM8268590","WT","WT","Unknown",FALSE
+"GSM8268591","WT","WT","Unknown",FALSE
+"GSM8268592","MG_depletion","Csf1r_delta_FIRE","Unknown",FALSE
+"GSM8268593","MG_depletion","Csf1r_delta_FIRE","Unknown",FALSE
+"GSM8268594","WT","WT","Unknown",FALSE
+"GSM8268595","WT","WT","Unknown",FALSE
+"GSM8268596","MG_depletion","Csf1r_delta_FIRE","Unknown",FALSE
+"GSM8268597","MG_depletion","Csf1r_delta_FIRE","Unknown",FALSE
+"GSM8268598","WT","WT","Unknown",FALSE
+"GSM8268599","WT","WT","Unknown",FALSE
+"GSM8268600","MG_depletion","Csf1r_delta_FIRE","Unknown",FALSE
+"GSM8268601","MG_depletion","Csf1r_delta_FIRE","Unknown",FALSE
+"GSM8268602","WT","WT","Unknown",FALSE
+"GSM8268603","WT","WT","Unknown",FALSE
+"GSM8268604","MG_depletion","Csf1r_delta_FIRE","Unknown",FALSE
+"GSM8268605","MG_depletion","Csf1r_delta_FIRE","Unknown",FALSE
+"GSM8268606","MG_depletion","Csf1r_delta_FIRE","Unknown",FALSE
+"GSM8268607","WT","WT","Unknown",FALSE
+"GSM8268608","MG_depletion","Csf1r_delta_FIRE","Unknown",FALSE
+"GSM8268609","WT","WT","Unknown",FALSE
+"GSM8275374","Unknown","5xFAD;Cx3cr1_CreERT2;Havcr2_flox","Tamoxifen",FALSE
+"GSM8275375","Unknown","5xFAD;Cx3cr1_CreERT2;Havcr2_flox","Tamoxifen",FALSE
+"GSM8281761","Anesthesia","WT","Sevoflurane",FALSE
+"GSM8281762","Anesthesia","WT","Sevoflurane",FALSE
+"GSM8281763","Anesthesia","WT","Sevoflurane",FALSE
+"GSM8316315","sensory deprived","WT","sensory deprived",FALSE
+"GSM8316316","sensory deprived","WT","sensory deprived",FALSE
+"GSM8316317","sensory deprived","WT","sensory deprived",FALSE
+"GSM8316318","sensory stimulated","WT","sensory stimulated",FALSE
+"GSM8316319","sensory stimulated","WT","sensory stimulated",FALSE
+"GSM8316320","sensory stimulated","WT","sensory stimulated",FALSE
+"GSM8316321","sensory stimulated","WT","sensory stimulated",FALSE
+"GSM8316322","sensory stimulated","WT","sensory stimulated",FALSE
+"GSM8316323","sensory stimulated","WT","sensory stimulated",FALSE
+"GSM8316324","sensory stimulated","WT","sensory stimulated",FALSE
+"GSM8316325","sensory stimulated","WT","sensory stimulated",FALSE
+"GSM8316326","sensory stimulated","WT","sensory stimulated",FALSE
+"GSM8316327","sensory stimulated","WT","sensory stimulated",FALSE
+"GSM8316328","sensory stimulated","WT","sensory stimulated",FALSE
+"GSM8316329","sensory stimulated","WT","sensory stimulated",FALSE
+"GSM8316804","WT","WT","Social",FALSE
+"GSM8316805","WT","WT","Control",FALSE
+"GSM8316806","WT","WT","Social",FALSE
+"GSM8316807","WT","WT","Control",FALSE
+"GSM8316808","WT","WT","Social",FALSE
+"GSM8316809","WT","WT","Social",FALSE
+"GSM8316810","WT","WT","Control",FALSE
+"GSM8316811","WT","WT","Social",FALSE
+"GSM8316812","WT","WT","Control",FALSE
+"GSM8316813","WT","WT","Social",FALSE
+"GSM8316814","WT","WT","Control",FALSE
+"GSM8316815","WT","WT","Social",FALSE
+"GSM8316816","WT","WT","Social",FALSE
+"GSM8316817","WT","WT","Social",FALSE
+"GSM8321867","Unknown","WT","MF",FALSE
+"GSM8321868","Unknown","WT","MF",FALSE
+"GSM8321869","Unknown","WT","HF",FALSE
+"GSM8321870","Unknown","WT","HF",FALSE
+"GSM8335423","Unknown","MLKL_KO","ad_lib",FALSE
+"GSM8335424","Unknown","MLKL_KO","ad_lib",FALSE
+"GSM8335425","Unknown","MLKL_KO","ad_lib",FALSE
+"GSM8341614","Unknown","AppNL-G-F;MAPT_KI","Human Tau administration",FALSE
+"GSM8341774","Unknown","AppNL-G-F;MAPT_KI","Human Tau administration",FALSE
+"GSM8341777","Unknown","AppNL-G-F;MAPT_KI","Human Tau administration",FALSE
+"GSM8365695","Unknown","Unknown","Unknown",FALSE
+"GSM8365696","Unknown","Unknown","Unknown",FALSE
+"GSM8365697","Unknown","Unknown","Unknown",FALSE
+"GSM8365698","Unknown","Unknown","Unknown",FALSE
+"GSM8365699","Unknown","Unknown","Unknown",FALSE
+"GSM8365700","Unknown","Unknown","Unknown",FALSE
+"GSM8365701","Unknown","Unknown","Unknown",FALSE
+"GSM8365702","Unknown","Unknown","Unknown",FALSE
+"GSM8365703","Unknown","Unknown","Unknown",FALSE
+"GSM8365704","Unknown","Unknown","Unknown",FALSE
+"GSM8365705","Unknown","Unknown","Unknown",FALSE
+"GSM8365706","Unknown","Unknown","Unknown",FALSE
+"GSM8365707","Unknown","Unknown","Unknown",FALSE
+"GSM8365708","Unknown","Unknown","Unknown",FALSE
+"GSM8365709","Unknown","Unknown","Unknown",FALSE
+"GSM8365710","Unknown","Unknown","Unknown",FALSE
+"GSM8365711","Unknown","Unknown","Unknown",FALSE
+"GSM8365712","Unknown","Unknown","Unknown",FALSE
+"GSM8365713","Unknown","Unknown","Unknown",FALSE
+"GSM8365714","Unknown","Unknown","Unknown",FALSE
+"GSM8365715","Unknown","Unknown","Unknown",FALSE
+"GSM8365716","Unknown","Unknown","Unknown",FALSE
+"GSM8365717","Unknown","Unknown","Unknown",FALSE
+"GSM8365718","Unknown","Unknown","Unknown",FALSE
+"GSM8365719","Unknown","Unknown","Unknown",FALSE
+"GSM8365720","Unknown","Unknown","Unknown",FALSE
+"GSM8365721","Unknown","Unknown","Unknown",FALSE
+"GSM8365722","Unknown","Unknown","Unknown",FALSE
+"GSM8365723","Unknown","Unknown","Unknown",FALSE
+"GSM8365724","Unknown","Unknown","Unknown",FALSE
+"GSM8365725","Unknown","Unknown","Unknown",FALSE
+"GSM8365726","Unknown","Unknown","Unknown",FALSE
+"GSM8376590","Unknown","Unknown","Unknown",FALSE
+"GSM8376591","Unknown","Unknown","Unknown",FALSE
+"GSM8376592","Unknown","Unknown","Unknown",FALSE
+"GSM8376593","Unknown","Unknown","Unknown",FALSE
+"GSM8376594","Unknown","Unknown","Unknown",FALSE
+"GSM8376595","Unknown","Unknown","Unknown",FALSE
+"GSM8376596","Unknown","Unknown","Unknown",FALSE
+"GSM8376597","Unknown","Unknown","Unknown",FALSE
+"GSM8376598","Unknown","Unknown","Unknown",FALSE
+"GSM8376599","Unknown","Unknown","Unknown",FALSE
+"GSM8376600","Unknown","Unknown","Unknown",FALSE
+"GSM8376601","Unknown","Unknown","Unknown",FALSE
+"GSM8376602","Unknown","Unknown","Unknown",FALSE
+"GSM8376603","Unknown","Unknown","Unknown",FALSE
+"GSM8376604","Unknown","Unknown","Unknown",FALSE
+"GSM8376605","Unknown","Unknown","Unknown",FALSE
+"GSM8376606","Unknown","Unknown","Unknown",FALSE
+"GSM8376607","Unknown","Unknown","Unknown",FALSE
+"GSM8376608","Unknown","Unknown","Unknown",FALSE
+"GSM8376609","Unknown","Unknown","Unknown",FALSE
+"GSM8376610","Unknown","Unknown","Unknown",FALSE
+"GSM8376611","Unknown","Unknown","Unknown",FALSE
+"GSM8376612","Unknown","Unknown","Unknown",FALSE
+"GSM8376613","Unknown","Unknown","Unknown",FALSE
+"GSM8376614","Unknown","Unknown","Unknown",FALSE
+"GSM8376615","Unknown","Unknown","Unknown",FALSE
+"GSM8376616","Unknown","Unknown","Unknown",FALSE
+"GSM8376617","Unknown","Unknown","Unknown",FALSE
+"GSM8376618","Unknown","Unknown","Unknown",FALSE
+"GSM8376619","Unknown","Unknown","Unknown",FALSE
+"GSM8376620","Unknown","Unknown","Unknown",FALSE
+"GSM8376621","Unknown","Unknown","Unknown",FALSE
+"GSM8376622","Unknown","Unknown","Unknown",FALSE
+"GSM8376623","Unknown","Unknown","Unknown",FALSE
+"GSM8376624","Unknown","Unknown","Unknown",FALSE
+"GSM8376625","Unknown","Unknown","Unknown",FALSE
+"GSM8376626","Unknown","Unknown","Unknown",FALSE
+"GSM8376627","Unknown","Unknown","Unknown",FALSE
+"GSM8376628","Unknown","Unknown","Unknown",FALSE
+"GSM8376629","Unknown","Unknown","Unknown",FALSE
+"GSM8376630","Unknown","Unknown","Unknown",FALSE
+"GSM8376631","Unknown","Unknown","Unknown",FALSE
+"GSM8376632","Unknown","Unknown","Unknown",FALSE
+"GSM8376633","Unknown","Unknown","Unknown",FALSE
+"GSM8376634","Unknown","Unknown","Unknown",FALSE
+"GSM8376635","Unknown","Unknown","Unknown",FALSE
+"GSM8376636","Unknown","Unknown","Unknown",FALSE
+"GSM8376637","Unknown","Unknown","Unknown",FALSE
+"GSM8376638","Unknown","Unknown","Unknown",FALSE
+"GSM8384860","TBI","WT","Closed skull cortical impact",FALSE
+"GSM8384861","TBI","WT","Closed skull cortical impact",FALSE
+"GSM8384862","TBI","WT","Closed skull cortical impact",FALSE
+"GSM8384863","TBI","WT","Closed skull cortical impact",FALSE
+"GSM8384864","TBI","WT","Closed skull cortical impact",FALSE
+"GSM8384865","TBI","WT","Closed skull cortical impact",FALSE
+"GSM8384866","TBI","WT","Closed skull cortical impact",FALSE
+"GSM8384867","TBI","WT","Closed skull cortical impact",FALSE
+"GSM8384868","TBI","WT","Closed skull cortical impact",FALSE
+"GSM8384869","TBI","WT","Closed skull cortical impact",FALSE
+"GSM8384870","TBI","WT","Closed skull cortical impact",FALSE
+"GSM8384871","TBI","WT","Closed skull cortical impact",FALSE
+"GSM8409499","Unknown","Dlx5/6_Cre;Fezf2_lacZ;Sun1_eGFP","Unknown",FALSE
+"GSM8409500","Unknown","Dlx5/6_Cre;Fezf2_lacZ;Sun1_eGFP","Unknown",FALSE
+"GSM8409501","Unknown","Dlx5/6_Cre;Fezf2_lacZ;Sun1_eGFP","Unknown",FALSE
+"GSM8409502","Unknown","Nkx2.1_Cre;Bax_flox;Sun1_eGFP","Unknown",FALSE
+"GSM8409503","Unknown","Nkx2.1_Cre;Bax_flox;Sun1_eGFP","Unknown",FALSE
+"GSM8409504","Unknown","Nkx2.1_Cre;Bax_flox;Sun1_eGFP","Unknown",FALSE
+"GSM8409505","Unknown","Nkx2.1_Cre;Fezf2_lacZ;Bax_flox;Sun1_eGFP","Unknown",FALSE
+"GSM8409506","Unknown","Nkx2.1_Cre;Fezf2_lacZ;Bax_flox;Sun1_eGFP","Unknown",FALSE
+"GSM8409507","Unknown","Nkx2.1_Cre;Fezf2_lacZ;Sun1_eGFP","Unknown",FALSE
+"GSM8409508","Unknown","Nkx2.1_Cre;Fezf2_lacZ;Bax_flox;Sun1_eGFP","Unknown",FALSE
+"GSM8409509","Unknown","Nkx2.1_Cre;Fezf2_lacZ;Bax_flox;Sun1_eGFP","Unknown",FALSE
+"GSM8412962","Unknown","WT","Corticosterone",FALSE
+"GSM8412964","Unknown","WT","Corticosterone",FALSE
+"GSM8412965","Unknown","WT","Corticosterone",FALSE
+"GSM8412967","Unknown","WT","Corticosterone",FALSE
+"GSM8424375","WT","BAC_GLT1_eGFP;8.3kb_EAAT2_tdT","Unknown",FALSE
+"GSM8424376","WT","BAC_GLT1_eGFP;8.3kb_EAAT2_tdT","Unknown",FALSE
+"GSM8425529","WT","WT","Unknown",FALSE
+"GSM8425530","WT","WT","Unknown",FALSE
+"GSM8425531","WT","WT","Unknown",FALSE
+"GSM8425532","WT","WT","Unknown",FALSE
+"GSM8425533","ASD","Chd8_KO","Unknown",FALSE
+"GSM8425534","ASD","Chd8_KO","Unknown",FALSE
+"GSM8425535","ASD","Chd8_KO","Unknown",FALSE
+"GSM8425536","ASD","Chd8_KO","Unknown",FALSE
+"GSM8425537","WT","WT","Unknown",FALSE
+"GSM8425538","WT","WT","Unknown",FALSE
+"GSM8425539","WT","WT","Unknown",FALSE
+"GSM8425540","WT","WT","Unknown",FALSE
+"GSM8425541","ASD","Chd8_KO","Unknown",FALSE
+"GSM8425542","ASD","Chd8_KO","Unknown",FALSE
+"GSM8425543","ASD","Chd8_KO","Unknown",FALSE
+"GSM8425544","ASD","Chd8_KO","Unknown",FALSE
+"GSM8425545","WT","WT","Unknown",FALSE
+"GSM8425546","WT","WT","Unknown",FALSE
+"GSM8425547","WT","WT","Unknown",FALSE
+"GSM8425548","WT","WT","Unknown",FALSE
+"GSM8425549","ASD","Chd8_KO","Unknown",FALSE
+"GSM8425550","ASD","Chd8_KO","Unknown",FALSE
+"GSM8425551","ASD","Chd8_KO","Unknown",FALSE
+"GSM8425552","ASD","Chd8_KO","Unknown",FALSE
+"GSM8425553","WT","WT","Unknown",FALSE
+"GSM8425554","WT","WT","Unknown",FALSE
+"GSM8425555","WT","WT","Unknown",FALSE
+"GSM8425556","WT","WT","Unknown",FALSE
+"GSM8425557","ASD","Chd8_KO","Unknown",FALSE
+"GSM8425558","ASD","Chd8_KO","Unknown",FALSE
+"GSM8425559","ASD","Chd8_KO","Unknown",FALSE
+"GSM8425560","ASD","Chd8_KO","Unknown",FALSE
+"GSM8436616","ASD","Chd8_KO","Unknown",FALSE
+"GSM8436617","ASD","Chd8_KO","Unknown",FALSE
+"GSM8436618","ASD","Chd8_KO","Unknown",FALSE
+"GSM8436619","ASD","Chd8_KO","Unknown",FALSE
+"GSM8447101","Epilepsy","WT","Pilocarpine",FALSE
+"GSM8452706","Unknown","EMX_Cre;MAP2K1_flox;MAP2K2_flox","Unknown",FALSE
+"GSM8452707","Unknown","hGFAP_Cre;MAP2K1_flox;MAP2K2_flox","Unknown",FALSE
+"GSM8472692","SDS","WT","Control Diet;SDS",FALSE
+"GSM8472693","SDS","WT","Control Diet;SDS",FALSE
+"GSM8472694","MG_depletion;SDS","WT","PLX Diet;SDS",FALSE
+"GSM8472695","MG_depletion;SDS","WT","PLX Diet;SDS",FALSE
+"GSM8472696","SDS","WT","Control Diet;SDS",FALSE
+"GSM8472697","SDS","WT","Control Diet;SDS",FALSE
+"GSM8472698","MG_depletion;SDS","WT","PLX Diet;SDS",FALSE
+"GSM8472699","MG_depletion;SDS","WT","PLX Diet;SDS",FALSE
+"GSM8479449","WT","unknown","unknown",FALSE
+"GSM8479450","WT","unknown","unknown",FALSE
+"GSM8503694","Unknown","Xist_flox;Zp3_Cre","Unknown",FALSE
+"GSM8503695","Unknown","Xist_flox;Zp3_Cre","Unknown",FALSE
+"GSM8503696","Unknown","Xist_flox;Zp3_Cre","Unknown",FALSE
+"GSM8503697","Unknown","Xist_flox;Zp3_Cre","Unknown",FALSE
+"GSM8503698","Unknown","Xist_flox;Zp3_Cre","Unknown",FALSE
+"GSM8503699","Unknown","Xist_flox;Zp3_Cre","Unknown",FALSE
+"GSM8503700","Unknown","Xist_flox;Zp3_Cre","Unknown",FALSE
+"GSM8503701","Unknown","Xist_flox;Zp3_Cre","Unknown",FALSE
+"GSM8504090","Unknown","Unknown","Unknown",FALSE
+"GSM8504091","Unknown","Sox1_Cre;Eed_flox","unknown",FALSE
+"GSM8504092","Unknown","Sox1_Cre;Eed_flox","unknown",FALSE
+"GSM8515162","Unknown","Ccr2_flox","WNV-NS5-E218A",FALSE
+"GSM8515163","Unknown","Ccr2_flox","WNV-NS5-E218A",FALSE
+"GSM8515164","Unknown","Cd8_Cre;Ccr2_flox","WNV-NS5-E218A",FALSE
+"GSM8515165","Unknown","Cd8_Cre;Ccr2_flox","WNV-NS5-E218A",FALSE
+"GSM8541692","Demyelination","WT","CPZ;Saline",FALSE
+"GSM8541693","Demyelination","WT","CPZ;Saline",FALSE
+"GSM8541694","Demyelination","WT","CPZ;Saline",FALSE
+"GSM8541695","Demyelination","WT","CPZ;Saline",FALSE
+"GSM8541696","Demyelination","WT","CPZ;Saline",FALSE
+"GSM8541697","Demyelination","WT","CPZ;Saline",FALSE
+"GSM8541698","Demyelination","WT","CPZ;Saline",FALSE
+"GSM8541699","Demyelination","WT","CPZ;Saline",FALSE
+"GSM8541700","Demyelination","WT","CPZ;Saline",FALSE
+"GSM8541701","Demyelination","WT","CPZ;Saline",FALSE
+"GSM8541702","Demyelination","WT","CPZ;Saline",FALSE
+"GSM8541703","Demyelination","WT","CPZ;Saline",FALSE
+"GSM8541704","Demyelination","WT","CPZ;Saline",FALSE
+"GSM8541705","Demyelination","WT","CPZ;Saline",FALSE
+"GSM8541706","Demyelination","WT","CPZ;Saline",FALSE
+"GSM8541707","Unknown","WT","CPZ;XPro1595",FALSE
+"GSM8541708","Unknown","WT","CPZ;XPro1596",FALSE
+"GSM8541709","Unknown","WT","CPZ;XPro1597",FALSE
+"GSM8541710","Unknown","WT","CPZ;XPro1598",FALSE
+"GSM8541711","Unknown","WT","CPZ;XPro1599",FALSE
+"GSM8541712","Unknown","WT","CPZ;XPro1600",FALSE
+"GSM8541713","Unknown","WT","CPZ;XPro1601",FALSE
+"GSM8541714","Unknown","WT","CPZ;XPro1602",FALSE
+"GSM8541715","Unknown","WT","CPZ;XPro1603",FALSE
+"GSM8541716","Unknown","WT","CPZ;XPro1604",FALSE
+"GSM8541717","Unknown","WT","CPZ;XPro1605",FALSE
+"GSM8541718","Unknown","WT","CPZ;XPro1606",FALSE
+"GSM8541719","Unknown","WT","CPZ;XPro1607",FALSE
+"GSM8541720","Unknown","WT","CPZ;XPro1608",FALSE
+"GSM8541721","Unknown","WT","CPZ;XPro1609",FALSE
+"GSM8551858","Unknown","WT","2,5-dimethoxy-4-iodoamphetamine ",FALSE
+"GSM8551860","Unknown","WT","2,5-dimethoxy-4-iodoamphetamine ",FALSE
+"GSM8553895","Unknown","WT","AAV9/JeT-SLC6A1",FALSE
+"GSM8594256","Unknown","Ascl1_flox;Glast_creERT2","Unknown",FALSE
+"GSM8594257","Unknown","Unknown","Unknown",FALSE
+"GSM8594258","Unknown","Huwe1_flox;Glast_creERT2","Unknown",FALSE
+"GSM8594259","Unknown","Unknown","Unknown",FALSE
+"GSM8594260","Unknown","Mycn_flox;Glast_creERT2","Unknown",FALSE
+"GSM8594261","Unknown","Unknown","Unknown",FALSE
+"GSM8594262","Unknown","Mycn_flox;Glast_creERT2","Unknown",FALSE
+"GSM8594263","Unknown","Unknown","Unknown",FALSE
+"GSM8594264","Unknown","Unknown","Unknown",FALSE
+"GSM8594265","Unknown","Unknown","Unknown",FALSE
+"GSM8594266","Unknown","Ascl1_flox;Glast_creERT2","Unknown",FALSE
+"GSM8594267","Unknown","Unknown","Unknown",FALSE
+"GSM8594268","Unknown","Huwe1_flox;Glast_creERT2","Unknown",FALSE
+"GSM8594269","Unknown","Unknown","Unknown",FALSE
+"GSM8599793","Unknown","Cd1d_KO","Cardiac arrest induced with potassium chloride",FALSE
+"GSM8599794","Unknown","Cd1d_KO","Cardiac arrest induced with potassium chloride",FALSE
+"GSM8599795","Cardiac arrest","WT","Cardiac arrest induced with potassium chloride",FALSE
+"GSM8599796","Cardiac arrest","WT","Cardiac arrest induced with potassium chloride",FALSE
+"GSM8609226","Unknown","WT","Crotonate;sub-threshold SOR",FALSE
+"GSM8609228","Unknown","WT","Crotonate;sub-threshold SOR",FALSE
+"GSM8650162","Unknown","Unknown","Unknown",FALSE
+"GSM8650572","Unknown","Unknown","Unknown",FALSE
+"GSM8650573","Unknown","hGFAP_Cre;Egfr_flox","Unknown",FALSE
+"GSM8650574","Unknown","hGFAP_Cre;MAP2K1_flox;MAP2K2_flox","Unknown",FALSE
+"GSM8650575","Unknown","Unknown","Unknown",FALSE
+"GSM8650576","Unknown","Unknown","Unknown",FALSE
+"GSM8650577","Unknown","Unknown","Unknown",FALSE
+"GSM8650578","Unknown","Unknown","Unknown",FALSE
+"GSM8650579","Unknown","Unknown","Unknown",FALSE
+"GSM8650580","Unknown","hGFAP_Cre;Egfr_flox","Unknown",FALSE
+"GSM8650581","Unknown","hGFAP_Cre;Egfr_flox","Unknown",FALSE
+"GSM8650582","Unknown","hGFAP_Cre;Egfr_flox","Unknown",FALSE
+"GSM8650583","Unknown","hGFAP_Cre;Egfr_flox","Unknown",FALSE
+"GSM8657353","PD","Gba_L444P;SNCA","Unknown",FALSE
+"GSM8657354","PD","Gba_L444P;SNCA","Unknown",FALSE
+"GSM8657355","PD","Gba_L444P;SNCA","Unknown",FALSE
+"GSM8657356","PD","Gba_L444P","Unknown",FALSE
+"GSM8657357","PD","Gba_L444P","Unknown",FALSE
+"GSM8657358","PD","Gba_L444P","Unknown",FALSE
+"GSM8657359","PD","Gba_L444P","Unknown",FALSE
+"GSM8657360","PD","SNCA","Unknown",FALSE
+"GSM8657361","PD","SNCA","Unknown",FALSE
+"GSM8657362","PD","SNCA","Unknown",FALSE
+"GSM8657367","PD","Gba_L444P","Unknown",FALSE
+"GSM8702686","Unknown","APP;PS1","KYL",FALSE
+"GSM8702687","Unknown","APP;PS1","KYL",FALSE
+"GSM8702688","Unknown","APP;PS1","KYL",FALSE
+"GSM8703408","Unknown","Unknown","forced swimming test",FALSE
+"GSM8705223","WT","Unknown","Unknown",FALSE
+"GSM8705224","Unknown","Unknown","Unknown",FALSE
+"GSM8707209","Unknown","PS19;TREM2_R47H;Cx3cr1_CreERT2","Tamoxifen",FALSE
+"GSM8707214","Unknown","PS19;TREM2_R47H","Tamoxifen",FALSE
+"GSM8707218","Unknown","PS19;TREM2_R47H","Tamoxifen",FALSE
+"GSM8707222","Unknown","PS19;TREM2_R47H","Tamoxifen",FALSE
+"GSM8707226","Unknown","PS19;TREM2_R47H","Tamoxifen",FALSE
+"GSM8707230","Unknown","PS19;TREM2_R47H","Tamoxifen",FALSE
+"GSM8709778","Unknown","Mr1_KO;P301S","Unknown",FALSE
+"GSM8709779","Unknown","Mr1_KO;P301S","Unknown",FALSE
+"GSM8709780","Unknown","Mr1_KO;P301S","Unknown",FALSE
+"GSM8709781","Unknown","Mr1_KO;P301S","Unknown",FALSE
+"GSM8748955","Unknown","Unknown","Unknown",FALSE
+"GSM8748956","Unknown","Unknown","Unknown",FALSE
+"GSM8751062","Unknown","WT","Full length NfL",FALSE
+"GSM8751063","Unknown","WT","Full length NfL",FALSE
+"GSM8751064","Unknown","WT","Coiled-coil NfL",FALSE
+"GSM8751065","Unknown","WT","Coiled-coil NfL",FALSE
+"GSM8751068","Unknown","WT","Full length NfL",FALSE
+"GSM8751069","Unknown","WT","Coiled-coil NfL",FALSE
+"GSM8776783","Unknown","HARE5_Hs","unknown",FALSE
+"GSM8776785","Unknown","HARE5_Hs","unknown",FALSE
+"GSM8807030","TBI;Hypothermia","WT","TBI;Hypothermia",FALSE
+"GSM8807031","TBI","WT","TBI",FALSE
+"GSM8807032","Hypothermia","WT","Sham;Hypothermia",FALSE
+"GSM8807033","Hypothermia","WT","Sham;Hypothermia",FALSE
+"GSM8807034","Hypothermia","WT","Sham;Hypothermia",FALSE
+"GSM8807038","TBI;Hypothermia","WT","TBI;Hypothermia",FALSE
+"GSM8807039","TBI;Hypothermia","WT","TBI;Hypothermia",FALSE
+"GSM8807040","TBI","WT","TBI",FALSE
+"GSM8807041","TBI","WT","TBI",FALSE
+"GSM7784885","Unknown","Ts65Dn","MGS",FALSE
+"GSM7784886","Unknown","Ts65Dn","MGS",FALSE
+"GSM7784887","Unknown","Ts65Dn","MGS",FALSE
+"GSM7784888","DS","Ts65Dn","Control",FALSE
+"GSM7784889","DS","Ts65Dn","Control",FALSE
+"GSM7784890","DS","Ts65Dn","Control",FALSE
+"GSM8493161","WT","WT","unknown",FALSE
+"GSM8493162","WT","WT","unknown",FALSE
+"GSM8493163","WT","WT","unknown",FALSE
