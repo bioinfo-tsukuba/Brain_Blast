@@ -101,5 +101,20 @@ sankey_df <- curated_GSE_CTXHIP[, c("GSM", "Model", "Mesoregion", "scsn", "Sex",
 write.csv(sankey_df, paste0("data/figure_data/", sub.project, "/", STEP, "_metadata_sanky_250518.csv"), row.names = F)
 
 
+df <- curated_GSE_10X[, c("GSM", "Model", "Genotype", "Treatment")]
+df$Remained <- df$GSM %in% curated_GSE_CTXHIP$GSM
 
+sort(unique(df$Model))
+df[df$Model == "alcohol", "Model"] <- "Alcohol"
+df[df$Model == "alcohol;AD", "Model"] <- "Alcohol;AD"
+df[df$Model == "Alzheimer's disease", "Model"] <- "AD"
+df[df$Model == "Alzheimer's disease'", "Model"] <- "AD"
+df[df$Model == "WT'", "Model"] <- "WT"
+df[df$Model == "Microglia_deletion", "Model"] <- "MG_depletion"
+df[df$Model == "Obesity'", "Model"] <- "Obesity"
+df[df$Model == "High calory'", "Model"] <- "High calory"
+df[df$Model == "Foxp1cKO", "Model"] <- "Unknown"
+df[df$Model == "Fear_conditioning", "Model"] <- "Fear conditioning"
+
+write.csv(df, paste0("data/figure_data/", sub.project, "/", STEP, "_model_genotype_treatment_250518.csv"), row.names = F)
 

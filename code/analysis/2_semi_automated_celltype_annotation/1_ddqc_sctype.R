@@ -23,6 +23,40 @@ source("https://raw.githubusercontent.com/IanevskiAleksandr/sc-type/master/R/gen
 source("https://raw.githubusercontent.com/IanevskiAleksandr/sc-type/master/R/sctype_score_.R")
 
 
+# 2025 June 16
+metadata <- read.csv(paste0("data/original_data/1_dataset_curation/3_annotated_results_10X_CTX_HIP_WT_AD_250518.csv"))
+metadata$Age <- as.numeric(metadata$Age)
+metadata <- subset(metadata, Age >= 2)
+
+Systematic_annotation_v2(metadata, exclude.existed.annotated.GSM = F, n_core = 8, add_log_to_latest = F)
+
+
+df <- read.csv(paste0("data/processed_data/", sub.project, "/", STEP, "_log/", "250616_142947.csv"))
+df <- subset(df, Comment != "Data is not a count data")
+df$GSE <- metadata$GSE[match(df$GSM, metadata$GSM)]
+mean((df$n_cell_before_DDQC - df$n_cell_after_DDQC) / df$n_cell_before_DDQC) # 0.271967
+sd((df$n_cell_before_DDQC - df$n_cell_after_DDQC) / df$n_cell_before_DDQC) # 0.08081873
+sum(df$n_cell_before_DDQC) # 9324774
+sum(df$n_cell_after_DDQC) # 6598076
+cells <- unlist(lapply(strsplit(df$detected_celltypes, ";"), unlist))
+
+df <- as.data.frame(-sort(-table(cells)))
+write.csv(df, "data/figure_data/2_semi_automated_celltype_annotation/1_dataset_num_including_others.csv", row.names = F)
+
+
+df <- read.csv(paste0("data/processed_data/", sub.project, "/", STEP, "_log/", "250616_142947.csv"))
+df <- subset(df, Comment != "Data is not a count data")
+
+list <- list(EN = df$GSM[grepl("Glutama", df$detected_celltypes)],
+             IN = df$GSM[grepl("GABA", df$detected_celltypes)],
+             OPC = df$GSM[grepl("precursor", df$detected_celltypes)],
+             AST = df$GSM[grepl("Astro", df$detected_celltypes)],
+             MG = df$GSM[grepl("Micro", df$detected_celltypes)],
+             ODC = df$GSM[grepl("Oligodendrocytes", df$detected_celltypes)],
+             EC = df$GSM[grepl("Endot", df$detected_celltypes)])
+saveRDS(list, "data/figure_data/2_semi_automated_celltype_annotation/1_GSM_upset.rds")
+
+
 # 2025 May 18
 metadata <- read.csv(paste0("data/original_data/1_dataset_curation/3_annotated_results_10X_CTX_HIP_WT_AD_250518.csv"))
 metadata$Age <- as.numeric(metadata$Age)

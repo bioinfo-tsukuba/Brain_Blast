@@ -78,7 +78,7 @@ ggsave(paste0("figure/1_data_curation/", "3_UBERON_graph_250518.png"),
        width = 5.8, height = 5)
 
 
-Mesoregion_df <- read.csv(paste0("data/figure_data/", sub.project, "/3_mesoregion_WTAD.csv"))
+Mesoregion_df <- read.csv(paste0("data/figure_data/", sub.project, "/3_mesoregion_WTAD_250518.csv"))
 Mesoregion_df <- rbind(Mesoregion_df, data.frame(Model = "AD", Mesoregion = "Cortex;Hippocampus", Count = 0))
 Mesoregion_df$Mesoregion[Mesoregion_df$Mesoregion == "Cortex;Hippocampus"] <- "Cortex+\nHippocampus"
 Mesoregion_df$Mesoregion <- factor(Mesoregion_df$Mesoregion, c("Cortex", "Cortex+\nHippocampus", "Hippocampus"))
@@ -121,7 +121,7 @@ set.seed(42)
 ggplot(metadata, aes(Sex, Age, fill = Model)) + geom_split_violin(alpha = 0.5, scale = "width") + 
   geom_jitter(position = position_jitterdodge(jitter.width = 0.2, dodge.width = 0.75), size = 0.1) +
   geom_text(aes(label = n), metadata_summary, position = position_dodge2(width = 0.8), size = 3) +
-  theme_minimal() + coord_flip()
+  theme_minimal() + coord_flip() + ylab("Age (weeks)")
 ggsave(paste0("figure/1_data_curation/", "3_metadata_age_sex_violin_250518.pdf"),
        width = 4.8, height = 2.8)
 ggsave(paste0("figure/1_data_curation/", "3_metadata_age_sex_violin_250518.png"),
@@ -139,3 +139,78 @@ ggsave(paste0("figure/1_data_curation/", "3_metadata_scsn_bar_250518.png"),
        width = 2.7, height = 2.25)
 
 
+
+
+df <- read.csv(paste0("data/figure_data/", sub.project, "/3_model_genotype_treatment_250518.csv"))
+
+model_summary <- df %>% group_by(Model, Remained) %>% summarise(n = length(Genotype)) %>%
+  group_by(Model) %>% mutate(N = sum(n))
+model_summary$Rank <- rank(-model_summary$N)
+model_summary_sub <- model_summary %>% group_by(Model, Rank, N) %>% summarise(n = unique(N))
+ggplot(subset(model_summary, Rank < 20), aes(reorder(Model, -N), n)) + 
+  geom_bar(aes(fill = Remained), stat = "identity", color = "gray30") + theme_minimal() + 
+  geom_text(aes(label = n), subset(model_summary_sub, Rank < 20), nudge_y = 100, size = 4) +
+  scale_fill_manual(values = c("gray98", "red")) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = c(1, 1),
+        legend.justification = c(1, 1), legend.background = element_rect(fill = "white", color = NA)) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1)), name = "GSM #") +
+  xlab("Top 20 counted mouse model")
+
+ggsave(paste0("figure/1_data_curation/", "3_metadata_model_top20_250518.pdf"),
+       width = 6.9, height = 2.8)
+ggsave(paste0("figure/1_data_curation/", "3_metadata_model_top20_250518.png"),
+       width = 6.9, height = 2.8)
+
+
+df_wt <- subset(df, Remained & Model == "WT")
+
+model_summary <- df_wt %>% group_by(Genotype) %>% summarise(n = length(Genotype))
+model_summary$Genotype[model_summary$Genotype == "Apoe3_KI"] <- "APOE3_KI"
+ggplot(model_summary, aes(reorder(Genotype, n), n, label = Genotype)) + geom_bar(stat = "identity") + 
+  geom_text(hjust = 0, nudge_y = 25, size = 3) + theme_classic() +
+  theme(axis.text.y = element_blank(), axis.ticks.y = element_blank()) + xlab("Genotype in WT") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.2)), name = "GSM #") +
+  coord_flip()
+ggsave(paste0("figure/1_data_curation/", "3_metadata_WT_genotype_250518.pdf"),
+       width = 4.2, height = 7.7)
+ggsave(paste0("figure/1_data_curation/", "3_metadata_WT_genotype_250518.png"),
+       width = 4.2, height = 7.7)
+
+df_ad <- subset(df, Remained & Model == "AD")
+
+model_summary <- df_ad %>% group_by(Genotype) %>% summarise(n = length(Genotype))
+model_summary$Genotype <- gsub("poe", "POE", model_summary$Genotype)
+model_summary$Genotype <- gsub("poE", "POE", model_summary$Genotype)
+model_summary$Genotype <- gsub("X", "x", model_summary$Genotype)
+model_summary$Genotype <- gsub("/", ";", model_summary$Genotype)
+model_summary <- model_summary %>% group_by(Genotype) %>% summarise(n = sum(n))
+ggplot(model_summary, aes(reorder(Genotype, n), n, label = Genotype)) + geom_bar(stat = "identity") + 
+  geom_text(hjust = 0, nudge_y = 7, size = 3) + theme_classic() +
+  theme(axis.text.y = element_blank(), axis.ticks.y = element_blank()) + xlab("Genotype in AD") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.2)), name = "GSM #") +
+  coord_flip()
+ggsave(paste0("figure/1_data_curation/", "3_metadata_AD_genotype_250518.pdf"),
+       width = 4.2, height = 7.7)
+ggsave(paste0("figure/1_data_curation/", "3_metadata_AD_genotype_250518.png"),
+       width = 4.2, height = 7.7)
+
+
+df_tre <- subset(df, Remained)
+unique(df_tre$Treatment)
+df_tre$Treatment[df_tre$Treatment == "unknown"] <- "Unknown"
+df_tre$Treatment[df_tre$Treatment == "none"] <- "None"
+df_tre$Treatment[df_tre$Treatment == "Ctrl"] <- "Control"
+df_tre$Treatment[df_tre$Treatment == "No injury control"] <- "Control"
+df_tre$Treatment[df_tre$Treatment == "Na√Øve"] <- "Naive"
+df_tre$Treatment[df_tre$Treatment == "exercise"] <- "Exercise"
+treat_summary <- df_tre %>% group_by(Treatment) %>% summarise(n = length(Genotype))
+ggplot(treat_summary, aes(reorder(Treatment, n), n, label = Treatment)) + geom_bar(stat = "identity") + 
+  geom_text(hjust = 0, nudge_y = 7, size = 3) + theme_classic() +
+  theme(axis.text.y = element_blank(), axis.ticks.y = element_blank()) + xlab("Treatment") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.2)), name = "GSM #") +
+  coord_flip()
+
+ggsave(paste0("figure/1_data_curation/", "3_metadata_treatment_250518.pdf"),
+       width = 4.2, height = 7.7)
+ggsave(paste0("figure/1_data_curation/", "3_metadata_treatment_250518.png"),
+       width = 4.2, height = 7.7)

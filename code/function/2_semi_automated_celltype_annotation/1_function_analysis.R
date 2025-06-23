@@ -17,7 +17,10 @@ Systematic_annotation_v2 <- function(metadata,
     dir.create(dirname(log_path), showWarnings = FALSE, recursive = TRUE)
     data.table::fwrite(data.frame(GSM = character(),
                                   Comment = character(),
-                                  Message = character()),
+                                  Message = character(),
+                                  n_cell_before_DDQC = character(),
+                                  n_cell_after_DDQC = character(),
+                                  detected_celltypes = character()),
                        log_path)
   } else {
     time <- list.files(file.path("data", "processed_data", sub.project, paste0(STEP, "_log")))
@@ -81,6 +84,10 @@ Systematic_annotation_v2 <- function(metadata,
       comment <- "Data is not a count data"
       msg     <- "No error"
       
+      n_cell_before_DDQC <- NA
+      n_cell_after_DDQC <- NA
+      detected_celltypes <- NA
+      
       if (count) {
         tryCatch({
           d <- subset(d, nCount_RNA > 100)
@@ -94,9 +101,13 @@ Systematic_annotation_v2 <- function(metadata,
             comment <- "Failure in DDQC"
             d <- DDQC.ScType(d, gene_set_list, run.ScType = FALSE)
             
+            n_cell_before_DDQC <- ncol(d)
+            
             comment <- "Failure in ScType"
             d <- DDQC.ScType(subset(d, DDQC == "Pass"), gene_set_list,
                              run.DDQC = FALSE, annotation = "After_DDQC_")
+            n_cell_after_DDQC <- ncol(d)
+            detected_celltypes <- paste(unique(d$After_DDQC_Brain), collapse = ";")
             
             name <- sub("original\\.rds$", "ScType.rds", file)
             saveRDS(d, file.path(all.outputpath, name))
@@ -111,7 +122,12 @@ Systematic_annotation_v2 <- function(metadata,
       ##---------------------------------------------------------------
       
       ## ③ 1 行データフレーム
-      out <- data.frame(GSM = i, Comment = comment, Message = msg)
+      out <- data.frame(GSM = i, 
+                        Comment = comment,
+                        Message = msg, 
+                        n_cell_before_DDQC = n_cell_before_DDQC, 
+                        n_cell_after_DDQC = n_cell_after_DDQC, 
+                        detected_celltypes = detected_celltypes)
       
       ## ④ ── ファイルロック付きで追記 ───────────────────
       lockfile <- paste0(log_path, ".lock")

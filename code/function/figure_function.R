@@ -199,59 +199,6 @@ sanity.violin <- function(data, tissue = "Brain", group.by = "Before_DDQC_Brain"
 }
 
 
-
-plot.ggsankey <- function(data, 
-                          ann1 = "Before_DDQC_ScType_Score",
-                          ann2 = "After_DDQC_ScType_Score") {
-  df <- data.frame(as.character(data[[ann1]][, 1]),
-                   as.character(data[[ann2]][, 1]),
-                   1)
-  colnames(df) <- c("node1", "node2", "value")
-  
-  df <- df %>%
-    group_by(node1, node2) %>%
-    summarise(freq = n()) %>%
-    ungroup()
-  rownames(df) <- 1 : nrow(df)
-  
-  df <- df  %>%
-    gather_set_data(1:2) %>%
-    arrange(x, node1, desc(node2))
-  
-  df$x <- rep(c(ann1, ann2), each = nrow(df) / 2)
-  df$x <- factor(df$x, levels = c(ann1, ann2))
-  
-  ggplot() +
-    geom_parallel_sets(data = df,
-                       mapping = aes(x = x, id = id, split = y, 
-                                     value = freq, fill = node2), 
-                       color = "gray70", linewidth = 0.1,
-                       alpha = 0.5, axis.width = 0.05, n = 100, strength = 0.5) +
-    geom_parallel_sets_axes(data = df,
-                            mapping = aes(x = x, id = id, split = y, value = freq),
-                            axis.width = 0.05, fill = "gray95",
-                            color = "gray30", linewidth = 0.15) +
-    geom_parallel_sets_labels(data = subset(df, x == ann1),
-                              mapping = aes(x = x, id = id, split = y, value = freq),
-                              colour = 'gray35', size = 3, angle = 0,
-                              nudge_x = -0.05, hjust = 1) +
-    geom_parallel_sets_labels(data = subset(df, x == ann2),
-                              mapping = aes(x = x, id = id, split = y, value = freq),
-                              colour = 'gray35', size = 3, angle = 0,
-                              nudge_x = 0.05, hjust = 0) +
-    theme_minimal() +
-    theme(
-      legend.position = "none",
-      panel.grid.major = element_blank(),
-      panel.grid.minor = element_blank(),
-      axis.text.y = element_blank(),
-      axis.text.x = element_text(size = 8, face = "bold"),
-      axis.title.x  = element_blank()
-    )
-}
-
-
-
 DDQC.ScType <- function(data,
                         annotation = "Before_DDQC_",
                         run.DDQC = TRUE,
@@ -605,6 +552,7 @@ DimPlot.filter <- function(data,
                            filter.color = "gray95", 
                            cluster = "seurat_clusters", 
                            size = 0.5,
+                           alpha = 0.8,
                            size.out = 0.1,
                            label = F,
                            label.cluster = "seurat_clusters",
@@ -619,18 +567,17 @@ DimPlot.filter <- function(data,
                    data[[cluster]],
                    data[[label.cluster]])
   colnames(df) <- c("UMAP1", "UMAP2", "filter", "cluster", "label_cluster")
-  df1 <- subset(df, filter == T)
-  df2 <- subset(df, filter == F)
+  df1 <- subset(df, filter == "Pass")
+  df2 <- subset(df, filter == "Filtered_out")
   
   df$cluster <- as.factor(df$cluster)
   
   g <- ggplot() +
     geom_point(data = df1, mapping = aes(UMAP1, UMAP2, color = cluster),
-               size = size) +
+               size = size, alpha = alpha) +
     geom_point(data = df2, mapping = aes(UMAP1, UMAP2), 
-               color = filter.color, size = size.out) +
-    theme_classic() + guides(colour = guide_legend(override.aes = list(size=3))) +
-    labs(color = "Celltype")
+               color = filter.color, size = size.out, alpha = 0.25) +
+    theme_classic() + guides(colour = guide_legend(override.aes = list(size=3, alpha = 1)))
   
   if (label) {
     df3 <- df %>% group_by(label_cluster) %>%
@@ -660,20 +607,24 @@ DimPlot.filter <- function(data,
 
 
 segmented.violin.QC <- function(data, 
-                                rna = "mt", 
-                                cluster = "seurat_clusters",
-                                fill.cluster = "seurat_clusters",
+                                rna = "percent.mt", 
                                 fill.color = NULL) {
   
   if (!("DDQC" %in% colnames(data@meta.data))) {
     stop("the data should be before DDQC filtering")
   }
   
+  major_celltype <- data@meta.data %>% group_by(seurat_clusters, Celltype) %>% summarise(n = length(GSM)) %>%
+    group_by(seurat_clusters) %>% filter(Celltype != "Removed") %>% filter(n == max(n))
+  data$Celltype <- major_celltype$Celltype[match(data$seurat_clusters, major_celltype$seurat_clusters)]
   cn <- levels(data[[cluster]][, 1])
+  
+  cluster <- "seurat_clusters"
+  fill.cluster <- "Celltype"
   
   if (cluster != fill.cluster) {
     ord <- levels(data[[fill.cluster]][, 1])
-    m <- data@meta.data[data$DDQC, c(cluster, fill.cluster)]
+    m <- data@meta.data[data$DDQC == "Pass", c(cluster, fill.cluster)]
     
     colnames(m) <- c("cluster", "fill.cluster")
     
@@ -685,8 +636,13 @@ segmented.violin.QC <- function(data,
     cn <- cn[n]
   }
   
-  pct <- paste0(rna, ".percent")
-  fil <- paste0(rna, ".filter")
+  pct <- rna
+  if (!grepl("RNA", rna)) {
+    fil <- paste0(rna, "_RNA_pass_ddqc")
+  } else {
+    fil <- paste0(rna, "_pass_ddqc")
+  }
+  
   
   df <- data.frame(data[[pct]], data[[fil]], data[[cluster]], data[[fill.cluster]])
   colnames(df) <- c("percent", "filter", "cluster", "fill.cluster")
@@ -733,7 +689,7 @@ segmented.violin.QC <- function(data,
                        label = cn) +
     scale_y_continuous(expand = expansion(mult = c(0.01, 0.05))) +
     theme_classic() +
-    xlab("Cluster") + ylab(paste0("% of ", rna)) +
+    xlab("Cluster and major celltype") + ylab(rna) +
     facet_grid(~fill.cluster, scales = "free_x", space = "free", switch = "x") +
     theme(axis.ticks.x = element_blank(), legend.position = "none",
           strip.placement = "outside",
@@ -1044,9 +1000,10 @@ neural_transcriptome_meta_figures <- function(d) {
     geom_boxplot(outlier.size = 0, outlier.colour = "white", alpha = 0, linewidth = 0.75) +
     scale_color_manual(values = colorBlindGrey8[1:7], label = label) +
     theme_minimal() +
-    labs(x = "Celltype", y = "UMI", color = "Celltype") +
-    scale_y_continuous(trans = "log10") +
-    theme(axis.text.x = element_text(angle = 45, hjust = 1))
+    labs(x = "Celltype", y = "Median total reads (log scale)", color = "Celltype") +
+    scale_y_continuous(trans = "log10", breaks = c(100, 300, 1000, 3000, 10000, 30000)) +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+    guides(color = guide_legend(override.aes = list(size = 3, alpha = 1)))
   
   
   
@@ -1066,8 +1023,11 @@ neural_transcriptome_meta_figures <- function(d) {
     geom_boxplot(outlier.size = 0, outlier.colour = "white", alpha = 0, linewidth = 0.75) +
     scale_color_manual(values = colorBlindGrey8[1:7]) +
     theme_minimal() +
-    labs(x = "Celltype", y = "Proportion", color = "Cell") +
-    scale_y_continuous(trans = "log10", breaks = c(0.01, 0.03, 0.1, 0.3, 0.9), expand = expansion(mult = c(0.1, 0.1))) +
+    labs(x = "Celltype", y = "Proportion (log scale)", color = "Cell") +
+    scale_y_continuous(trans = "log10", 
+                       breaks = c(0.01, 0.03, 0.1, 0.3, 0.9), 
+                       expand = expansion(mult = c(0.1, 0.1)),
+                       labels = scales::label_percent(accuracy = 1)) +
     theme(axis.text.x = element_text(angle = 45, hjust = 1),
           legend.position = "")
   
@@ -1087,7 +1047,10 @@ neural_transcriptome_meta_figures <- function(d) {
     theme(axis.text.x = element_blank(),
           panel.grid = element_blank()) +
     labs(x = paste0(N, " GSM ID ordered by ranked cell count"),
-         fill = paste0("Celltype\n  n=", N))
+         fill = paste0("Celltype\n  n=", N)) +
+    scale_y_continuous(breaks = seq(0, 1, 0.25), 
+                       labels = scales::label_percent(accuracy = 1),
+                       name = "Proportion")
   
   g3 <- ggplot(cdf, aes(GSM, Count, group = 1)) +
     geom_line(linewidth = 0.75) +
@@ -1105,6 +1068,61 @@ neural_transcriptome_meta_figures <- function(d) {
   g6|g5|g4
 }
 
+
+
+
+
+neural_transcriptome_mt_rb_ncount_figures <- function(d) {
+  colnames(d)[1] <- "Celltype"
+  
+  d$Celltype[d$Celltype == "Oligodendrocyte precursor cells"] <- "OPC"
+  d$Celltype[d$Celltype == "Microglial cells"] <- "MG"
+  d$Celltype[d$Celltype == "GABAergic neurons"] <- "IN"
+  d$Celltype[d$Celltype == "Glutamatergic neurons"] <- "EN"
+  d$Celltype[d$Celltype == "Oligodendrocytes"] <- "ODC"
+  d$Celltype[d$Celltype == "Endothelial cells"] <- "EC"
+  d$Celltype[d$Celltype == "Astrocytes"] <- "AST"
+  
+  
+  df <- d %>% filter(Celltype %in% c("IN", "EN", "OPC", "AST", "MG", "ODC", "EC"))
+  df$Celltype <- factor(df$Celltype, c("EN", "IN", "OPC", "AST", "MG", "ODC", "EC"))
+  
+  s <- df %>% group_by(Celltype) %>%
+    summarise(len = length(unique(GSM)))
+  s <- s %>% group_by(Celltype) %>% summarise(n = paste0(" (n=", max(len), ")")) # min and max were same
+  label <- paste0(s$Celltype, s$n)
+  df$Celltype <- factor(label[match(df$Celltype, levels(df$Celltype))], levels = label)
+  
+  set.seed(42)
+  g0 <- ggplot(df, aes(Celltype, nFeature_RNA)) +
+    geom_jitter(aes(color = Celltype), width = 0.25, size = 0.25, alpha = 0.5) +
+    geom_boxplot(outlier.size = 0, outlier.colour = "white", alpha = 0, linewidth = 0.75) +
+    scale_color_manual(values = colorBlindGrey8[1:7], label = label) +
+    theme_minimal() +
+    labs(x = "Celltype", y = "Median UMI (log scale)", color = "Celltype") +
+    scale_y_continuous(trans = "log10", breaks = c(100, 300, 1000, 3000, 10000, 30000)) +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "none")
+  
+  g1 <- ggplot(df, aes(Celltype, (1 + percent.mt) / 100)) +
+    geom_jitter(aes(color = Celltype), width = 0.25, size = 0.25, alpha = 0.5) +
+    geom_boxplot(outlier.size = 0, outlier.colour = "white", alpha = 0, linewidth = 0.75) +
+    scale_color_manual(values = colorBlindGrey8[1:7], label = label) +
+    theme_minimal() +
+    labs(x = "Celltype", y = "1 + % mt (log scale)", color = "Celltype") +
+    scale_y_continuous(trans = "log10", labels = scales::label_percent(accuracy = 1)) +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "none")
+  
+  g2 <- ggplot(df, aes(Celltype, (1 + percent.rb) / 100)) +
+    geom_jitter(aes(color = Celltype), width = 0.25, size = 0.25, alpha = 0.5) +
+    geom_boxplot(outlier.size = 0, outlier.colour = "white", alpha = 0, linewidth = 0.75) +
+    scale_color_manual(values = colorBlindGrey8[1:7], label = label) +
+    theme_minimal() +
+    labs(x = "Celltype", y = "1 + % rb (log scale)", color = "Celltype") +
+    scale_y_continuous(trans = "log10", labels = scales::label_percent(accuracy = 1)) +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "none")
+  
+  g0 | g1 | g2
+}
 
 
 sctype_violin <- function(d) {
@@ -1206,9 +1224,73 @@ marker_violin <- function(d) {
 
 
 
+
+plot.ggsankey <- function(data, 
+                          ann1 = "Before_DDQC_ScType_Score",
+                          ann2 = "After_DDQC_ScType_Score",
+                          fill = NULL) {
+  df <- data@meta.data[, c(ann1, ann2)]
+  df$v <- 1
+  colnames(df) <- c("node1", "node2", "value")
+  
+  df <- df %>%
+    group_by(node1, node2) %>%
+    summarise(freq = n()) %>%
+    ungroup()
+  rownames(df) <- 1 : nrow(df)
+  
+  df <- df  %>%
+    gather_set_data(1:2) %>%
+    arrange(x, node1, desc(node2))
+  
+  df$x <- rep(c(ann1, ann2), each = nrow(df) / 2)
+  df$x <- factor(df$x, levels = c(ann1, ann2))
+  
+  node1_level <- df %>% group_by(node1) %>% filter(freq == max(freq), x == "seurat_clusters")
+  c <- c()
+  for (i in levels(node1_level$node2)) {
+    c <- c(c, node1_level$node1[node1_level$node2 == i])
+  }
+  
+  df$y <- factor(df$y, levels = c(as.character(c - 1), levels(df$node2)))
+  
+  sg <- ggplot() +
+    geom_parallel_sets(data = df,
+                       mapping = aes(x = x, id = id, split = y, 
+                                     value = freq, fill = node2), 
+                       color = "gray70", linewidth = 0.1,
+                       alpha = 0.5, axis.width = 0.05, n = 100, strength = 0.5) +
+    geom_parallel_sets_axes(data = df,
+                            mapping = aes(x = x, id = id, split = y, value = freq),
+                            axis.width = 0.05, fill = "gray95",
+                            color = "gray30", linewidth = 0.15) +
+    geom_parallel_sets_labels(data = subset(df, x == ann1),
+                              mapping = aes(x = x, id = id, split = y, value = freq),
+                              colour = 'gray35', size = 3, angle = 0,
+                              nudge_x = -0.05, hjust = 1) +
+    geom_parallel_sets_labels(data = subset(df, x == ann2),
+                              mapping = aes(x = x, id = id, split = y, value = freq),
+                              colour = 'gray35', size = 3, angle = 0,
+                              nudge_x = 0.05, hjust = 0) +
+    theme_minimal() +
+    theme(
+      legend.position = "none",
+      panel.grid.major = element_blank(),
+      panel.grid.minor = element_blank(),
+      axis.text.y = element_blank(),
+      axis.text.x = element_text(size = 8, face = "bold"),
+      axis.title.x  = element_blank()
+    )
+  
+  if (!is.null(fill)) {
+    sg <- sg + scale_fill_manual(values = fill)
+  }
+}
+
+
 check_ddqc_sctype_quality <- function(d_before, d_after) {
   
-  d_before$Celltype <- "Unknown"
+  d_before$Celltype <- "Removed"
   d_before$Celltype[colnames(d_after)] <- as.character(d_after$After_DDQC_Brain)
   
   d_before$Celltype[d_before$Celltype == "Oligodendrocyte precursor cells"] <- "OPC"
@@ -1218,28 +1300,37 @@ check_ddqc_sctype_quality <- function(d_before, d_after) {
   d_before$Celltype[d_before$Celltype == "Oligodendrocytes"] <- "ODC"
   d_before$Celltype[d_before$Celltype == "Astrocytes"] <- "AST"
   d_before$Celltype[d_before$Celltype == "Endothelial cells"] <- "EC"
-  d_before$Celltype[d_before$Celltype == "Mature neurons"] <- "Mature\nneurons"
-  d_before$Celltype[d_before$Celltype == "Immune system cells"] <- "Immune system\ncells"
-  
+  d_before$Celltype[d_before$Celltype == "Immune system cells"] <- "ISC"
+  d_before$Celltype[d_before$Celltype == "Mature neurons"] <- "MN"
+  d_before$Celltype[d_before$Celltype == "Unknown"] <- "Unknown"
   
   colors   <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E69F00",
-                "#F0E442", "purple", "gray30")
+                "purple", "#F0E442", "gray30", "gray95")
   d_before$Celltype <- factor(d_before$Celltype, levels = c("EN", "IN", "OPC", "AST", "MG", "ODC", "EC",
-                                              "Mature\nneurons", "Immune system\ncells", "Unknown"))
+                                              "ISC", "MN", "Unknown", "Removed"))
+  g0 <- plot.ggsankey(data = d_before, ann1 = "seurat_clusters", ann2 = "Celltype", fill = colors)
+  
+  if (!("umap" %in% names(d_before@reductions))) {
+    d_before <- RunUMAP(d_before, dims = 1:30)
+  }
   
   g1 <- DimPlot.filter(d_before, size = 0.1, cluster = "Celltype", label = T, label.cluster = "seurat_clusters", 
-                       color = colors, label.size = 3)
+                       color = colors, label.size = 4) + labs(color = "Celltype\n(major cluster)") + guides(alpha = "none")
   
   
-  g2 <- segmented.violin.QC(d_before, "mt", fill.cluster = "Celltype", fill.color = colors)
-  g3 <- segmented.violin.QC(d_before, "Rps", fill.cluster = "Celltype", fill.color = colors) +
+  g2 <- segmented.violin.QC(d_before, rna = "percent.mt", fill.color = colors) + ylab("% mt")
+  g3 <- segmented.violin.QC(d_before, rna = "percent.rb", fill.color = colors) +
     theme(axis.title.x = element_blank(), 
-          axis.text = element_blank(),
-          strip.text.x = element_blank())
-  g4 <- segmented.violin.QC(d_before, "Rpl", fill.cluster = "Celltype", fill.color = colors) +
+          axis.text.x = element_blank(),
+          strip.text.x = element_blank()) + ylab("% ribosomal")
+  g4 <- segmented.violin.QC(d_before, "nCount_RNA", fill.color = colors) +
     theme(axis.title.x = element_blank(), 
-          axis.text = element_blank(),
-          strip.text.x = element_blank())
+          axis.text.x = element_blank(),
+          strip.text.x = element_blank()) + ylab("# of UMI")
+  g5 <- segmented.violin.QC(d_before, "nFeature_RNA", fill.color = colors) +
+    theme(axis.title.x = element_blank(), 
+          axis.text.x = element_blank(),
+          strip.text.x = element_blank()) + ylab("# of read")
   
   
   
@@ -1251,18 +1342,24 @@ check_ddqc_sctype_quality <- function(d_before, d_after) {
   d_after$Celltype[d_after$After_DDQC_Brain == "Glutamatergic neurons"] <- "EN"
   d_after$Celltype[d_after$After_DDQC_Brain == "Oligodendrocytes"] <- "ODC"
   d_after$Celltype[d_after$After_DDQC_Brain == "Endothelial cells"] <- "EC"
-  d_after$Celltype[d_after$After_DDQC_Brain == "Mature neurons"] <- "Mature\nneurons"
-  d_after$Celltype[d_after$After_DDQC_Brain == "Immune system cells"] <- "Immune system\ncells"
+  d_after$Celltype[d_after$After_DDQC_Brain == "Mature neurons"] <- "MN"
+  d_after$Celltype[d_after$After_DDQC_Brain == "Immune system cells"] <- "ISC"
   
-  d_after$Celltype <- factor(d_after$Celltype, levels = c("EN", "IN", "OPC", "Astrocytes", "Microglia", "ODC", "EC",
-                                                "Mature\nneurons", "Immune system\ncells", "Unknown"))
+  d_after$Celltype <- factor(d_after$Celltype, levels = c("EN", "IN", "OPC", "AST", "MG", "ODC", "EC",
+                                                          "ISC", "MN", "Unknown"))
+  d_after@images <- list()
+  if (!("umap" %in% names(d_after@reductions))) {
+    d_after <- RunUMAP(d_after, dims = 1:30)
+  }
+  g6 <- DimPlot.filter(d_after, size = 0.1, cluster = "Celltype", label = T, label.cluster = "seurat_clusters", 
+                       color = colors, label.size = 4, alpha = 0.25) + labs(color = "Celltype") + guides(alpha = "none")
   
-  g5 <- DimPlot(d_after, pt.size = 0.01, group.by = "Celltype", cols = colors, label = T, repel = T, alpha = 0.25) +
-    theme_classic() + theme(legend.position = "", plot.title = element_blank()) +
-    labs(x = "UMAP1", y = "UMAP2")
+  top_row <- cowplot::plot_grid(g1, g6, ncol = 2, rel_widths = c(1, 1))
+  bottom_stack <- cowplot::plot_grid(g4, g5, g3, g2, ncol = 1, rel_heights = c(1, 1, 1, 1.75), align = "v", axis = "lr")
+  left_column <- cowplot::plot_grid(top_row, bottom_stack, ncol = 1, rel_heights = c(1, 1.25))
+  final_plot <- cowplot::plot_grid(left_column, g0, ncol = 2, rel_widths = c(2, 1.5))
   
-  
-  (g1 | (g3 / g4 / g2) | g5) + plot_layout(widths = c(0.95, 2, 1))
+  final_plot
 }
 
 
@@ -1922,11 +2019,21 @@ umap_axis_arrow <- function(df) {
 }
 
 
-dimplot_featureplot_metadata <- function(s, option = "H") {
+dimplot_featureplot_metadata <- function(s, option = "H", theta = 0) {
+  theta <- theta / 180 * pi
   s$percent.mt <- PercentageFeatureSet(s, pattern = "^mt-")
   df <- s@meta.data
   df$UMAP1 <- s@reductions$umap@cell.embeddings[, 1]
   df$UMAP2 <- s@reductions$umap@cell.embeddings[, 2]
+  
+  rotation_matrix <- matrix(c(cos(theta), -sin(theta),
+                              sin(theta),  cos(theta)),
+                            nrow = 2)
+  
+  rotated_umap <- as.matrix(df[, c("UMAP1", "UMAP2")]) %*% rotation_matrix
+  
+  df$UMAP1 <- rotated_umap[, 1]
+  df$UMAP2 <- rotated_umap[, 2]
   
   arr <- umap_axis_arrow(df)
   
@@ -1964,24 +2071,176 @@ dimplot_featureplot_metadata <- function(s, option = "H") {
     theme_void() +
     guides(color = guide_legend(override.aes = list(size = 1, alpha = 1)))
   g5 <- ggplot(df, aes(UMAP1, UMAP2)) + 
+    theme_void() + geom_point(aes(color = scsn), size = 0.25) +
+    guides(color = guide_legend(override.aes = list(size = 1, alpha = 1)))
+  g6 <- ggplot(df, aes(UMAP1, UMAP2)) +
+    geom_point(aes(color = Age), size = 0.25) +
     geom_path(aes(x, y), arr, linewidth = 0.5, 
               arrow = arrow(length = unit(0.25, "lines"), 
                             ends = "both", 
                             type = "closed")) +
     geom_text(aes(label = label, angle = ifelse(label == "UMAP2", 90, 0)), 
               arr, size = 2.5) +
-    theme_void() + geom_point(aes(color = scsn), size = 0.25) +
-    guides(color = guide_legend(override.aes = list(size = 1, alpha = 1)))
-  g6 <- ggplot(df, aes(UMAP1, UMAP2, color = Age)) + geom_point(size = 0.25) +
     theme_void() + scale_color_viridis_c(option = option)
   g7 <- ggplot(df, aes(UMAP1, UMAP2, color = 1 + percent.mt)) + geom_point(size = 0.25) +
-    theme_void() + scale_color_viridis_c(trans = "log10")
+    theme_void() + scale_color_viridis_c(trans = "log10", name = "1 + % mt\n(log scale)")
   g8 <- ggplot(df, aes(UMAP1, UMAP2, color = nFeature_RNA)) + geom_point(size = 0.25) +
     theme_void() + scale_color_viridis_c(trans = "log10")
   
   
   
-  (g1 / g5) | (g2 / g6) | (g3 / g7) | (g4 / g8)
+  (g1 / g6) | (g2 / g5) | (g3 / g7) | (g4 / g8)
+}
+
+
+
+plot_upset <- function(df, GoI = NULL, add_y = 30, nudge_y = 2, size = 2, linewidth = 8.75) {
+  
+  list_upset <- list(sc_Age = subset(df, scsn == "sc")$Gene[subset(df, scsn == "sc")$`q_Age` < 0.05],
+                     sn_Age = subset(df, scsn == "sn")$Gene[subset(df, scsn == "sn")$`q_Age` < 0.05],
+                     sc_Model = subset(df, scsn == "sc")$Gene[subset(df, scsn == "sc")$`q_Model` < 0.05],
+                     sn_Model = subset(df, scsn == "sn")$Gene[subset(df, scsn == "sn")$`q_Model` < 0.05],
+                     sc_Interaction = subset(df, scsn == "sc")$Gene[subset(df, scsn == "sc")$`q_Age:Model` < 0.05],
+                     sn_Interaction = subset(df, scsn == "sn")$Gene[subset(df, scsn == "sn")$`q_Age:Model` < 0.05])
+  
+  
+  all_genes <- unique(unlist(list_upset))
+  
+  upset_df <- as.data.frame(matrix(0, nrow = length(all_genes), ncol = length(list_upset)))
+  rownames(upset_df) <- all_genes
+  colnames(upset_df) <- names(list_upset)
+  
+  for (cond in names(list_upset)) {
+    upset_df[list_upset[[cond]], cond] <- 1
+  }
+  
+  uni_class <- apply(upset_df, 1, function(x) paste(x, collapse = ""))
+  upset_class_levels <- names(table(uni_class)[order(-table(uni_class))])
+  
+  dot_df_base <- data.frame(Meta_class = rep(names(list_upset), length(unique(uni_class))),
+                            Upset_class = rep(unique(uni_class), each = length(list_upset)))
+  dot_df <- do.call(rbind, lapply(unique(uni_class), function(x) {
+    l <- which(strsplit(x, "")[[1]] == "1")
+    data.frame(Meta_class = names(list_upset)[l], Upset_class = x)
+  }))
+  
+  dot_df_base$Upset_class <- factor(dot_df_base$Upset_class, levels = upset_class_levels)
+  dot_df$Upset_class <- factor(dot_df$Upset_class, levels = upset_class_levels)
+  dot_df_base$Color <- unlist(lapply(strsplit(dot_df_base$Meta_class, "_"), function(x) x[2]))
+  dot_df$Color <- unlist(lapply(strsplit(dot_df$Meta_class, "_"), function(x) x[2]))
+  rev_levels <- rev(names(list_upset))
+  
+  g1 <- ggplot(mapping = aes(Upset_class, Meta_class), color = "gray50") + 
+    geom_hline(aes(yintercept = Meta_class), data.frame(Upset_class = 1, Meta_class = rev_levels[seq(1, length(rev_levels), by = 2)]),
+               color = "gray92", linewidth = linewidth, alpha = 0.75) +
+    geom_line(aes(group = Upset_class), dot_df, linewidth = 0.75) + 
+    geom_point(aes(fill = Color), dot_df_base, alpha = 0.1, size = 4, shape = 21) +
+    geom_point(aes(fill = Color), dot_df, size = 4, shape = 21) + theme_classic() +
+    scale_y_discrete(limits = rev_levels, name = "",
+                     labels = paste0(rev_levels, " (", unlist(lapply(list_upset, length))[length(list_upset) : 1], ")")) + 
+    theme(axis.line.x = element_blank(), axis.text.x = element_blank(), axis.title.x = element_blank(), 
+          axis.ticks.x = element_blank(), legend.position = "bottom")
+  
+  
+  uni_class_bar <- data.frame(Upset_class = names(table(uni_class)), Count = as.numeric(table(uni_class)))
+  g2 <- ggplot(uni_class_bar, aes(factor(Upset_class, upset_class_levels), Count)) + 
+    geom_bar(stat = "identity") + theme_minimal() + theme(axis.title.x = element_blank()) +
+    scale_x_discrete(labels = paste0(c("Count = ", rep("", nrow(uni_class_bar) - 1)), 
+                                     uni_class_bar$Count[order(-uni_class_bar$Count)]))
+  g_data <- ggplot_build(g2)
+  yr <- g_data[["layout"]][["panel_params"]][[1]][["y"]][["breaks"]]
+  yr <- yr[!is.na(yr)]
+  ylim <- range(yr)
+  if (max(yr) < max(uni_class_bar$Count)) {
+    yr <- c(yr, max(yr) + yr[2] - yr[1])
+    ylim <- range(yr)
+  }
+  ylab <- yr
+  ylab[length(ylab)] <- "\nGene count  "
+  
+  if (!is.null(GoI)) {
+    label_df <- data.frame(Upset_class = uni_class[GoI], Genes = GoI)
+    label_df$Count <- uni_class_bar$Count[match(label_df$Upset_class, uni_class_bar$Upset_class)]
+    label_df <- label_df %>% group_by(Upset_class, Count) %>% summarise(Genes = paste(Genes, collapse = "\n"))
+    
+    g2 <- g2 + geom_text(aes(label = Genes), label_df, vjust = 0, nudge_y = nudge_y, size = size, lineheight = 0.9)
+    ylim <- range(c(ylim, ylim + add_y))
+  }
+  
+  g2 <- g2 + scale_y_continuous(limits = ylim, breaks = yr, labels = ylab, name = "", expand = expansion(mult = c(0, 0.05)))
+  
+  g2 / g1
+  
+}
+
+
+
+
+
+plot_upset_GSM <- function(list, add_y = NULL, add_y_for_text = 30, nudge_y = 2, size = 2, linewidth = 8.75) {
+  
+  list_upset <- list
+  
+  all_genes <- unique(unlist(list_upset))
+  
+  upset_df <- as.data.frame(matrix(0, nrow = length(all_genes), ncol = length(list_upset)))
+  rownames(upset_df) <- all_genes
+  colnames(upset_df) <- names(list_upset)
+  
+  for (cond in names(list_upset)) {
+    upset_df[list_upset[[cond]], cond] <- 1
+  }
+  
+  uni_class <- apply(upset_df, 1, function(x) paste(x, collapse = ""))
+  upset_class_levels <- names(table(uni_class)[order(-table(uni_class))])
+  
+  dot_df_base <- data.frame(Meta_class = rep(names(list_upset), length(unique(uni_class))),
+                            Upset_class = rep(unique(uni_class), each = length(list_upset)))
+  dot_df <- do.call(rbind, lapply(unique(uni_class), function(x) {
+    l <- which(strsplit(x, "")[[1]] == "1")
+    data.frame(Meta_class = names(list_upset)[l], Upset_class = x)
+  }))
+  
+  dot_df_base$Upset_class <- factor(dot_df_base$Upset_class, levels = upset_class_levels)
+  dot_df$Upset_class <- factor(dot_df$Upset_class, levels = upset_class_levels)
+  dot_df_base$Color <- unlist(lapply(strsplit(dot_df_base$Meta_class, "_"), function(x) x[2]))
+  dot_df$Color <- unlist(lapply(strsplit(dot_df$Meta_class, "_"), function(x) x[2]))
+  rev_levels <- rev(names(list_upset))
+  
+  g1 <- ggplot(mapping = aes(Upset_class, Meta_class), color = "gray50") + 
+    geom_hline(aes(yintercept = Meta_class), data.frame(Upset_class = 1, Meta_class = rev_levels[seq(1, length(rev_levels), by = 2)]),
+               color = "gray95", linewidth = linewidth, alpha = 0.75) +
+    geom_line(aes(group = Upset_class), dot_df, linewidth = 0.75) + 
+    geom_point(data = dot_df_base, fill = "gray20", alpha = 0.1, size = 4, shape = 21) +
+    geom_point(data = dot_df, fill = "gray20", size = 4, shape = 21) + theme_classic() +
+    scale_y_discrete(limits = rev_levels, name = "",
+                     labels = paste0(rev_levels, " (", unlist(lapply(list_upset, length))[length(list_upset) : 1], ")")) + 
+    theme(axis.line.x = element_blank(), axis.text.x = element_blank(), axis.title.x = element_blank(), 
+          axis.ticks.x = element_blank(), legend.position = "bottom")
+  
+  
+  uni_class_bar <- data.frame(Upset_class = names(table(uni_class)), Count = as.numeric(table(uni_class)))
+  g2 <- ggplot(uni_class_bar, aes(factor(Upset_class, upset_class_levels), Count)) + 
+    geom_bar(stat = "identity") + theme_minimal() + 
+    geom_text(aes(label = Count), nudge_y = 20, size = 3) +
+    theme(axis.title.x = element_blank(), axis.text.x = element_blank())
+  
+  g_data <- ggplot_build(g2)
+  yr <- g_data[["layout"]][["panel_params"]][[1]][["y"]][["breaks"]]
+  yr <- yr[!is.na(yr)]
+  ylim <- range(yr)
+  if (max(yr) < max(uni_class_bar$Count)) {
+    yr <- c(yr, ifelse(is.null(add_y), max(yr) + yr[2] - yr[1], max(yr) + add_y))
+    ylim <- range(yr)
+  }
+  ylab <- yr
+  ylab[length(ylab)] <- "\nGSM #  "
+  
+  g2 <- g2 + scale_y_continuous(limits = ylim, breaks = yr, labels = ylab, name = "", expand = expansion(mult = c(0, 0.05))) +
+    theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())
+  
+  g2 / g1
+  
 }
 
 
