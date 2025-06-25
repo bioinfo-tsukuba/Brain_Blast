@@ -6,12 +6,7 @@ get_pseudo_bulk_list_v2 <- function(log_file_path = NULL, metadata, sctype.annot
   if (is.null(log_file_path) | !file.exists(log_file_path)) {
     stop("Incorrect log file path")
   }
-  
-  if (length(log_file_path)) {
-    target_data <- read.csv(log_file_path)
-  } else {
-    target_data <- do.call(rbind, lapply(log_file_path, function(x) read.csv(x)))
-  }
+  target_data <- read.csv(log_file_path)
   
   target_data <- target_data[grepl("Done", target_data$Comment), ]
   target_data <- subset(target_data, GSM %in% metadata$GSM)
@@ -81,11 +76,23 @@ get_pseudo_bulk_list_v2 <- function(log_file_path = NULL, metadata, sctype.annot
         list <- F4_create_glial_median_pseudobulk_count_list_v2(d, target.cells, target_genes)
         comment <- "Failed in summarizing glial marker gene df"
         pb_marker_df <- if(i == 1) list$paseudpobulk_marker_gene else rbind(pb_marker_df, list$paseudpobulk_marker_gene)
-        pb_marker_df_mean <- if(i == 1) list$paseudpobulk_marker_gene_mean else rbind(pb_marker_df_mean, list$paseudpobulk_marker_gene_mean)
+        
+        
+        
+        # to add data afterward, for GSM7074196 on 2025 Jun 25
+        # pseudobulk.list <- readRDS(file.path(output_folder, "all_celltype_median_pseudobulk_count.rds"))
+        # if (!(GSM %in% names(pseudobulk.list))) {
+        #   pseudobulk.list[[GSM]] <- list$pseudobulk_all_gene
+        # }
+        # pb_marker_df <- read.csv(file.path(output_folder, "glial_marker_median_pseudobulk_count.csv"))
+        # if (!(GSM %in% pb_marker_df$GSM)) {
+        #   pb_marker_df <- rbind(pb_marker_df, list$paseudpobulk_marker_gene)
+        # }
+        
+        
         
         if (!is.null(list$pseudobulk_all_gene)) {
           pseudobulk.list[[GSM]] <- list$pseudobulk_all_gene
-          pseudobulk.list.mean[[GSM]] <- list$pseudobulk_all_gene_mean
           comment <- "Done"
         } else {
           comment <- paste0("No ", paste(c("Astrocytes", "Microglial cells", "Oligodendrocytes"), collapse = "/"))
@@ -109,8 +116,6 @@ get_pseudo_bulk_list_v2 <- function(log_file_path = NULL, metadata, sctype.annot
       write.csv(sctype_score, file.path(output_folder, "sctype_score_summary.csv"), row.names = F)
       write.csv(pb_marker_df, file.path(output_folder, "glial_marker_median_pseudobulk_count.csv"), row.names = F)
       saveRDS(pseudobulk.list, file.path(output_folder, "all_celltype_median_pseudobulk_count.rds"))
-      write.csv(pb_marker_df_mean, file.path(output_folder, "glial_marker_mean_pseudobulk_count.csv"), row.names = F)
-      saveRDS(pseudobulk.list.mean, file.path(output_folder, "all_celltype_mean_pseudobulk_count.rds"))
     }
   }
   
@@ -424,67 +429,46 @@ F4_create_glial_median_pseudobulk_count_list_v2 <- function(seurat_object, targe
     
     
     if (ncol(s) > 1) {
+      pseudo.df <- NULL
+      pseudo.df.sub <- NULL
       celltype <- unique(s$After_DDQC_Brain)
       
       counter <- 0
       for (cells in celltype) {
         pseudo.count <- rep(NA, length(target_genes))
         names(pseudo.count) <- target_genes
-        pseudo.count.mean <- rep(NA, length(target_genes))
-        names(pseudo.count.mean) <- target_genes
         
         ss <- subset(s, After_DDQC_Brain == cells)
         
-        if (nrow(ss) > 30) {
-          log.norm.count <- ss@assays[["RNA"]]@data
-          norm.count <- exp(log.norm.count)
-          
-          
-          count <- apply(norm.count, 1, median)
-          pseudo.count[names(count)] <- count
-          df <- as.matrix(pseudo.count)
-          colnames(df) <- cells
-          df.sub <- as.data.frame(df[marker.genes$Gene, ])
-          colnames(df.sub) <- "Count"
-          df.sub <- cbind(df.sub, marker.genes)
-          rownames(df.sub) <- 1:nrow(df.sub)
-          df.sub$Celltype <- cells
-          df.sub$GSM <- unique(seurat_object$GSM)
-          
-          
-          count <- apply(norm.count, 1, mean)
-          pseudo.count.mean[names(count)] <- count
-          df.mean <- as.matrix(pseudo.count.mean)
-          colnames(df.mean) <- cells
-          df.sub.mean <- as.data.frame(df.mean[marker.genes$Gene, ])
-          colnames(df.sub.mean) <- "Count"
-          df.sub.mean <- cbind(df.sub.mean, marker.genes)
-          rownames(df.sub.mean) <- 1:nrow(df.sub.mean)
-          df.sub.mean$Celltype <- cells
-          df.sub.mean$GSM <- unique(seurat_object$GSM)
-          
-          
-          
-          if (counter == 0) {
-            pseudo.df <- df
-            pseudo.df.sub <- df.sub
-            pseudo.df.mean <- df.mean
-            pseudo.df.sub.mean <- df.sub.mean
-          } else {
-            pseudo.df <- cbind(pseudo.df, df)
-            pseudo.df.sub <- rbind(pseudo.df.sub, df.sub)
-            pseudo.df.mean <- cbind(pseudo.df.mean, df.mean)
-            pseudo.df.sub.mean <- rbind(pseudo.df.sub.mean, df.sub.mean)
-          }
-          counter <- counter + 1
+        log.norm.count <- ss@assays[["RNA"]]@data
+        norm.count <- exp(log.norm.count)
+        
+        
+        count <- apply(norm.count, 1, median)
+        pseudo.count[names(count)] <- count
+        df <- as.matrix(pseudo.count)
+        colnames(df) <- cells
+        df.sub <- as.data.frame(df[marker.genes$Gene, ])
+        colnames(df.sub) <- "Count"
+        df.sub <- cbind(df.sub, marker.genes)
+        rownames(df.sub) <- 1:nrow(df.sub)
+        df.sub$Celltype <- cells
+        df.sub$GSM <- unique(seurat_object$GSM)
+        
+        
+        if (counter == 0) {
+          pseudo.df <- df
+          pseudo.df.sub <- df.sub
+        } else {
+          pseudo.df <- cbind(pseudo.df, df)
+          pseudo.df.sub <- rbind(pseudo.df.sub, df.sub)
         }
+        counter <- counter + 1
       }
     }
-    return(list(pseudobulk_all_gene = pseudo.df, paseudpobulk_marker_gene = pseudo.df.sub, 
-                pseudobulk_all_gene_mean = pseudo.df.mean, paseudpobulk_marker_gene_mean = pseudo.df.sub.mean))
+    return(list(pseudobulk_all_gene = pseudo.df, paseudpobulk_marker_gene = pseudo.df.sub))
   } else {
-    return(list(pseudobulk_all_gene = NULL, paseudpobulk_marker_gene = NULL,
-                pseudobulk_all_gene_mean = NULL, paseudpobulk_marker_gene_mean = NULL))
+    return(list(pseudobulk_all_gene = NULL, paseudpobulk_marker_gene = NULL))
   }
 }
 
@@ -511,6 +495,8 @@ F4_create_glial_median_pseudobulk_count_list <- function(seurat_object, target_c
     
     
     if (ncol(s) > 1) {
+      pseudo.df <- NULL
+      pseudo.df.sub <- NULL
       celltype <- unique(s$After_DDQC_Brain)
       
       counter <- 0
@@ -520,7 +506,7 @@ F4_create_glial_median_pseudobulk_count_list <- function(seurat_object, target_c
         
         ss <- subset(s, After_DDQC_Brain == cells)
         
-        if (nrow(ss) > 30) { 
+        if (nrow(ss) > 30) {
           log.norm.count <- ss@assays[["RNA"]]@data
           count <- apply(log.norm.count, 1, median)
           count <- exp(count)

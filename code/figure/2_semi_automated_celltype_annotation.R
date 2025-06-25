@@ -206,7 +206,7 @@ ggsave("figure/2_semi_automated_celltype_annotation/2_celltype_sctype_score_mark
 
 s <- readRDS(paste0("data/figure_data/", sub.project, "/2_seurat_object_AST.rds"))
 
-dimplot_featureplot_metadata(s, option = "H", theta = 50)
+dimplot_featureplot_metadata(s, option = "H", theta = 70)
 ggsave("figure/2_semi_automated_celltype_annotation/2_pseudobulk_umap_metadata_AST.pdf",
        width = 10.7, height = 3.6)
 ggsave("figure/2_semi_automated_celltype_annotation/2_pseudobulk_umap_metadata_AST.png",
@@ -217,24 +217,24 @@ ggsave("figure/2_semi_automated_celltype_annotation/2_pseudobulk_umap_metadata_A
 s$UMAP1 <- s@reductions$umap@cell.embeddings[, 1]
 s$UMAP2 <- s@reductions$umap@cell.embeddings[, 2]
 m <- s@meta.data
-m[, c("UMAP1", "UMAP2")] <- as.matrix(m[, c("UMAP1", "UMAP2")]) %*% matrix(c(cos(50 / 180 * pi), -sin(50 / 180 * pi),
-                                                                             sin(50 / 180 * pi),  cos(50 / 180 * pi)),
+m[, c("UMAP1", "UMAP2")] <- as.matrix(m[, c("UMAP1", "UMAP2")]) %*% matrix(c(cos(70 / 180 * pi), -sin(70 / 180 * pi),
+                                                                             sin(70 / 180 * pi),  cos(70 / 180 * pi)),
                                                                            nrow = 2)
-m2 <- rbind(subset(m, scsn == "sn" & UMAP2 < 6.25 & UMAP1 < 2.5 & UMAP2 > 1.25 & UMAP1 > -2.5),
-            subset(m, scsn == "sc" & UMAP2 < 3.75 & UMAP2 > 1.25 & UMAP1 < 3 & UMAP1 > 0))
+m2 <- rbind(subset(m, scsn == "sn" & UMAP2 < 2.5 & UMAP1 < -1.25 & UMAP2 > -2.5 & UMAP1 > -6),
+            subset(m, scsn == "sc" & UMAP2 < 1.5 & UMAP2 > -2 & UMAP1 < 0.5 & UMAP1 > -2.5))
 m3 <- m2 %>% group_by(GSE) %>% filter(UMAP2 == max(UMAP2))
 g1 <- ggplot() +
   geom_point(aes(UMAP1, UMAP2, color = scsn), m, alpha = 0.2, size = 0.5) +
   geom_point(aes(UMAP1, UMAP2, color = scsn), m2, size = 1) +
-  geom_rect(aes(xmin = -2.5, xmax = 2.5, ymax = 6.25, ymin = 1.25), fill = NA, color = "black", linewidth = 0.25) +
-  geom_rect(aes(xmin = 0, xmax = 3, ymax = 3.75, ymin = 1.5), fill = NA, color = "black", linewidth = 0.25) +
+  geom_rect(aes(xmin = -6, xmax = -1.25, ymax = 2.5, ymin = -2.5), fill = NA, color = "black", linewidth = 0.25) +
+  geom_rect(aes(xmin = -2.5, xmax = 0.5, ymax = 1.5, ymin = -2), fill = NA, color = "black", linewidth = 0.25) +
   theme_minimal()
 g2 <- ggplot(m2, aes(UMAP1, UMAP2, group = GSE, color = scsn)) + 
   geom_point(size = 1.5) + geom_line(linewidth = 0.5) +
   geom_text_repel(
     aes(label = GSE),
     subset(m3, scsn == "sn"), color = "black",
-    nudge_x       = -5 - subset(m3, scsn == "sn")$UMAP1,
+    nudge_x       = -8 - subset(m3, scsn == "sn")$UMAP1,
     segment.size  = 0.2,
     segment.color = "grey50",
     direction     = "y",
@@ -244,7 +244,7 @@ g2 <- ggplot(m2, aes(UMAP1, UMAP2, group = GSE, color = scsn)) +
   geom_text_repel(
     aes(label = GSE),
     subset(m3, scsn == "sc"), color = "black",
-    nudge_x       = 6 - subset(m3, scsn == "sc")$UMAP1,
+    nudge_x       = 3 - subset(m3, scsn == "sc")$UMAP1,
     segment.size  = 0.2,
     segment.color = "grey50",
     direction     = "y",
@@ -259,11 +259,9 @@ ggsave("figure/2_semi_automated_celltype_annotation/2_pseudobulk_umap_scsn_AST.p
        width = 7, height = 4.2)
 
 
-
-
 s <- readRDS(paste0("data/figure_data/", sub.project, "/2_seurat_object_MG.rds"))
 
-dimplot_featureplot_metadata(s, option = "H")
+dimplot_featureplot_metadata(s, option = "H", theta = 20)
 ggsave("figure/2_semi_automated_celltype_annotation/2_pseudobulk_umap_metadata_MG.pdf",
        width = 10.7, height = 3.6)
 ggsave("figure/2_semi_automated_celltype_annotation/2_pseudobulk_umap_metadata_MG.png",
@@ -370,17 +368,17 @@ ggsave("figure/2_semi_automated_celltype_annotation/2_sctype_celltype_percentage
 colorBlindGrey8   <- c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E69F00")
 df <- read.csv("data/figure_data/2_semi_automated_celltype_annotation/1_dataset_num_including_others.csv")
 df$fill <- "Others"
-df$fill[df$cells == "Oligodendrocyte precursor cells"] <- "OPC"
-df$fill[df$cells == "Microglial cells"] <- "MG"
-df$fill[df$cells == "GABAergic neurons"] <- "IN"
-df$fill[df$cells == "Glutamatergic neurons"] <- "EN"
-df$fill[df$cells == "Oligodendrocytes"] <- "ODC"
-df$fill[df$cells == "Endothelial cells"] <- "EC"
-df$fill[df$cells == "Astrocytes"] <- "AST"
+df$fill[df$Celltype == "Oligodendrocyte precursor cells"] <- "OPC"
+df$fill[df$Celltype == "Microglial cells"] <- "MG"
+df$fill[df$Celltype == "GABAergic neurons"] <- "IN"
+df$fill[df$Celltype == "Glutamatergic neurons"] <- "EN"
+df$fill[df$Celltype == "Oligodendrocytes"] <- "ODC"
+df$fill[df$Celltype == "Endothelial cells"] <- "EC"
+df$fill[df$Celltype == "Astrocytes"] <- "AST"
 df$fill <- factor(df$fill, c("EN", "IN", "OPC", "AST", "MG", "ODC", "EC", "Others"))
-ggplot(df, aes(reorder(cells, -Freq), Freq, fill = fill)) + 
+ggplot(df, aes(reorder(Celltype, -n_GSM), n_GSM, fill = fill)) + 
   geom_bar(stat = "identity", color = "gray10") + 
-  geom_text(aes(label = Freq), nudge_y = 75) + 
+  geom_text(aes(label = n_GSM), nudge_y = 75) + 
   scale_y_continuous(expand = expansion(mult = c(0, 0.1))) +
   theme_classic() + labs(x = "Celltype", y = "GSM #") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1),
@@ -389,9 +387,29 @@ ggplot(df, aes(reorder(cells, -Freq), Freq, fill = fill)) +
   scale_fill_manual(values = c(colorBlindGrey8, "gray95")) +
   guides(fill = guide_legend(ncol = 2, byrow = TRUE))
 ggsave("figure/2_semi_automated_celltype_annotation/2_sctype_celltype_dataset_num_with_other.pdf",
-       width = 9, height = 3.4)
+       width = 11.5, height = 3.4)
 ggsave("figure/2_semi_automated_celltype_annotation/2_sctype_celltype_dataset_num_with_other.png",
-       width = 9, height = 3.4)
+       width = 11.5, height = 3.4)
+
+ggplot(df, aes(reorder(paste0(Celltype, "   \n(", gsub(" ", "",format(n_Cell, big.mark = ",")), ")"), -n_Cell), n_Cell, fill = fill)) + 
+  geom_bar(stat = "identity", color = "gray10") +  
+  theme_classic() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1),
+        legend.position = c(1, 1), legend.justification = c(1, 1),
+        legend.title = element_blank(), legend.background = element_rect(fill = NA)) +
+  scale_fill_manual(values = c(colorBlindGrey8, "gray95")) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1)), 
+                     breaks = seq(0, 3000000, 500000), 
+                     labels = c("0", "0.5M", "1M", "1.5M", "2M", "2.5M", "3M")) +
+  labs(x = "Celltype", y = "Total # of cells (M: million)") +
+  guides(fill = guide_legend(ncol = 2, byrow = TRUE))
+ggsave("figure/2_semi_automated_celltype_annotation/2_sctype_celltype_num_with_other.pdf",
+       width = 11.5, height = 3.6)
+ggsave("figure/2_semi_automated_celltype_annotation/2_sctype_celltype_num_with_other.png",
+       width = 11.5, height = 3.6)
+
+
+
 
 
 d <- read.csv("data/processed_data/2_semi_automated_celltype_annotation/2_250616_142947/seq_metadata_summary.csv")

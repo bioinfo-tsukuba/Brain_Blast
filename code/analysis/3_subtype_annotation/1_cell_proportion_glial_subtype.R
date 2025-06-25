@@ -18,10 +18,8 @@ source(paste0("code/function/", sub.project, "/", STEP, "_function_analysis.R"))
 target_genes <- read.csv(paste0("data/metadata/0_reference_genes.csv"))
 target_genes <- unique(target_genes$x)
 
-metadata <- read.csv(paste0("data/metadata/1_dataset_curation/0_10X_mouse_cortex.csv"))
-metadata$weeks_old <- as.numeric(metadata$weeks_old)
-metadata <- subset(metadata, generalized_model %in% c("WT", "AD"))
-metadata <- subset(metadata, weeks_old < 60 & weeks_old > 7)
+metadata <- read.csv(paste0("data/original_data/1_dataset_curation/3_annotated_results_10X_CTX_HIP_WT_AD_250518.csv"))
+metadata$Age <- scale(as.numeric(metadata$Age))
 
 
 

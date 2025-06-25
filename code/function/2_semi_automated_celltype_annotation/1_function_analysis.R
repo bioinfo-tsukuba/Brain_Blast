@@ -20,7 +20,8 @@ Systematic_annotation_v2 <- function(metadata,
                                   Message = character(),
                                   n_cell_before_DDQC = character(),
                                   n_cell_after_DDQC = character(),
-                                  detected_celltypes = character()),
+                                  detected_celltypes = character(),
+                                  detected_celltypes_num = character()),
                        log_path)
   } else {
     time <- list.files(file.path("data", "processed_data", sub.project, paste0(STEP, "_log")))
@@ -87,12 +88,13 @@ Systematic_annotation_v2 <- function(metadata,
       n_cell_before_DDQC <- NA
       n_cell_after_DDQC <- NA
       detected_celltypes <- NA
+      detected_celltypes_num <- NA
       
       if (count) {
         tryCatch({
           d <- subset(d, nCount_RNA > 100)
           
-          if (ncol(d) > 50) {
+          if (ncol(d) > 30) {
             database      <- "Brain"
             source_db     <- "ScType"
             gene_set_list <- F0.get_gene_list(marker_gene_table, database, source_db)
@@ -108,6 +110,9 @@ Systematic_annotation_v2 <- function(metadata,
                              run.DDQC = FALSE, annotation = "After_DDQC_")
             n_cell_after_DDQC <- ncol(d)
             detected_celltypes <- paste(unique(d$After_DDQC_Brain), collapse = ";")
+            detected_celltypes <- sort(table(d$After_DDQC_Brain))
+            detected_celltypes_num <- as.numeric(detected_celltypes)
+            detected_celltypes <- names(detected_celltypes)
             
             name <- sub("original\\.rds$", "ScType.rds", file)
             saveRDS(d, file.path(all.outputpath, name))
@@ -127,7 +132,8 @@ Systematic_annotation_v2 <- function(metadata,
                         Message = msg, 
                         n_cell_before_DDQC = n_cell_before_DDQC, 
                         n_cell_after_DDQC = n_cell_after_DDQC, 
-                        detected_celltypes = detected_celltypes)
+                        detected_celltypes = paste(detected_celltypes, collapse = ";"),
+                        detected_celltypes_num = paste(detected_celltypes_num, collapse = ";"))
       
       ## ④ ── ファイルロック付きで追記 ───────────────────
       lockfile <- paste0(log_path, ".lock")
@@ -266,6 +272,8 @@ Subtype_annotation <- function(d, comment, file) {
       saveRDS(mg, file.path(MG.path, name))
       
       comment <- paste0(comment, " ", "MG")
+    } else {
+      comment <- paste0(comment, " ", "nMG < 30")
     }
   }
   
@@ -280,6 +288,8 @@ Subtype_annotation <- function(d, comment, file) {
       saveRDS(mg, file.path(Ast.path, name))
       
       comment <- paste0(comment, " ", "Ast")
+    } else {
+      comment <- paste0(comment, " ", "nAst < 30")
     }
   }
   
@@ -294,6 +304,8 @@ Subtype_annotation <- function(d, comment, file) {
       saveRDS(mg, file.path(Olg.path, name))
       
       comment <- paste0(comment, " ", "Olg")
+    } else {
+      comment <- paste0(comment, " ", "nODC < 30")
     }
   }
   

@@ -46,8 +46,6 @@ Age_Model_gauss <- function(d, m) {
   return(output)
 }
 
-
-
 perform_glmm <- function(s, metadata) {
   
   sn_GSM <- which(metadata$scsn == "sn")

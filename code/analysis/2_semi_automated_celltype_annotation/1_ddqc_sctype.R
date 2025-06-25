@@ -1,11 +1,12 @@
 library(Seurat)
 library(openxlsx)
 library(dplyr)
+library(tidyr)
 library(ggplot2)
 library(patchwork)
 library(ggforce)
 
-install.packages("doFuture")
+# install.packages("doFuture")
 library(foreach); library(future); library(doFuture); library(progressr); library(filelock)
 
 # define which sub project you are running !!!
@@ -28,7 +29,7 @@ metadata <- read.csv(paste0("data/original_data/1_dataset_curation/3_annotated_r
 metadata$Age <- as.numeric(metadata$Age)
 metadata <- subset(metadata, Age >= 2)
 
-Systematic_annotation_v2(metadata, exclude.existed.annotated.GSM = F, n_core = 8, add_log_to_latest = F)
+Systematic_annotation_v2(metadata, exclude.existed.annotated.GSM = F, n_core = 16, add_log_to_latest = F)
 
 
 df <- read.csv(paste0("data/processed_data/", sub.project, "/", STEP, "_log/", "250616_142947.csv"))
@@ -38,10 +39,16 @@ mean((df$n_cell_before_DDQC - df$n_cell_after_DDQC) / df$n_cell_before_DDQC) # 0
 sd((df$n_cell_before_DDQC - df$n_cell_after_DDQC) / df$n_cell_before_DDQC) # 0.08081873
 sum(df$n_cell_before_DDQC) # 9324774
 sum(df$n_cell_after_DDQC) # 6598076
-cells <- unlist(lapply(strsplit(df$detected_celltypes, ";"), unlist))
 
-df <- as.data.frame(-sort(-table(cells)))
-write.csv(df, "data/figure_data/2_semi_automated_celltype_annotation/1_dataset_num_including_others.csv", row.names = F)
+
+df_long <- df %>%
+  separate_rows(detected_celltypes, detected_celltypes_num, sep = ";") %>%
+  rename(Celltype = detected_celltypes, Cell_num = detected_celltypes_num) %>%
+  group_by(Celltype) %>% summarise(n_GSM = length(unique(GSM)), n_Cell = sum(as.numeric(Cell_num)))
+
+df_long <- df_long[order(-df_long$n_GSM), ]
+
+write.csv(df_long, "data/figure_data/2_semi_automated_celltype_annotation/1_dataset_num_including_others.csv", row.names = F)
 
 
 df <- read.csv(paste0("data/processed_data/", sub.project, "/", STEP, "_log/", "250616_142947.csv"))
@@ -55,6 +62,9 @@ list <- list(EN = df$GSM[grepl("Glutama", df$detected_celltypes)],
              ODC = df$GSM[grepl("Oligodendrocytes", df$detected_celltypes)],
              EC = df$GSM[grepl("Endot", df$detected_celltypes)])
 saveRDS(list, "data/figure_data/2_semi_automated_celltype_annotation/1_GSM_upset.rds")
+
+
+
 
 
 # 2025 May 18

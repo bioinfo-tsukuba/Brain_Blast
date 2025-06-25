@@ -1,7 +1,7 @@
 install.packages("lme4")
 library(lme4)
-install.packages("glmmSeq")
-library(glmmSeq)
+install.packages("glmmTMB")
+library(glmmTMB)
 library(dplyr)
 library(tidyverse)
 library(clusterProfiler)
@@ -28,9 +28,9 @@ d <- read.csv("data/processed_data/2_semi_automated_celltype_annotation/2_250616
 d_norm <- log10(d)
 norm <- apply(d_norm, 1, function(x) mean(as.numeric(x), na.rm = T))
 target <- names(norm)[rank(-norm) < 1001]
-d_scale <- apply(d_norm, 2, scale)
-rownames(d_scale) <- rownames(d_norm)
-s <- d_scale[target, ]
+d_scale <- t(apply(d_norm[target, ], 1, scale))
+colnames(d_scale) <- colnames(d_norm)
+s <- d_scale
 
 metadata <- read.csv(paste0("data/original_data/1_dataset_curation/3_annotated_results_10X_CTX_HIP_WT_AD_250518.csv"))
 metadata$Age <- scale(as.numeric(metadata$Age))
@@ -45,9 +45,9 @@ d <- read.csv("data/processed_data/2_semi_automated_celltype_annotation/2_250616
 d_norm <- log10(d)
 norm <- apply(d_norm, 1, function(x) mean(as.numeric(x), na.rm = T))
 target <- names(norm)[rank(-norm) < 1001]
-d_scale <- apply(d_norm, 2, scale)
-rownames(d_scale) <- rownames(d_norm)
-s <- d_scale[target, ]
+d_scale <- t(apply(d_norm[target, ], 1, scale))
+colnames(d_scale) <- colnames(d_norm)
+s <- d_scale
 
 metadata <- read.csv(paste0("data/original_data/1_dataset_curation/3_annotated_results_10X_CTX_HIP_WT_AD_250518.csv"))
 metadata$Age <- scale(as.numeric(metadata$Age))
@@ -62,9 +62,9 @@ d <- read.csv("data/processed_data/2_semi_automated_celltype_annotation/2_250616
 d_norm <- log10(d)
 norm <- apply(d_norm, 1, function(x) mean(as.numeric(x), na.rm = T))
 target <- names(norm)[rank(-norm) < 1001]
-d_scale <- apply(d_norm, 2, scale)
-rownames(d_scale) <- rownames(d_norm)
-s <- d_scale[target, ]
+d_scale <- t(apply(d_norm[target, ], 1, scale))
+colnames(d_scale) <- colnames(d_norm)
+s <- d_scale
 
 metadata <- read.csv(paste0("data/original_data/1_dataset_curation/3_annotated_results_10X_CTX_HIP_WT_AD_250518.csv"))
 metadata$Age <- scale(as.numeric(metadata$Age))

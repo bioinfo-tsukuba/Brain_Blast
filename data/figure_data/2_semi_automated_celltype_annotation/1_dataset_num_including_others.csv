@@ -1,26 +1,26 @@
-"cells","Freq"
-"Microglial cells",782
-"Astrocytes",741
-"Oligodendrocyte precursor cells",714
-"Glutamatergic neurons",648
-"Oligodendrocytes",644
-"Endothelial cells",614
-"Unknown",594
-"GABAergic neurons",575
-"Mature neurons",514
-"Immature neurons",337
-"Tanycytes",331
-"Neural Progenitor cells",237
-"Immune system cells",224
-"Dopaminergic neurons",188
-"Cancer cells",184
-"Neuroblasts",171
-"Radial glial cells",145
-"Neural stem cells",126
-"Neuroepithelial cells",83
-"Non myelinating Schwann cells",43
-"Cholinergic neurons",42
-"Myelinating Schwann cells",40
-"Serotonergic neurons",39
-"Cancer stem cells",30
-"Schwann precursor cells",17
+"Celltype","n_GSM","n_Cell"
+"Microglial cells",782,655472
+"Astrocytes",741,446180
+"Oligodendrocyte precursor cells",714,171256
+"Glutamatergic neurons",648,1169215
+"Oligodendrocytes",644,461073
+"Endothelial cells",614,212402
+"Unknown",594,2618572
+"GABAergic neurons",575,336870
+"Mature neurons",514,213092
+"Immature neurons",337,54925
+"Tanycytes",331,44265
+"Neural Progenitor cells",237,29631
+"Immune system cells",224,31439
+"Dopaminergic neurons",188,23712
+"Cancer cells",184,17980
+"Neuroblasts",171,20591
+"Radial glial cells",145,22178
+"Neural stem cells",126,6747
+"Neuroepithelial cells",83,9199
+"Non myelinating Schwann cells",43,9341
+"Cholinergic neurons",42,4825
+"Myelinating Schwann cells",40,17899
+"Serotonergic neurons",39,8056
+"Cancer stem cells",30,11520
+"Schwann precursor cells",17,1636

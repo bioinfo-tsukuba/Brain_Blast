@@ -25,6 +25,9 @@ metadata <- subset(metadata, Age >= 2)
 log_file_path <- "data/processed_data/2_semi_automated_celltype_annotation/1_log/250616_142947.csv"
 pseudobulk.list <- get_pseudo_bulk_list_v2(log_file_path, metadata)
 
+# in log.csv, somehow "GSM7074196","Failed in summarizing sctype score","No error", so i manually checked and added data for pseudobulk
+# check get_pseudo_bulk_list_v2 function
+
 
 sex_df <- read.csv("data/processed_data/2_semi_automated_celltype_annotation/2_250616_142947/sex_summary.csv")
 sex_df_wide <- sex_df %>%
