@@ -1,8 +1,0 @@
-"Method","p","Adjusted_by","Effect","Celltype"
-"two way ANOVA",2.86987921260265e-17,"","Celltype","DAM1"
-"two way ANOVA",0.00120152061513631,"","Cell","DAM1"
-"two way ANOVA",4.28013920208124e-118,"","Celltype:Cell","DAM1"
-"pairwise Wilcoxon test",3.00402536955159e-73,"bonferroni","DAM1 score","DAM1"
-"pairwise Wilcoxon test",1.09592939675535e-65,"bonferroni","DAM1","DAM1"
-"pairwise Wilcoxon test",3.3762029306353e-56,"bonferroni","non-DAM1","DAM1"
-"pairwise Wilcoxon test",1.03257748809525e-56,"bonferroni","non-DAM1 score","DAM1"

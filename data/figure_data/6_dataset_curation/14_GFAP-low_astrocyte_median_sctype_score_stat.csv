@@ -1,8 +1,0 @@
-"Method","p","Adjusted_by","Effect","Celltype"
-"two way ANOVA",1.61380418296806e-08,"","Celltype","GFAP-low"
-"two way ANOVA",7.19608564864691e-08,"","Cell","GFAP-low"
-"two way ANOVA",1.83286082254017e-282,"","Celltype:Cell","GFAP-low"
-"pairwise Wilcoxon test",1.74110655795294e-98,"bonferroni","GFAP-low score","GFAP-low"
-"pairwise Wilcoxon test",2.7982127727102e-90,"bonferroni","GFAP-low","GFAP-low"
-"pairwise Wilcoxon test",4.76431086005864e-100,"bonferroni","non-GFAP-low","GFAP-low"
-"pairwise Wilcoxon test",7.70814182081603e-94,"bonferroni","non-GFAP-low score","GFAP-low"

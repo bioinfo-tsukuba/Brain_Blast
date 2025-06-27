@@ -1,8 +1,0 @@
-"Method","p","Adjusted_by","Effect","Celltype"
-"two way ANOVA",1.29104151799144e-14,"","Celltype","Int.1"
-"two way ANOVA",8.02513708783865e-30,"","Cell","Int.1"
-"two way ANOVA",5.28754930174234e-130,"","Celltype:Cell","Int.1"
-"pairwise Wilcoxon test",5.72683772007897e-83,"bonferroni","1","Int.1"
-"pairwise Wilcoxon test",3.98602333767029e-72,"bonferroni","Int","Int.1"
-"pairwise Wilcoxon test",2.48580867601904e-91,"bonferroni","non-Int","Int.1"
-"pairwise Wilcoxon test",9.499499719602e-80,"bonferroni","1","Int.1"
