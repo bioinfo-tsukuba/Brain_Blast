@@ -282,7 +282,8 @@ ggsave("figure/2_semi_automated_celltype_annotation/2_pseudobulk_umap_metadata_O
 ad_gene <- read.csv("data/original_data/2_semi_automated_celltype_annotation/0_human_AD_associated_genes.csv")
 
 df <- read.csv(paste0("data/figure_data/", sub.project, "/3_AST_gene_list_upset.csv"))
-plot_upset(df, GoI = "Ptprg", size = 3.5, add_y = 0) + labs(fill = "")
+GoI <- unique(subset(df, Gene %in% ad_gene$Mouse)$Gene)
+plot_upset(df, GoI = GoI, size = 3.5, add_y = 0) + labs(fill = "")
 ggsave("figure/2_semi_automated_celltype_annotation/3_AST_glmm_upset.pdf",
        width = 3.8, height = 4.4)
 ggsave("figure/2_semi_automated_celltype_annotation/3_AST_glmm_upset.png",
@@ -290,13 +291,7 @@ ggsave("figure/2_semi_automated_celltype_annotation/3_AST_glmm_upset.png",
 
 
 df <- read.csv(paste0("data/figure_data/", sub.project, "/3_MG_gene_list_upset.csv"))
-plot_upset(df)
-ggsave("figure/2_semi_automated_celltype_annotation/3_MG_glmm_upset.pdf",
-       width = 5.2, height = 4.4)
-ggsave("figure/2_semi_automated_celltype_annotation/3_MG_glmm_upset.png",
-       width = 5.2, height = 4.4)
-
-GoI <- unique(subset(df, Gene %in% ad_gene$Mouse | (q_Model < 0.05 & q_Age < 0.05))$Gene)
+GoI <- unique(subset(df, Gene %in% ad_gene$Mouse)$Gene)
 plot_upset(df, GoI = GoI, size = 2.8) + labs(fill = "Fixed effect")
 ggsave("figure/2_semi_automated_celltype_annotation/3_MG_glmm_upset_AD_genes.pdf",
        width = 5.2, height = 4.4)
@@ -305,7 +300,8 @@ ggsave("figure/2_semi_automated_celltype_annotation/3_MG_glmm_upset_AD_genes.png
 
 
 df <- read.csv(paste0("data/figure_data/", sub.project, "/3_ODC_gene_list_upset.csv"))
-plot_upset(df, GoI = c("Apoe", "mt-Nd5"), add_y = 0, size = 3.5) + labs(fill = "")
+GoI <- unique(subset(df, Gene %in% ad_gene$Mouse)$Gene)
+plot_upset(df, GoI = GoI, add_y = 0, size = 3.5) + labs(fill = "")
 ggsave("figure/2_semi_automated_celltype_annotation/3_ODC_glmm_upset.pdf",
        width = 3.8, height = 4.4)
 ggsave("figure/2_semi_automated_celltype_annotation/3_ODC_glmm_upset.png",
@@ -436,6 +432,11 @@ ggsave("figure/2_semi_automated_celltype_annotation/2_celltype_gsm_upset.png",
 list <- readRDS("data/figure_data/2_semi_automated_celltype_annotation/3_MG_distirbution_count.rds")
 
 df <- list$Apoe
+
+ggplot(subset(df, Type == "Actual"), aes(scsn, Count, fill = Model)) +
+  geom_violin(scale = "width") +
+  geom_jitter(position = position_jitterdodge(jitter.width = 0.2, dodge.width = 0.9), size = 0.5)
+
 g1 <- ggplot(mapping = aes(Age, Count)) +
   geom_ribbon(aes(ymin = lower, ymax = upper, fill = Model), subset(df, Type == "Predicted"), alpha = 0.2) +
   geom_line(aes(color = Model), subset(df, Type == "Predicted"), linewidth = 1) + facet_wrap(~scsn_with_n, ncol = 1) +

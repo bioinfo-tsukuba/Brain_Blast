@@ -108,8 +108,8 @@ d <- read.csv("data/processed_data/2_semi_automated_celltype_annotation/2_250616
 d_norm <- log10(d)
 norm <- apply(d_norm, 1, function(x) mean(as.numeric(x), na.rm = T))
 target <- names(norm)[rank(-norm) < 1001]
-d_scale <- apply(d_norm, 2, scale)
-rownames(d_scale) <- rownames(d_norm)
+d_scale <- t(apply(d_norm[target, ], 1, scale))
+colnames(d_scale) <- colnames(d_norm)
 s <- d_scale[target, ]
 
 metadata <- read.csv(paste0("data/original_data/1_dataset_curation/3_annotated_results_10X_CTX_HIP_WT_AD_250518.csv"))
@@ -143,8 +143,8 @@ d <- read.csv("data/processed_data/2_semi_automated_celltype_annotation/2_250616
 d_norm <- log10(d)
 norm <- apply(d_norm, 1, function(x) mean(as.numeric(x), na.rm = T))
 target <- names(norm)[rank(-norm) < 1001]
-d_scale <- apply(d_norm, 2, scale)
-rownames(d_scale) <- rownames(d_norm)
+d_scale <- t(apply(d_norm[target, ], 1, scale))
+colnames(d_scale) <- colnames(d_norm)
 s <- d_scale[target, ]
 
 metadata <- read.csv(paste0("data/original_data/1_dataset_curation/3_annotated_results_10X_CTX_HIP_WT_AD_250518.csv"))
@@ -179,8 +179,8 @@ d <- read.csv("data/processed_data/2_semi_automated_celltype_annotation/2_250616
 d_norm <- log10(d)
 norm <- apply(d_norm, 1, function(x) mean(as.numeric(x), na.rm = T))
 target <- names(norm)[rank(-norm) < 1001]
-d_scale <- apply(d_norm, 2, scale)
-rownames(d_scale) <- rownames(d_norm)
+d_scale <- t(apply(d_norm[target, ], 1, scale))
+colnames(d_scale) <- colnames(d_norm)
 s <- d_scale[target, ]
 
 metadata <- read.csv(paste0("data/original_data/1_dataset_curation/3_annotated_results_10X_CTX_HIP_WT_AD_250518.csv"))
