@@ -1375,17 +1375,17 @@ subtype_sctype_summary <- function(d1, target.glia = "microglia", target.subglia
                                                   xend = c(1.25, 1.75, 2.25, 1.25),
                                                   xtext = c(1, 1.25, 2, 1.75),
                                                   label = c("***", "***", "***", "***")),
-                    `astrocyte_GFAP-low` = data.frame(y = c(4, 5, 4, 6),
+                    `astrocyte_GFAP-low` = data.frame(y = c(5, 6, 5, 7),
                                                       x = c(0.75, 0.75, 1.75, 2.25),
                                                       xend = c(1.25, 1.75, 2.25, 1.25),
                                                       xtext = c(1, 1.25, 2, 1.75),
                                                       label = c("***", "***", "***", "***")),
-                    `astrocyte_Int.1` = data.frame(y = c(2.85, 3.35, 2.85, 3.85),
+                    `astrocyte_Int.1` = data.frame(y = c(5, 6, 5, 7),
                                                    x = c(0.75, 0.75, 1.75, 2.25),
                                                    xend = c(1.25, 1.75, 2.25, 1.25),
                                                    xtext = c(1, 1.25, 2, 1.75),
                                                    label = c("***", "***", "***", "***")),
-                    `oligodendrocyte_Int.1` = data.frame(y = c(3, 3.5, 4.5, 5),
+                    `oligodendrocyte_Int.1` = data.frame(y = c(5, 5.5, 6, 6.5),
                                                          x = c(0.75, 0.75, 1.75, 2.25),
                                                          xend = c(1.25, 1.75, 2.25, 1.25),
                                                          xtext = c(1, 1.25, 2, 1.75),
@@ -1463,17 +1463,21 @@ subtype_sctype_summary <- function(d1, target.glia = "microglia", target.subglia
   # subtype sctype score violin plot
   
   df <- read.csv(paste0("data/figure_data/", 
-                        sub.project, "/14_", 
+                        sub.project, "/1_", 
                         gsub("\\.", "", target.subglia), "_", 
                         target.glia, 
-                        "_median_sctype_score_summary.csv"))
+                        "_median_sctype_score.csv"))
   
-  # stat.df.evidence <- read.csv(paste0("data/figure_data/", 
-  #                                     sub.project, "/2_", 
-  #                                     gsub("\\.", "", target.subglia), "_", 
-  #                                     target.glia, 
-  #                                     "_median_sctype_score_stat.csv"))
+  df1 <- df %>% filter(Celltype == Cell) %>% group_by(GSM, Celltype == target.subglia, Cell == target.subglia) %>% summarize(Score = mean(ScType_score))
+  df2 <- df %>% filter(Cell == target.subglia, Celltype != target.subglia) %>% group_by(GSM, Celltype == target.subglia, Cell == target.subglia) %>% summarize(Score = mean(ScType_score))
+  df3 <- df %>% filter(Cell != target.subglia, Celltype == target.subglia) %>% group_by(GSM, Celltype == target.subglia, Cell == target.subglia) %>% summarize(Score = mean(ScType_score))
+  df <- rbind(df1, df2, df3)
   
+  colnames(df)[2:3] <- c("Celltype", "Cell")
+  df$Celltype <- ifelse(df$Celltype, target.subglia, paste0("non-", target.subglia))
+  df$Cell <- ifelse(df$Cell, target.subglia, paste0("non-", target.subglia))
+  df$Celltype <- factor(df$Celltype, levels = c(target.subglia, paste0("non-", target.subglia)))
+  df$Cell <- factor(paste0(df$Cell, "\nscore"), levels = paste0(c(target.subglia, paste0("non-", target.subglia)), "\nscore"))
   
   df$Cell <- gsub(" score", "\nscore", df$Cell)
   n <- df %>% group_by(Celltype) %>% summarise(n = length(unique(GSM)))
@@ -1484,9 +1488,9 @@ subtype_sctype_summary <- function(d1, target.glia = "microglia", target.subglia
   set.seed(42)
   g2 <- ggplot(df) +
     geom_abline(slope = 0, intercept = 0, linewidth = 0.5, color = "gray30") +
-    geom_violin(aes(Cell, ScType_score, fill = Celltype, group = paste0(Celltype, Cell)),
+    geom_violin(aes(Cell, Score, fill = Celltype, group = paste0(Celltype, Cell)),
                 width = 0.6, position = position_dodge(width = 0.75), scale = "width", linewidth = 0.25) +
-    geom_jitter(aes(Cell, ScType_score, fill = Celltype, group = paste0(Celltype, Cell)),
+    geom_jitter(aes(Cell, Score, fill = Celltype, group = paste0(Celltype, Cell)),
                 position = position_jitterdodge(jitter.width = 0.2, dodge.width = 0.75), size = 0.1, alpha = 0.5) +
     geom_segment(aes(x, y, xend = xend, yend = y), stat.df) +
     geom_text(aes(xtext, y, label = label), stat.df, nudge_y = plot.parameter$g2_nudgey[1]) +
@@ -1504,7 +1508,7 @@ subtype_sctype_summary <- function(d1, target.glia = "microglia", target.subglia
   
   # normalized pseudo count comparison
   # only dataset that had both DAM1 and non DAM1 are extracted
-  d3 <- read.csv(paste0("data/figure_data/", sub.project, "/8_",
+  d3 <- read.csv(paste0("data/figure_data/", sub.project, "/1_",
                         gsub("\\.", "", target.subglia), "_", 
                         target.glia, "_pseudocount_marker_genes.csv"))
   
@@ -1539,7 +1543,7 @@ subtype_sctype_summary <- function(d1, target.glia = "microglia", target.subglia
           legend.justification = c(plot.parameter$g3_legend[3],plot.parameter$g3_legend[4]),
           axis.text.x = element_text(angle = 30, hjust = 1)) +
     guides(fill = guide_legend(ncol = 2)) +
-    labs(y = "Median exp. lvl",
+    labs(y = "Median normalized count    ",
          fill = element_blank())
   
   

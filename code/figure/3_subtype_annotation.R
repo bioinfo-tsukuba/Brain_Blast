@@ -2,8 +2,7 @@ library(ggplot2)
 library(dplyr)
 library(tidyverse)
 library(patchwork)
-# install.packages("sjPlot")
-library(sjPlot)
+
 
 
 sub.project <- "3_subtype_annotation"
@@ -59,32 +58,6 @@ ggsave(paste0("figure/3_subtype_annotation/", "1_Int1_oligodendrocyte_proportion
        width = 12, height = 3.5)
 ggsave(paste0("figure/3_subtype_annotation/", "1_Int1_oligodendrocyte_proportion_sctype_score_expression.png"),
        width = 12, height = 3.5)
-
-
-
-# Subtype proportion AD vs WT
-
-list <- readRDS("data/figure_data/3_subtype_annotation/3_GFAP-low_astrocyte_proportion_change_over_time.rds")
-g1 <- plot_predict(list, print.summary = F)
-
-list <- readRDS("data/figure_data/3_subtype_annotation/3_DAM1_microglia_proportion_change_over_time.rds")
-g2 <- plot_predict(list, print.summary = F)
-
-list <- readRDS("data/figure_data/3_subtype_annotation/3_Int1_oligodendrocyte_proportion_change_over_time.rds")
-g3 <- plot_predict(list, print.summary = F)
-
-list <- readRDS("data/figure_data/3_subtype_annotation/3_Int1_astrocyte_proportion_change_over_time.rds")
-g4 <- plot_predict(list, print.summary = F)
-
-g1 | g2 | g3 | g4
-
-
-ggsave(paste0("figure/3_subtype_annotation/", "3_subglia_proportion_GLMM.pdf"),
-       width = 15, height = 2.4)
-ggsave(paste0("figure/3_subtype_annotation/", "3_subglia_proportion_GLMM.png"),
-       width = 15, height = 2.4)
-
-
 
 
 

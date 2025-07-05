@@ -1,4 +1,19 @@
 
+return_target_glia_path <- function(glia = NULL) {
+  if (is.null(glia)) {
+    stop("specify glia")
+  }
+  path.list <- list(`Microglial cells` = "~/brain_blast/All_microglia",
+                    Astrocytes = "~/brain_blast/All_astrocyte",
+                    Oligodendrocytes = "~/brain_blast/All_oligodendrocyte")
+  
+  if (!(glia %in% names(path.list))) {
+    stop(paste0("not correct glia name. it should be one of the followings: '", paste(names(path.list), collapse = "', '"), "'"))
+  }
+  
+  return(path.list[[glia]])
+}
+
 
 create_pseudobulk_summary_list <- function(metadata, glia = NULL, target_subtype = NULL, target_genes) {
   if (is.null(target_subtype)) {
@@ -74,55 +89,38 @@ create_pseudobulk_summary_list <- function(metadata, glia = NULL, target_subtype
 }
 
 
-return_target_glia_path <- function(glia = NULL) {
-  if (is.null(glia)) {
-    stop("specify glia")
-  }
-  path.list <- list(`Microglial cells` = "~/brain_blast/All_microglia",
-                    Astrocytes = "~/brain_blast/All_astrocyte",
-                    Oligodendrocytes = "~/brain_blast/All_oligodendrocyte")
-  
-  if (!(glia %in% names(path.list))) {
-    stop(paste0("not correct glia name. it should be one of the followings: '", paste(names(path.list), collapse = "', '"), "'"))
-  }
-  
-  return(path.list[[glia]])
-}
-
 
 
 summarize_metadata <- function(single.cell.metadata, dataset.metadata, glia) {
-  annotation.column <- paste0("GreenGS_", gsub(" ", "_", glia))
-  single.cell.metadata$Celltype <- single.cell.metadata[[annotation.column]]
+  
+  single.cell.metadata$Celltype <- single.cell.metadata[["GreenGS_Brain"]]
   
   single.cell.metadata <- single.cell.metadata %>% group_by(Celltype) %>%
     summarise(GSM = unique(GSM),
-              GSE = unique(GSE),
               nCell = length(nCount_RNA),
               nCount_RNA = median(nCount_RNA),
               nFeature_RNA = median(nFeature_RNA),
-              mt.percent = median(mt.percent),
-              Rps.percent = median(Rps.percent),
-              Rpl.percent = median(Rpl.percent))
+              percent.mt = median(percent.mt),
+              percent.rb = median(percent.rb))
   
   single.cell.metadata$Celltype <- as.character(single.cell.metadata$Celltype)
-  single.cell.metadata$weeks_old <- dataset.metadata$weeks_old[dataset.metadata$GSM == unique(single.cell.metadata$GSM)]
-  single.cell.metadata$sex <- dataset.metadata$sex[dataset.metadata$GSM == unique(single.cell.metadata$GSM)]
-  single.cell.metadata$model <- dataset.metadata$generalized_model[dataset.metadata$GSM == unique(single.cell.metadata$GSM)]
+  single.cell.metadata$GSE <- dataset.metadata$GSE[dataset.metadata$GSM == unique(single.cell.metadata$GSM)]
+  single.cell.metadata$Age <- dataset.metadata$Age[dataset.metadata$GSM == unique(single.cell.metadata$GSM)]
+  single.cell.metadata$Sex <- dataset.metadata$Aex[dataset.metadata$GSM == unique(single.cell.metadata$GSM)]
+  single.cell.metadata$Model <- dataset.metadata$Model[dataset.metadata$GSM == unique(single.cell.metadata$GSM)]
   
   return(single.cell.metadata)
 }
 
 
 summarize_subglia_sctype_score <- function(seurat_object, glia) {
-  annotation.column <- paste0("GreenGS_", gsub(" ", "_", glia))
-  
   target_name <- names(seurat_object@images)
   target_name <- target_name[grepl("by_cell_matrix", target_name)]
   
+  
   image <- seurat_object@images
   sctype.score <- as.data.frame(t(image[[target_name]]))
-  sctype.score <- do.call(cbind, lapply(split(sctype.score, seurat_object[[annotation.column]][, 1]), function(x) {
+  sctype.score <- do.call(cbind, lapply(split(sctype.score, seurat_object[["GreenGS_Brain"]][, 1]), function(x) {
     apply(x, 2, median)
   }))
   
@@ -133,15 +131,13 @@ summarize_subglia_sctype_score <- function(seurat_object, glia) {
 create_subglial_median_pseudobulk_count_list <- function(seurat_object, glia, target_celltype, target_genes) {
   annotation.label.column <- names(seurat_object@images)
   annotation.label.column <- annotation.label.column[grepl("_geneset", annotation.label.column)]
+  annotation.column <- "GreenGS_Brain"
   
   marker.genes <- seurat_object@images[[annotation.label.column]]
   marker.genes <- marker.genes[c(target_celltype)]
   marker.genes <- data.frame(Gene = unlist(marker.genes),
                              Cell = rep(names(marker.genes), unlist(lapply(marker.genes, length))))
   marker.genes <- marker.genes[marker.genes$Gene %in% target_genes, ]
-  
-  
-  annotation.column <- paste0("GreenGS_", gsub(" ", "_", glia))
   
   
   seurat_object@images <- list()
