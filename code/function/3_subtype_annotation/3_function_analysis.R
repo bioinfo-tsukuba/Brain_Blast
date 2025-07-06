@@ -148,7 +148,7 @@ perform_glmm <- function(s, metadata) {
 
 get_mean_95CI <- function(s, list, metadata, gene = NULL) {
   nd <- expand.grid(
-    Age   = rep(seq(min(metadata$Age), max(metadata$Age), length = 20)),
+    Age   = rep(seq(min(metadata$Age, na.rm = T), max(metadata$Age, na.rm = T), length = 20)),
     Model = c("AD", "WT")
   )
   
