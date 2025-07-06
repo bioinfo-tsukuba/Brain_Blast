@@ -142,3 +142,122 @@ perform_glmm <- function(s, metadata) {
   
   return(list(Significant_genes = p_df_sig, Gradient = grad_df, All_genes = p_df, All_output = rbind(list_sc, list_sn)))
 }
+
+
+
+
+get_mean_95CI <- function(s, list, metadata, gene = NULL) {
+  nd <- expand.grid(
+    Age   = rep(seq(min(metadata$Age), max(metadata$Age), length = 20)),
+    Model = c("AD", "WT")
+  )
+  
+  metadata$Count <- as.numeric(s[gene, ])
+  
+  m <- subset(metadata, scsn == "sn")
+  m$Model <- as.factor(m$Model)
+  g <- glmmTMB(Count ~ Age * Model + (1 | GSE + GSM + Sex + Mesoregion), data = m)
+  
+  n_sn <- paste0(" (AD: n = ", sum(m$Model == "AD"), "; WT: n = ", sum(m$Model == "WT"), ")")
+  
+  
+  # 例：glmmTMB オブジェクト g
+  beta  <- fixef(g)$cond               # named vector of β̂
+  Vbeta <- vcov(g)$cond                # 同じ順序の分散共分散行列
+  
+  X <- model.matrix(~ Age * Model, nd)
+  
+  eta_hat <- X %*% beta                          # 予測値（リンクスケール）
+  se_eta  <- sqrt(diag(X %*% Vbeta %*% t(X)))    # Δ法で SE
+  
+  alpha <- 0.05
+  z     <- qnorm(1 - alpha/2)                    # =1.96
+  lower_eta <- eta_hat - z * se_eta
+  upper_eta <- eta_hat + z * se_eta
+  
+  # 応答スケールへ戻す
+  nd$Count    <- as.numeric(eta_hat)
+  nd$lower  <- as.numeric(lower_eta)
+  nd$upper  <- as.numeric(upper_eta)
+  nd$scsn <- "sn"
+  
+  
+  nd2 <- expand.grid(
+    Age   = rep(seq(min(metadata$Age), max(metadata$Age), length = 20)),
+    Model = c("AD", "WT")
+  )
+  
+  metadata$Count <- as.numeric(s[gene, ])
+  
+  m <- subset(metadata, scsn == "sc")
+  m$Model <- as.factor(m$Model)
+  g <- glmmTMB(Count ~ Age * Model + (1 | GSE + GSM + Sex + Mesoregion), data = m)
+  
+  n_sc <- paste0(" (AD: n = ", sum(m$Model == "AD"), "; WT: n = ", sum(m$Model == "WT"), ")")
+  
+  
+  # 例：glmmTMB オブジェクト g
+  beta  <- fixef(g)$cond               # named vector of β̂
+  Vbeta <- vcov(g)$cond                # 同じ順序の分散共分散行列
+  
+  X <- model.matrix(~ Age * Model, nd)
+  
+  eta_hat <- X %*% beta                          # 予測値（リンクスケール）
+  se_eta  <- sqrt(diag(X %*% Vbeta %*% t(X)))    # Δ法で SE
+  
+  alpha <- 0.05
+  z     <- qnorm(1 - alpha/2)                    # =1.96
+  lower_eta <- eta_hat - z * se_eta
+  upper_eta <- eta_hat + z * se_eta
+  
+  # 応答スケールへ戻す
+  nd2$Count    <- as.numeric(eta_hat)
+  nd2$lower  <- as.numeric(lower_eta)
+  nd2$upper  <- as.numeric(upper_eta)
+  nd2$scsn <- "sc"
+  
+  pred_df <- rbind(nd, nd2)
+  pred_df$Type <- "Predicted"
+  
+  m <- metadata[, c("Age", "Model", "Count")]
+  m$lower <- NA
+  m$upper <- NA
+  m$scsn <- metadata$scsn
+  m$Type <- "Actual"
+  
+  effect <- list$All_genes
+  effect <- subset(effect, Gene == gene)
+  
+  
+  q1 <- ifelse(round(effect$q_Age[effect$scsn == "sn"], 3) == 0, " (q < 0.001)", paste0(" (q = ", round(effect$q_Age[effect$scsn == "sn"], 3), ")"))
+  q2 <- ifelse(round(effect$q_Model[effect$scsn == "sn"], 3) == 0, " (q < 0.001)", paste0(" (q = ", round(effect$q_Model[effect$scsn == "sn"], 3), ")"))
+  q3 <- ifelse(round(effect$`q_Age:Model`[effect$scsn == "sn"], 3) == 0, " (q < 0.001)", paste0(" (q = ", round(effect$`q_Age:Model`[effect$scsn == "sn"], 3), ")"))
+  
+  effe_sn <- paste0("sn", n_sn, "\nAge: ", round(effect$Age[effect$scsn == "sn"], 3), q1, "\n",
+                    "WT: ", round(effect$Model[effect$scsn == "sn"], 3), q2, "\n",
+                    "Age x WT: ", round(effect$`Age:Model`[effect$scsn == "sn"], 3), q3)
+  
+  
+  n <- paste0(" (AD: n = ", sum(m$Model == "AD"), "; WT: n = ", sum(m$Model == "WT"), ")")
+  
+  q1 <- ifelse(round(effect$q_Age[effect$scsn == "sc"], 3) == 0, " (q < 0.001)", paste0(" (q = ", round(effect$q_Age[effect$scsn == "sc"], 3), ")"))
+  q2 <- ifelse(round(effect$q_Model[effect$scsn == "sc"], 3) == 0, " (q < 0.001)", paste0(" (q = ", round(effect$q_Model[effect$scsn == "sc"], 3), ")"))
+  q3 <- ifelse(round(effect$`q_Age:Model`[effect$scsn == "sc"], 3) == 0, " (q < 0.001)", paste0(" (q = ", round(effect$`q_Age:Model`[effect$scsn == "sc"], 3), ")"))
+  
+  effe_sc <- paste0("sc", n_sc, "\nAge: ", round(effect$Age[effect$scsn == "sc"], 3), q1, "\n",
+                    "WT: ", round(effect$Model[effect$scsn == "sc"], 3), q2, "\n",
+                    "Age x WT: ", round(effect$`Age:Model`[effect$scsn == "sc"], 3), q3)
+  
+  
+  effe <- data.frame(Age = NA, Model = NA, Count = NA, lower = NA, upper = NA,
+                     scsn = c("sc", "sn"), Type = c(effe_sc, effe_sn))
+  
+  pred_df <- rbind(effe, pred_df, m)
+  pred_df$Gene <- gene
+  
+  
+  return(pred_df)
+}
+
+
+

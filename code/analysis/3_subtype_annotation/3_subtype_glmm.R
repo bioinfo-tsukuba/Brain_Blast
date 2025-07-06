@@ -117,3 +117,58 @@ saveRDS(result_dam1, paste0("data/processed_data/", sub.project, "/", STEP, "_GL
 
 
 
+# for upset
+list <- readRDS(paste0("data/processed_data/", sub.project, "/", STEP, "_GLMM_GFAP-low_AST.rds"))
+
+df <- list$Significant_genes
+df <- subset(df, Convergence == 1 & Gradient < 0.001)
+
+write.csv(df, paste0("data/figure_data/", sub.project, "/", STEP, "_gene_list_upset_AST_GFAP-low.csv"), row.names = F)
+
+
+list <- readRDS(paste0("data/processed_data/", sub.project, "/", STEP, "_GLMM_Int1_AST.rds"))
+
+df <- list$Significant_genes
+df <- subset(df, Convergence == 1 & Gradient < 0.001)
+
+write.csv(df, paste0("data/figure_data/", sub.project, "/", STEP, "_gene_list_upset_AST_Int1.csv"), row.names = F)
+
+
+list <- readRDS(paste0("data/processed_data/", sub.project, "/", STEP, "_GLMM_DAM1_MG.rds"))
+
+df <- list$Significant_genes
+df <- subset(df, Convergence == 1 & Gradient < 0.001)
+
+write.csv(df, paste0("data/figure_data/", sub.project, "/", STEP, "_gene_list_upset_MG_DAM1.csv"), row.names = F)
+
+
+list <- readRDS(paste0("data/processed_data/", sub.project, "/", STEP, "_GLMM_Int1_ODC.rds"))
+
+df <- list$Significant_genes
+df <- subset(df, Convergence == 1 & Gradient < 0.001)
+
+write.csv(df, paste0("data/figure_data/", sub.project, "/", STEP, "_gene_list_upset_ODC_Int1.csv"), row.names = F)
+
+
+
+# prepare for plot gene counts
+# Microglia
+
+
+# define which sub project you are running !!!
+# otherwise, you will import wrong codes
+sub.project <- "3_subtype_annotation"
+STEP <- 3
+
+
+setwd("~/Projects/Brain_Blast")
+source(paste0("code/function/", sub.project, "/", STEP, "_function_analysis.R"))
+
+target_genes <- read.csv(paste0("data/metadata/0_reference_genes.csv"))
+genes <- unique(target_genes$x)
+
+metadata <- read.csv(paste0("data/original_data/1_dataset_curation/3_annotated_results_10X_CTX_HIP_WT_AD_250518.csv"))
+metadata$Age <- as.numeric(metadata$Age)
+metadata$Age <- scale(metadata$Age)
+
+

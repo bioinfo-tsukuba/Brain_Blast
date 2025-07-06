@@ -2104,8 +2104,8 @@ plot_upset <- function(df, GoI = NULL, add_y = 30, nudge_y = 2, size = 2, linewi
                      sn_Age = subset(df, scsn == "sn")$Gene[subset(df, scsn == "sn")$`q_Age` < 0.05],
                      sc_Model = subset(df, scsn == "sc")$Gene[subset(df, scsn == "sc")$`q_Model` < 0.05],
                      sn_Model = subset(df, scsn == "sn")$Gene[subset(df, scsn == "sn")$`q_Model` < 0.05],
-                     sc_Interaction = subset(df, scsn == "sc")$Gene[subset(df, scsn == "sc")$`q_Age:Model` < 0.05],
-                     sn_Interaction = subset(df, scsn == "sn")$Gene[subset(df, scsn == "sn")$`q_Age:Model` < 0.05])
+                     sc_Interaction = subset(df, scsn == "sc")$Gene[subset(df, scsn == "sc")$`q_Age.Model` < 0.05],
+                     sn_Interaction = subset(df, scsn == "sn")$Gene[subset(df, scsn == "sn")$`q_Age.Model` < 0.05])
   
   
   all_genes <- unique(unlist(list_upset))
@@ -2248,5 +2248,45 @@ plot_upset_GSM <- function(list, add_y = NULL, add_y_for_text = 30, nudge_y = 2,
 }
 
 
+
+
+get_stat_df <- function(df) {
+  
+  # Step 1: scsn_with_n から n数とq値を抽出
+  parse_scsn <- function(scsn_str) {
+    ad_n <- stringr::str_match(scsn_str, "AD: n = (\\d+)")[,2]
+    wt_n <- stringr::str_match(scsn_str, "WT: n = (\\d+)")[,2]
+    q_value <- stringr::str_match(scsn_str, "WT: [\\d\\.-]+ \\(q\\s*[<|=]\\s*([\\d\\.]+)\\)")[,2]
+    return(data.frame(AD_n = as.numeric(ad_n),
+                      WT_n = as.numeric(wt_n),
+                      q_value = as.numeric(q_value)))
+  }
+  
+  # 遺伝子ごとに Count の調整済み max を計算
+  count_stats <- df %>%
+    group_by(Gene) %>%
+    summarise(max_count = max(Count, na.rm=TRUE),
+              min_count = min(Count, na.rm=TRUE),
+              adj = (max_count - min_count),
+              .groups = "drop")
+  
+  # scsnごとの代表行だけ抽出（繰り返しを避ける）
+  scsn_stats <- df %>%
+    select(Gene, Model, scsn, scsn_with_n) %>%
+    distinct() %>%
+    rowwise() %>%
+    mutate(parsed = list(parse_scsn(scsn_with_n))) %>%
+    unnest(cols = c(parsed))
+  
+  # 結合して stat_df に
+  stat_df <- scsn_stats %>%
+    left_join(count_stats, by = "Gene") %>%
+    select(Gene, Model, scsn, AD_n, WT_n, q_value, max_count, adj)
+  stat_df$q_value <- paste0("q = ", stat_df$q_value)
+  stat_df$q_value[stat_df$q_value == "q = 0.001"] <- "q < 0.001"
+  stat_df$x <- (stat_df$scsn == "sn") + 0.75 + (stat_df$Model == "WT") * 0.5
+  
+  return(stat_df)
+}
 
 

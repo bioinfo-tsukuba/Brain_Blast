@@ -285,9 +285,9 @@ df <- read.csv(paste0("data/figure_data/", sub.project, "/3_AST_gene_list_upset.
 GoI <- unique(subset(df, Gene %in% ad_gene$Mouse)$Gene)
 plot_upset(df, GoI = GoI, size = 3.5, add_y = 0) + labs(fill = "")
 ggsave("figure/2_semi_automated_celltype_annotation/3_AST_glmm_upset.pdf",
-       width = 3.8, height = 4.4)
+       width = 5.2, height = 4.4)
 ggsave("figure/2_semi_automated_celltype_annotation/3_AST_glmm_upset.png",
-       width = 3.8, height = 4.4)
+       width = 5.2, height = 4.4)
 
 
 df <- read.csv(paste0("data/figure_data/", sub.project, "/3_MG_gene_list_upset.csv"))
@@ -430,118 +430,45 @@ ggsave("figure/2_semi_automated_celltype_annotation/2_celltype_gsm_upset.png",
 
 
 list <- readRDS("data/figure_data/2_semi_automated_celltype_annotation/3_MG_distirbution_count.rds")
-
-df <- list$Apoe
-
-ggplot(subset(df, Type == "Actual"), aes(scsn, Count, fill = Model)) +
+list <- list[names(list) %in% ad_gene$Mouse]
+df <- subset(do.call(rbind, list[c(1,4,11,2,5)]), Type == "Actual")
+df$Gene <- factor(df$Gene, unique(df$Gene))
+stat.df <- get_stat_df(df)
+set.seed(42)
+ggplot(df, aes(scsn, Count, fill = Model)) +
   geom_violin(scale = "width") +
-  geom_jitter(position = position_jitterdodge(jitter.width = 0.2, dodge.width = 0.9), size = 0.5)
+  geom_jitter(position = position_jitterdodge(jitter.width = 0.2, dodge.width = 0.9), size = 0.25) +
+  facet_wrap(~Gene, scales = "free_y", nrow = 1) + theme_minimal() + ylab("z score of log normalized count") +
+  geom_label(aes(scsn, max_count + 0.2 * adj, label = q_value), subset(stat.df, Model == "WT"), color = NA, fill = "white") +
+  geom_text(aes(scsn, max_count + 0.2 * adj, label = q_value), subset(stat.df, Model == "WT"), size = 3) +
+  geom_line(aes(x, max_count + 0.1 * adj, group = scsn), stat.df)
 
-g1 <- ggplot(mapping = aes(Age, Count)) +
-  geom_ribbon(aes(ymin = lower, ymax = upper, fill = Model), subset(df, Type == "Predicted"), alpha = 0.2) +
-  geom_line(aes(color = Model), subset(df, Type == "Predicted"), linewidth = 1) + facet_wrap(~scsn_with_n, ncol = 1) +
-  geom_point(aes(y = Count, color = Model), subset(df, Type == "Actual"), size = 1) + theme_minimal() +
-  labs(y = "Normalized count (z score)", x = "Age (z score; 2 ~ 104 weeks old)") +
-  theme(strip.text.x = element_text(hjust = 0, size = 10), legend.position = "none") + ggtitle(unique(df$Gene))
-df <- list$Maf
-g2 <- ggplot(mapping = aes(Age, Count)) +
-  geom_ribbon(aes(ymin = lower, ymax = upper, fill = Model), subset(df, Type == "Predicted"), alpha = 0.2) +
-  geom_line(aes(color = Model), subset(df, Type == "Predicted"), linewidth = 1) + facet_wrap(~scsn_with_n, ncol = 1) +
-  geom_point(aes(y = Count, color = Model), subset(df, Type == "Actual"), size = 1) + theme_minimal() +
-  labs(y = "Normalized count (z score)", x = "Age (z score; 2 ~ 104 weeks old)") +
-  theme(strip.text.x = element_text(hjust = 0, size = 10), axis.title.y = element_blank(), legend.position = "none") + 
-  ggtitle(unique(df$Gene))
-df <- list$Snx24
-g3 <- ggplot(mapping = aes(Age, Count)) +
-  geom_ribbon(aes(ymin = lower, ymax = upper, fill = Model), subset(df, Type == "Predicted"), alpha = 0.2) +
-  geom_line(aes(color = Model), subset(df, Type == "Predicted"), linewidth = 1) + facet_wrap(~scsn_with_n, ncol = 1) +
-  geom_point(aes(y = Count, color = Model), subset(df, Type == "Actual"), size = 1) + theme_minimal() +
-  labs(y = "Normalized count (z score)", x = "Age (z score; 2 ~ 104 weeks old)") +
-  theme(strip.text.x = element_text(hjust = 0, size = 10), axis.title.y = element_blank()) + ggtitle(unique(df$Gene))
-g1 | g2 | g3
-
-ggsave("figure/2_semi_automated_celltype_annotation/2_MG_Apoe_Maf.pdf",
-       width = 10, height = 6.2)
-ggsave("figure/2_semi_automated_celltype_annotation/2_MG_Apoe_Maf.png",
-       width = 10, height = 6.2)
-
-
-list <- list[!(names(list) %in% c("Apoe", "Maf", "Snx24"))]
-plot_list <- list()  # プロットオブジェクトを格納するリスト
-
-for (gene_name in names(list)) {
-  df <- list[[gene_name]]
-  g <- ggplot(mapping = aes(Age, Count)) +
-    geom_ribbon(aes(ymin = lower, ymax = upper, fill = Model),
-                data = subset(df, Type == "Predicted"), alpha = 0.2) +
-    geom_line(aes(color = Model),
-              data = subset(df, Type == "Predicted"), linewidth = 1) +
-    geom_point(aes(y = Count, color = Model),
-               data = subset(df, Type == "Actual"), size = 0.75) +
-    facet_wrap(~scsn_with_n, ncol = 1) +
-    labs(y = "Normalized count (z score)",
-         x = "Age (z score)") +
-    theme_minimal() +
-    theme(strip.text.x = element_text(hjust = 0, size = 7)) +
-    ggtitle(unique(df$Gene))
-  
-  # 2つ目以降のプロットはy軸ラベルを省略（任意）
-  if (length(plot_list) >= 1) {
-    g <- g + theme(axis.title.y = element_blank())
-  }
-  if (gene_name != names(list)[length(list)]) {
-    g <- g + theme(legend.position = "none")
-  }
-  
-  plot_list[[gene_name]] <- g
-}
-
-# patchwork で横並びに連結（3列 × 3行 にする例）
-wrap_plots(plot_list, ncol = 9)
-
-ggsave("figure/2_semi_automated_celltype_annotation/2_MG_other_genes_plot.pdf",
-       width = 19, height = 4.5)
-ggsave("figure/2_semi_automated_celltype_annotation/2_MG_other_genes_plot.png",
-       width = 19, height = 4.5)
+ggsave("figure/2_semi_automated_celltype_annotation/3_AD_genes_glmm_violin_MG.pdf",
+       width = 10.3, height = 2.7)
+ggsave("figure/2_semi_automated_celltype_annotation/3_AD_genes_glmm_violin_MG.png",
+       width = 10.3, height = 2.7)
 
 
 
 list <- readRDS("data/figure_data/2_semi_automated_celltype_annotation/3_ODC_distirbution_count.rds")
+list <- list[names(list) %in% ad_gene$Mouse]
+df <- subset(do.call(rbind, list[c(1,4,11,2,5)]), Type == "Actual")
+df$Gene <- factor(df$Gene, unique(df$Gene))
+stat.df <- get_stat_df(df)
+set.seed(42)
+ggplot(df, aes(scsn, Count, fill = Model)) +
+  geom_violin(scale = "width") +
+  geom_jitter(position = position_jitterdodge(jitter.width = 0.2, dodge.width = 0.9), size = 0.25) +
+  facet_wrap(~Gene, scales = "free_y", nrow = 1) + theme_minimal() + ylab("z score of log normalized count") +
+  geom_label(aes(scsn, max_count + 0.2 * adj, label = q_value), subset(stat.df, Model == "WT"), color = NA, fill = "white") +
+  geom_text(aes(scsn, max_count + 0.2 * adj, label = q_value), subset(stat.df, Model == "WT"), size = 3) +
+  geom_line(aes(x, max_count + 0.1 * adj, group = scsn), stat.df)
 
-df <- list$Apoe
-g1 <- ggplot(mapping = aes(Age, Count)) +
-  geom_ribbon(aes(ymin = lower, ymax = upper, fill = Model), subset(df, Type == "Predicted"), alpha = 0.2) +
-  geom_line(aes(color = Model), subset(df, Type == "Predicted"), linewidth = 1) + facet_wrap(~scsn_with_n, ncol = 1) +
-  geom_point(aes(y = Count, color = Model), subset(df, Type == "Actual"), size = 1) + theme_minimal() +
-  labs(y = "Normalized count (z score)", x = "Age (z score; 2 ~ 104 weeks old)") +
-  theme(strip.text.x = element_text(hjust = 0, size = 10), legend.position = "none") + ggtitle(unique(df$Gene))
-df <- list$`mt-Nd5`
-g3 <- ggplot(mapping = aes(Age, Count)) +
-  geom_ribbon(aes(ymin = lower, ymax = upper, fill = Model), subset(df, Type == "Predicted"), alpha = 0.2) +
-  geom_line(aes(color = Model), subset(df, Type == "Predicted"), linewidth = 1) + facet_wrap(~scsn_with_n, ncol = 1) +
-  geom_point(aes(y = Count, color = Model), subset(df, Type == "Actual"), size = 1) + theme_minimal() +
-  labs(y = "Normalized count (z score)", x = "Age (z score; 2 ~ 104 weeks old)") +
-  theme(strip.text.x = element_text(hjust = 0, size = 10), axis.title.y = element_blank()) + ggtitle(unique(df$Gene))
-g1 | g3
-
-ggsave("figure/2_semi_automated_celltype_annotation/2_ODC_Apoe_mtNd5.pdf",
-       width = 6, height = 5.2)
-ggsave("figure/2_semi_automated_celltype_annotation/2_ODC_Apoe_mtNd5.png",
-       width = 6, height = 5.2)
+ggsave("figure/2_semi_automated_celltype_annotation/3_AD_genes_glmm_violin_ODC.pdf",
+       width = 2.8, height = 2.7)
+ggsave("figure/2_semi_automated_celltype_annotation/3_AD_genes_glmm_violin_ODC.png",
+       width = 2.8, height = 2.7)
 
 
-list <- readRDS("data/figure_data/2_semi_automated_celltype_annotation/3_AST_distirbution_count.rds")
 
-df <- list$Ptprg
-g1 <- ggplot(mapping = aes(Age, Count)) +
-  geom_ribbon(aes(ymin = lower, ymax = upper, fill = Model), subset(df, Type == "Predicted"), alpha = 0.2) +
-  geom_line(aes(color = Model), subset(df, Type == "Predicted"), linewidth = 1) + facet_wrap(~scsn_with_n, ncol = 1) +
-  geom_point(aes(y = Count, color = Model), subset(df, Type == "Actual"), size = 1) + theme_minimal() +
-  labs(y = "Normalized count (z score)", x = "Age (z score; 2 ~ 104 weeks old)") +
-  theme(strip.text.x = element_text(hjust = 0, size = 10)) + ggtitle(unique(df$Gene))
-g1
-ggsave("figure/2_semi_automated_celltype_annotation/2_AST_Apoe_mtNd5.pdf",
-       width = 3.5, height = 5.2)
-ggsave("figure/2_semi_automated_celltype_annotation/2_AST_Apoe_mtNd5.png",
-       width = 3.5, height = 5.2)
 
