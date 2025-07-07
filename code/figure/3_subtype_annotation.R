@@ -103,6 +103,51 @@ ggsave("figure/3_subtype_annotation/3_ODC_Int1_glmm_upset.png",
 
 
 
+list <- readRDS("data/processed_data/3_subtype_annotation/3_GLMM_distirbution_count_DAM1_MG.rds")
+list <- list[names(list) %in% ad_gene$Mouse]
+df <- subset(do.call(rbind, list[c(1,4,7)]), Type == "Actual")
+df$Gene <- factor(df$Gene, unique(df$Gene))
+stat.df <- get_stat_df(df)
+set.seed(42)
+ggplot(df, aes(scsn, Count, fill = Model)) +
+  geom_violin(scale = "width") +
+  geom_jitter(position = position_jitterdodge(jitter.width = 0.2, dodge.width = 0.9), size = 0.25) +
+  facet_wrap(~Gene, scales = "free_y", nrow = 1) + theme_minimal() + ylab("z score of log normalized count") +
+  geom_label(aes(scsn, max_count + 0.2 * adj, label = q_value), subset(stat.df, Model == "WT"), color = NA, fill = "white") +
+  geom_text(aes(scsn, max_count + 0.2 * adj, label = q_value), subset(stat.df, Model == "WT"), size = 3) +
+  geom_line(aes(x, max_count + 0.1 * adj, group = scsn), stat.df)
+
+ggsave("figure/3_subtype_annotation/3_AD_genes_glmm_violin_MG_DAM1.pdf",
+       width = 6, height = 2.7)
+ggsave("figure/3_subtype_annotation/3_AD_genes_glmm_violin_MG_DAM1.png",
+       width = 6, height = 2.7)
+
+
+
+list <- readRDS("data/processed_data/3_subtype_annotation/3_GLMM_distirbution_count_GFAP-low_AST.rds")
+df1 <- subset(do.call(rbind, list), Type == "Actual")
+df2 <- subset(do.call(rbind, list), Type == "Predicted")
+
+ggplot(df2, aes(Age, Count, ymin = lower, ymax = upper)) +
+  geom_ribbon(aes(fill = Model), alpha = 0.2) + geom_line(aes(color = Model)) + 
+  geom_point(aes(color = Model), df1) +
+  facet_grid(scsn ~ Gene) + theme_minimal() 
+
+df$Gene <- factor(df$Gene, unique(df$Gene))
+stat.df <- get_stat_df(df)
+set.seed(42)
+ggplot(df, aes(scsn, Count, fill = Model)) +
+  geom_violin(scale = "width") +
+  geom_jitter(position = position_jitterdodge(jitter.width = 0.2, dodge.width = 0.9), size = 0.25) +
+  facet_wrap(~Gene, scales = "free_y", nrow = 1) + theme_minimal() + ylab("z score of log normalized count") +
+  geom_label(aes(scsn, max_count + 0.2 * adj, label = q_value), subset(stat.df, Model == "WT"), color = NA, fill = "white") +
+  geom_text(aes(scsn, max_count + 0.2 * adj, label = q_value), subset(stat.df, Model == "WT"), size = 3) +
+  geom_line(aes(x, max_count + 0.1 * adj, group = scsn), stat.df)
+
+ggsave("figure/3_subtype_annotation/3_AD_genes_glmm_violin_MG_DAM1.pdf",
+       width = 6, height = 2.7)
+ggsave("figure/3_subtype_annotation/3_AD_genes_glmm_violin_MG_DAM1.png",
+       width = 6, height = 2.7)
 
 
 

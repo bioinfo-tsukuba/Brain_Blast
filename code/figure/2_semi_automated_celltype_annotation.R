@@ -471,4 +471,25 @@ ggsave("figure/2_semi_automated_celltype_annotation/3_AD_genes_glmm_violin_ODC.p
 
 
 
+list <- readRDS("data/figure_data/2_semi_automated_celltype_annotation/3_AST_distirbution_count.rds")
+
+df1 <- subset(do.call(rbind, list), Type == "Actual" & Gene == "Nrxn1")
+df2 <- subset(do.call(rbind, list), Type == "Predicted" & Gene == "Nrxn1")
+
+ggplot(df2, aes(Age, Count, ymin = lower, ymax = upper)) +
+  geom_ribbon(aes(fill = Model), alpha = 0.2) + geom_line(aes(color = Model)) + 
+  geom_point(aes(color = Model), df1, size = 0.5) +
+  facet_wrap(~ scsn_with_n, nrow = 1, scales = "free_y") + theme_minimal() +
+  theme(strip.text.x = element_text(hjust = 0)) + ggtitle("Nrxn1") +
+  labs(y = "z score of log normalized count", x = "Age (2 ~ 104 weeks old)")
+
+
+ggsave("figure/2_semi_automated_celltype_annotation/3_AD_genes_glmm_violin_AST_Nrxn1.pdf",
+       width = 6, height = 3)
+ggsave("figure/2_semi_automated_celltype_annotation/3_AD_genes_glmm_violin_AST_Nrxn1.png",
+       width = 6, height = 3)
+
+
+
+
 

@@ -160,7 +160,7 @@ df <- list$Significant_genes
 df <- subset(df, Convergence == 1 & Gradient < 0.001)
 
 ad_gene <- read.csv("data/original_data/2_semi_automated_celltype_annotation/0_human_AD_associated_genes.csv")
-sub.df <- subset(df, Gene %in% ad_gene$Mouse | (q_Model < 0.05 & q_Age < 0.05))
+sub.df <- subset(df, Gene %in% ad_gene$Mouse | `q_Age:Model` < 0.05)
 
 out.list <- list()
 for (i in unique(sub.df$Gene)) {
