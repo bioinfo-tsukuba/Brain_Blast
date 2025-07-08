@@ -2049,6 +2049,7 @@ dimplot_featureplot_metadata <- function(s, option = "H", theta = 0) {
     add_count(Model, name = "Sex_n") %>%  # 各Sexごとの出現数をカウント
     mutate(Model = paste0(Model, " (n = ", Sex_n, ")")) %>%  # ラベル化
     dplyr::select(-Sex_n)
+  df$Model <- factor(df$Model, sort(unique(df$Model))[2:1])
   df <- df %>%
     add_count(scsn, name = "Sex_n") %>%  # 各Sexごとの出現数をカウント
     mutate(scsn = paste0(scsn, " (n = ", Sex_n, ")")) %>%  # ラベル化
@@ -2072,7 +2073,7 @@ dimplot_featureplot_metadata <- function(s, option = "H", theta = 0) {
     theme_void() +
     guides(color = guide_legend(override.aes = list(size = 1, alpha = 1)))
   g2 <- ggplot(df, aes(UMAP1, UMAP2, color = Model)) + geom_point(size = 0.25) +
-    theme_void() +
+    theme_void() + scale_color_manual(values = c("#00bfc4", "#f8766d")) +
     guides(color = guide_legend(override.aes = list(size = 1, alpha = 1)))
   g5 <- ggplot(df, aes(UMAP1, UMAP2)) + 
     theme_void() + geom_point(aes(color = scsn), size = 0.25) +

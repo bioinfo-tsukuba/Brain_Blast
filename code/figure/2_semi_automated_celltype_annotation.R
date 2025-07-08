@@ -431,9 +431,10 @@ ggsave("figure/2_semi_automated_celltype_annotation/2_celltype_gsm_upset.png",
 
 list <- readRDS("data/figure_data/2_semi_automated_celltype_annotation/3_MG_distirbution_count.rds")
 list <- list[names(list) %in% ad_gene$Mouse]
-df <- subset(do.call(rbind, list[c(1,4,11,2,5)]), Type == "Actual")
+df <- subset(do.call(rbind, list[c(1,3,5,2,4)]), Type == "Actual")
 df$Gene <- factor(df$Gene, unique(df$Gene))
 stat.df <- get_stat_df(df)
+df$Model <- factor(df$Model, levels = c("WT", "AD"))
 set.seed(42)
 ggplot(df, aes(scsn, Count, fill = Model)) +
   geom_violin(scale = "width") +
@@ -441,7 +442,7 @@ ggplot(df, aes(scsn, Count, fill = Model)) +
   facet_wrap(~Gene, scales = "free_y", nrow = 1) + theme_minimal() + ylab("z score of log normalized count") +
   geom_label(aes(scsn, max_count + 0.2 * adj, label = q_value), subset(stat.df, Model == "WT"), color = NA, fill = "white") +
   geom_text(aes(scsn, max_count + 0.2 * adj, label = q_value), subset(stat.df, Model == "WT"), size = 3) +
-  geom_line(aes(x, max_count + 0.1 * adj, group = scsn), stat.df)
+  geom_line(aes(x, max_count + 0.1 * adj, group = scsn), stat.df) + scale_fill_manual(values = c("#00bfc4", "#f8766d"))
 
 ggsave("figure/2_semi_automated_celltype_annotation/3_AD_genes_glmm_violin_MG.pdf",
        width = 10.3, height = 2.7)
@@ -455,6 +456,7 @@ list <- list[names(list) %in% ad_gene$Mouse]
 df <- subset(do.call(rbind, list[c(1,4,11,2,5)]), Type == "Actual")
 df$Gene <- factor(df$Gene, unique(df$Gene))
 stat.df <- get_stat_df(df)
+df$Model <- factor(df$Model, levels = c("WT", "AD"))
 set.seed(42)
 ggplot(df, aes(scsn, Count, fill = Model)) +
   geom_violin(scale = "width") +
@@ -462,7 +464,7 @@ ggplot(df, aes(scsn, Count, fill = Model)) +
   facet_wrap(~Gene, scales = "free_y", nrow = 1) + theme_minimal() + ylab("z score of log normalized count") +
   geom_label(aes(scsn, max_count + 0.2 * adj, label = q_value), subset(stat.df, Model == "WT"), color = NA, fill = "white") +
   geom_text(aes(scsn, max_count + 0.2 * adj, label = q_value), subset(stat.df, Model == "WT"), size = 3) +
-  geom_line(aes(x, max_count + 0.1 * adj, group = scsn), stat.df)
+  geom_line(aes(x, max_count + 0.1 * adj, group = scsn), stat.df) + scale_fill_manual(values = c("#00bfc4", "#f8766d"))
 
 ggsave("figure/2_semi_automated_celltype_annotation/3_AD_genes_glmm_violin_ODC.pdf",
        width = 2.8, height = 2.7)
@@ -475,13 +477,16 @@ list <- readRDS("data/figure_data/2_semi_automated_celltype_annotation/3_AST_dis
 
 df1 <- subset(do.call(rbind, list), Type == "Actual" & Gene == "Nrxn1")
 df2 <- subset(do.call(rbind, list), Type == "Predicted" & Gene == "Nrxn1")
+df1$Model <- factor(df1$Model, levels = c("WT", "AD"))
+df2$Model <- factor(df2$Model, levels = c("WT", "AD"))
 
 ggplot(df2, aes(Age, Count, ymin = lower, ymax = upper)) +
   geom_ribbon(aes(fill = Model), alpha = 0.2) + geom_line(aes(color = Model)) + 
   geom_point(aes(color = Model), df1, size = 0.5) +
   facet_wrap(~ scsn_with_n, nrow = 1, scales = "free_y") + theme_minimal() +
   theme(strip.text.x = element_text(hjust = 0)) + ggtitle("Nrxn1") +
-  labs(y = "z score of log normalized count", x = "Age (2 ~ 104 weeks old)")
+  labs(y = "z score of log normalized count", x = "Age (2 ~ 104 weeks old)") +
+  scale_color_manual(values = c("#00bfc4", "#f8766d")) + scale_fill_manual(values = c("#00bfc4", "#f8766d"))
 
 
 ggsave("figure/2_semi_automated_celltype_annotation/3_AD_genes_glmm_violin_AST_Nrxn1.pdf",
