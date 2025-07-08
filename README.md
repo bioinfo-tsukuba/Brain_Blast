@@ -7,7 +7,7 @@ The [Google spreadsheet](https://drive.google.com/drive/u/1/folders/1viGr-zKJfxd
 
 <details><summary>Figure links</summary>
 
-- Figure 1
+- Figure 1　
 [b](figure/1_data_curation/3_GSM_count_WT_AD_Sankey_arrow_250518.png)　
 [c](figure/1_data_curation/3_metadata_model_top20_250518.png)　
 [d](figure/1_data_curation/3_UBERON_graph_250518.png)　
@@ -15,18 +15,27 @@ The [Google spreadsheet](https://drive.google.com/drive/u/1/folders/1viGr-zKJfxd
 [f](figure/1_data_curation/3_metadata_age_sex_violin_250518.png)　
 [g](figure/1_data_curation/3_metadata_scsn_bar_250518.png)
 
-- Figure 2
+- Figure 2　
 [a-b](figure/2_semi_automated_celltype_annotation/2_celltype_sctype_score_marker_gene_violin.png)　
 [c-f](figure/2_semi_automated_celltype_annotation/2_celltype_UMI_population_violin_box.png)
 
-- Figure 3
+- Figure 3　
 [a](figure/2_semi_automated_celltype_annotation/2_sex_gene_count_distribution.png)　
 [b-g](figure/2_semi_automated_celltype_annotation/2_pseudobulk_umap_metadata_AST.png)
 
-- Figure 4
+- Figure 4　
 [a](figure/2_semi_automated_celltype_annotation/3_MG_glmm_upset.png)　
 [b](figure/2_semi_automated_celltype_annotation/3_AST_glmm_upset.png)　
-[c](figure/2_semi_automated_celltype_annotation/3_ODC_glmm_upset.png)
+[c](figure/2_semi_automated_celltype_annotation/3_ODC_glmm_upset.png)　
+[d](figure/2_semi_automated_celltype_annotation/3_AD_genes_glmm_violin_MG.png)
+
+- Figure 5　
+[a](figure/3_subtype_annotation/1_DAM1_microglia_proportion_sctype_score_expression.png)　
+[b](figure/3_subtype_annotation/1_GFAP-low_astrocyte_proportion_sctype_score_expression.png)　
+[c](figure/3_subtype_annotation/3_Int1_oligodendrocyte_glmm_upset.png)
+[d](figure/3_subtype_annotation/3_MG_DAM1_glmm_upset.png)　
+[e](figure/3_subtype_annotation/3_AST_GFAP-low_glmm_upset.png)　
+[f](figure/3_subtype_annotation/3_ODC_Int1_glmm_upset.png)
 
 
 
