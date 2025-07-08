@@ -5,7 +5,7 @@ This study focus is connect glial transcriptomic profiles and mice metadata
 
 The [Google spreadsheet](https://drive.google.com/drive/u/1/folders/1viGr-zKJfxd4XX0qW3RDQldQL1XAYzpo) contains supplementary data 1 to 5
 
-<details><summary>Figure links</summary>
+## Figure links
 
 ### Main figures
 
@@ -81,6 +81,3 @@ The [Google spreadsheet](https://drive.google.com/drive/u/1/folders/1viGr-zKJfxd
 [b](figure/3_subtype_annotation/1_Int1_oligodendrocyte_proportion_sctype_score_expression.png)　
 [c](figure/3_subtype_annotation/1_DAM1_microglia_proportion_sctype_score_expression.png)　
 [d](figure/3_subtype_annotation/3_AD_genes_glmm_violin_MG_DAM1.png)
-
-
-</details>
