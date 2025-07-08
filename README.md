@@ -1,14 +1,21 @@
 # Brain Blast
 
 ## Overview
-This study focus is connect glial transcriptomic profiles and mouse metadata 
+This study focus is connect glial transcriptomic profiles and mice metadata 
 
-![Figure 1](image/0_graphical_abstract.png)
+The [Google spreadsheet](https://drive.google.com/drive/u/1/folders/1viGr-zKJfxd4XX0qW3RDQldQL1XAYzpo) contains supplementary data 1 to 5
+
+<details><summary>Figure links</summary>
+
+No link
+-Figure 1
+    - a
+    - [b](figure/1_data_curation/3_GSM_count_WT_AD_Sankey_arrow_250518.png)
+    - [c](figure/1_data_curation/3_metadata_model_top20_250518.png)
+    - [d](figure/1_data_curation/3_UBERON_graph_250518.png)
+    - [e](figure/1_data_curation/3_mesoregion_WTAD_bar_250518.png)
+    - [f](figure/1_data_curation/3_metadata_age_sex_violin_250518.png)
+    - [g](figure/1_data_curation/3_metadata_scsn_bar_250518.png)
 
 
-The [Google Drive](https://drive.google.com/drive/u/1/folders/1viGr-zKJfxd4XX0qW3RDQldQL1XAYzpo) contains research records. Below are links to documents summarizing the study trajectories:
-
-- [Study Summary Slide](https://drive.google.com/drive/u/1/folders/1foBOl79AtKdS-TRXSHxQ4u9tIbXpunOU)
-- [Lab notes](https://drive.google.com/drive/u/1/folders/1LbxpQi5W_l7psXt4Xi12R3bF3r2U94oG)
-
-
+</details>
