@@ -82,10 +82,11 @@ Mesoregion_df <- read.csv(paste0("data/figure_data/", sub.project, "/3_mesoregio
 Mesoregion_df <- rbind(Mesoregion_df, data.frame(Model = "AD", Mesoregion = "Cortex;Hippocampus", Count = 0))
 Mesoregion_df$Mesoregion[Mesoregion_df$Mesoregion == "Cortex;Hippocampus"] <- "Cortex+\nHippocampus"
 Mesoregion_df$Mesoregion <- factor(Mesoregion_df$Mesoregion, c("Cortex", "Cortex+\nHippocampus", "Hippocampus"))
+Mesoregion_df$Model <- factor(Mesoregion_df$Model, levels = c("WT", "AD"))
 ggplot(Mesoregion_df, aes(Mesoregion, Count, fill = Model)) + 
   geom_bar(stat = "identity", position = position_dodge2(preserve = "single")) +
   geom_text(aes(y = Count + 30, label = Count), position = position_dodge(width = 0.9)) +
-  theme_minimal() + ylab("GSM #")
+  theme_minimal() + ylab("GSM #") + scale_fill_manual(values = c("#00bfc4", "#f8766d"))
 
 ggsave(paste0("figure/1_data_curation/", "3_mesoregion_WTAD_bar_250518.pdf"),
        width = 4.5, height = 2.7)
@@ -121,18 +122,24 @@ set.seed(42)
 ggplot(metadata, aes(Sex, Age, fill = Model)) + geom_split_violin(alpha = 0.5, scale = "width") + 
   geom_jitter(position = position_jitterdodge(jitter.width = 0.2, dodge.width = 0.75), size = 0.1) +
   geom_text(aes(label = n), metadata_summary, position = position_dodge2(width = 0.8), size = 3) +
-  theme_minimal() + coord_flip() + ylab("Age (weeks)")
+  theme_minimal() + coord_flip() + ylab("Age (weeks)") +
+  scale_fill_manual(
+    values = c("WT" = "#00bfc4", "AD" = "#f8766d"),
+    breaks = c("WT", "AD")  # これが legend の順序を制御
+  )
 ggsave(paste0("figure/1_data_curation/", "3_metadata_age_sex_violin_250518.pdf"),
        width = 4.8, height = 2.8)
 ggsave(paste0("figure/1_data_curation/", "3_metadata_age_sex_violin_250518.png"),
        width = 4.8, height = 2.8)
 
 metadata_summary <- metadata %>% group_by(Model, scsn) %>% summarise(n = length(GSM))
+metadata_summary$Model <- factor(metadata_summary$Model, levels = c("WT", "AD"))
 ggplot(metadata_summary, aes(scsn, n, fill = Model)) + 
   geom_bar(stat = "identity", position = position_dodge2(preserve = "single")) +
   geom_text(aes(y = n + 30, label = n), position = position_dodge(width = 0.9), size = 3) +
   theme_minimal() + ylab("GSM #") + scale_y_continuous(breaks = seq(0, 500, 100)) +
-  theme(panel.grid.minor.y = element_blank())
+  theme(panel.grid.minor.y = element_blank()) +
+  scale_fill_manual(values = c("#00bfc4", "#f8766d"))
 ggsave(paste0("figure/1_data_curation/", "3_metadata_scsn_bar_250518.pdf"),
        width = 2.7, height = 2.25)
 ggsave(paste0("figure/1_data_curation/", "3_metadata_scsn_bar_250518.png"),

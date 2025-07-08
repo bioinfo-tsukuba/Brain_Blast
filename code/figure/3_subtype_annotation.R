@@ -104,8 +104,7 @@ ggsave("figure/3_subtype_annotation/3_ODC_Int1_glmm_upset.png",
 
 
 list <- readRDS("data/processed_data/3_subtype_annotation/3_GLMM_distirbution_count_DAM1_MG.rds")
-list <- list[names(list) %in% ad_gene$Mouse]
-df <- subset(do.call(rbind, list[c(1,4,7)]), Type == "Actual")
+df <- subset(do.call(rbind, list[1:3]), Type == "Actual")
 df$Gene <- factor(df$Gene, unique(df$Gene))
 stat.df <- get_stat_df(df)
 set.seed(42)
