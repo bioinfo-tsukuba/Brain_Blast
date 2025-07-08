@@ -7,9 +7,8 @@ The [Google spreadsheet](https://drive.google.com/drive/u/1/folders/1viGr-zKJfxd
 
 <details><summary>Figure links</summary>
 
-No link
--Figure 1
-    - a
+- Figure 1
+    - a: No link
     - [b](figure/1_data_curation/3_GSM_count_WT_AD_Sankey_arrow_250518.png)  
     - [c](figure/1_data_curation/3_metadata_model_top20_250518.png)  
     - [d](figure/1_data_curation/3_UBERON_graph_250518.png)  
