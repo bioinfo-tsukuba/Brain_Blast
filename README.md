@@ -32,7 +32,7 @@ Here, the figure is under `1_data_curation`, so, you can go to `code/figure/1_da
     └── figure_function.R # ← script gathering all the functiona for plots
 ```
 
-Then, to obtain original data to plot, you can do `ctrl+f` with `"3_GSE_count_WT_AD_Sankey_arrow_250518.png"` and search the (mostly csv) name like, `"3_filter_process_250518.csv"`. 
+Then, to obtain original data to plot, you can do `ctrl / cmd +f` with `"3_GSE_count_WT_AD_Sankey_arrow_250518.png"` and search the (mostly csv) name like, `"3_filter_process_250518.csv"`. 
 
 
 ```bash
@@ -50,7 +50,7 @@ Then, to obtain original data to plot, you can do `ctrl+f` with `"3_GSE_count_WT
     ├── ...
 ```
 
-The data for plots are stored as similar folder structures as `code` and `data`. So, you can go to `data/figure_data/1_dataset_curation/3_filter_process_250518.csv`
+The data for plots are stored as similar folder structures as `code` and `data`. So, you can go to `data/figure_data/1_dataset_curation/3_filter_process_250518.csv` whose parent folder name is same as the one you are interested in.
 
 
 </details>
