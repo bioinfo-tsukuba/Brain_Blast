@@ -1,8 +1,8 @@
 # to avoid export data which are typically huge
-data/original_data
+data/original_data/**
 
 # except for summarized metadata file
-!data/original_data/1_dataset_curation
+!data/original_data/1_dataset_curation/
 !data/original_data/1_dataset_curation/3_annotated_results_10X_CTX_HIP_WT_AD_250518.csv
 
 # to avoid export data which are typically huge
@@ -18,4 +18,4 @@ git_auto.sh
 *.rds
 
 # messy data
-report
+report/
