@@ -3,6 +3,12 @@
 ## Overview
 This study focus is connect glial transcriptomic profiles and mice metadata 
 
+<details><summary>File structure tips</summary>
+
+a
+
+</details>
+
 The [Google spreadsheet](https://docs.google.com/spreadsheets/d/1WYaGi5YGql0ukYKZSJLZSROx4VcK2l3mZVqNQsno5eY/edit?gid=1770349507#gid=1770349507) contains supplementary data 1 to 5
 
 ## Figure links
