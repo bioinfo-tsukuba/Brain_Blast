@@ -9,7 +9,7 @@ a
 
 </details>
 
-The [Google spreadsheet](https://docs.google.com/spreadsheets/d/1WYaGi5YGql0ukYKZSJLZSROx4VcK2l3mZVqNQsno5eY/edit?gid=1770349507#gid=1770349507) contains supplementary data 1 to 5
+
 
 ## Figure links
 
@@ -87,3 +87,8 @@ The [Google spreadsheet](https://docs.google.com/spreadsheets/d/1WYaGi5YGql0ukYK
 [b](figure/3_subtype_annotation/1_Int1_oligodendrocyte_proportion_sctype_score_expression.png)　
 [c](figure/3_subtype_annotation/1_DAM1_microglia_proportion_sctype_score_expression.png)　
 [d](figure/3_subtype_annotation/3_AD_genes_glmm_violin_MG_DAM1.png)
+
+
+### Data links
+
+The [Google spreadsheet](https://docs.google.com/spreadsheets/d/1WYaGi5YGql0ukYKZSJLZSROx4VcK2l3mZVqNQsno5eY/edit?gid=1770349507#gid=1770349507) contains supplementary data 1 to 5
