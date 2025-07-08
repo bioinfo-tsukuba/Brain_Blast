@@ -5,10 +5,10 @@ This study focus is connect glial transcriptomic profiles and mice metadata
 
 <details><summary>Folder structure tips</summary>
 
-Suppose you are interested in how to make/reproduce supplementary figure 1b (`3_GSE_count_WT_AD_Sankey_arrow_250518.png`), you may first start from searching parent folder name. 
+Suppose you are interested in how to make / reproduce supplementary figure 1b (`3_GSE_count_WT_AD_Sankey_arrow_250518.png`), you may first start from searching parent folder name. 
 
 ```bash
-figure
+./figure
 ├── 1_data_curation
 │   ├── 3_GSE_count_WT_AD_Sankey_arrow_250518.png
 │   ├── ...
@@ -17,7 +17,7 @@ figure
 Here, the figure is under `1_data_curation`, so, you can go to `code/figure/1_data_curation_250518.R` to obtain a script.
 
 ```bash
-code
+./code
 ├── analysis # the code to perform all the analytical process and prepare data for plots
 │   ├── 1_dataset_curation
 │   │   ├── 3_filter_dataset_by_10X_UBERON_WT_AD_250518.R
@@ -36,7 +36,7 @@ Then, to obtain original data to plot, you can do `ctrl+f` with `"3_GSE_count_WT
 
 
 ```bash
-data/figure_data
+./data/figure_data
 ├── 1_dataset_curation
 │   ├── 3_filter_process_250518.csv
 │   ├── ...
