@@ -102,7 +102,7 @@ api_key = os.getenv('OPENAI_API_KEY')
 client = OpenAI(api_key=api_key)
 
 
-df = pd.read_csv("/home/iharuto/Projects/Brain_Blast/report/250228~250314/data/3_filtered_GSM")
+df = pd.read_csv("/home/iharuto/Projects/Brain_Blast/report/250228~250314/data/3_filtered_GSM.csv")
 
 output, error_gsms = make_metadata_df(df[0:3000])
 

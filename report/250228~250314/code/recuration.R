@@ -92,8 +92,8 @@ colnames(data.list) <- c("GSM", "GSE", "characteristics", "title",
 
 data.list <- data.list[!duplicated(data.list$GSM), ]
 
-write.csv(GSM_description, "2_all_GSM", row.names = F)
-write.csv(data.list, "3_filtered_GSM", row.names = F)
+write.csv(GSM_description, "2_all_GSM.csv", row.names = F)
+write.csv(data.list, "3_filtered_GSM.csv", row.names = F)
 
 # go python
 
