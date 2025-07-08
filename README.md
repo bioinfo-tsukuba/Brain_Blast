@@ -32,7 +32,7 @@ The [Google spreadsheet](https://drive.google.com/drive/u/1/folders/1viGr-zKJfxd
 - Figure 5　
 [a](figure/3_subtype_annotation/1_DAM1_microglia_proportion_sctype_score_expression.png)　
 [b](figure/3_subtype_annotation/1_GFAP-low_astrocyte_proportion_sctype_score_expression.png)　
-[c](figure/3_subtype_annotation/3_Int1_oligodendrocyte_glmm_upset.png)
+[c](figure/3_subtype_annotation/1_Int1_oligodendrocyte_proportion_sctype_score_expression.png)　
 [d](figure/3_subtype_annotation/3_MG_DAM1_glmm_upset.png)　
 [e](figure/3_subtype_annotation/3_AST_GFAP-low_glmm_upset.png)　
 [f](figure/3_subtype_annotation/3_ODC_Int1_glmm_upset.png)
