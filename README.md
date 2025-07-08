@@ -3,9 +3,55 @@
 ## Overview
 This study focus is connect glial transcriptomic profiles and mice metadata 
 
-<details><summary>File structure tips</summary>
+<details><summary>Folder structure tips</summary>
 
-a
+Suppose you are interested in how to make/reproduce supplementary figure 1b (`3_GSE_count_WT_AD_Sankey_arrow_250518.png`), you may first start from searching parent folder name. 
+
+```bash
+figure
+├── 1_data_curation
+│   ├── 3_GSE_count_WT_AD_Sankey_arrow_250518.png
+│   ├── ...
+```
+
+Here, the figure is under `1_data_curation`, so, you can go to `code/figure/1_data_curation_250518.R` to obtain a script.
+
+```bash
+code
+├── analysis # the code to perform all the analytical process and prepare data for plots
+│   ├── 1_dataset_curation
+│   │   ├── 3_filter_dataset_by_10X_UBERON_WT_AD_250518.R
+│   
+├── figure
+│   ├── 1_data_curation_250518.R # ← script to make figures in ./figure/1_dataset_curation
+│   
+└── function
+    ├── 1_dataset_curation
+    │   ├── ...
+    │    
+    └── figure_function.R # ← script gathering all the functiona for plots
+```
+
+Then, to obtain original data to plot, you can do `ctrl+f` with `"3_GSE_count_WT_AD_Sankey_arrow_250518.png"` and search the (mostly csv) name like, `"3_filter_process_250518.csv"`. 
+
+
+```bash
+data/figure_data
+├── 1_dataset_curation
+│   ├── 3_filter_process_250518.csv
+│   ├── ...
+│   
+├── 2_semi_automated_celltype_annotation
+│   ├── 1_dataset_num_including_others.csv
+│   ├── ...
+│   
+└── 3_subtype_annotation
+    ├── 1_DAM1_microglia_median_sctype_score.csv
+    ├── ...
+```
+
+The data for plots are stored as similar folder structures as `code` and `data`. So, you can go to `data/figure_data/1_dataset_curation/3_filter_process_250518.csv`
+
 
 </details>
 
@@ -89,6 +135,6 @@ a
 [d](figure/3_subtype_annotation/3_AD_genes_glmm_violin_MG_DAM1.png)
 
 
-### Data links
+## Data links
 
 The [Google spreadsheet](https://docs.google.com/spreadsheets/d/1WYaGi5YGql0ukYKZSJLZSROx4VcK2l3mZVqNQsno5eY/edit?gid=1770349507#gid=1770349507) contains supplementary data 1 to 5
