@@ -1,7 +1,9 @@
 # Brain Blast
 
 ## Overview
-This study focus is connect glial transcriptomic profiles to mice metadata 
+This study focus is connect glial transcriptomic profiles to mice metadata  
+
+[figure/0_supplementary_figure_8.png]
 
 <details><summary>Folder structure tips</summary>
 
@@ -133,6 +135,8 @@ The data for plots are stored as similar folder structures as `code` and `data`.
 [b](figure/3_subtype_annotation/1_Int1_oligodendrocyte_proportion_sctype_score_expression.png)　
 [c](figure/3_subtype_annotation/1_DAM1_microglia_proportion_sctype_score_expression.png)　
 [d](figure/3_subtype_annotation/3_AD_genes_glmm_violin_MG_DAM1.png)
+
+- [Figure 8](figure/0_supplementary_figure_8.png)
 
 
 ## Data links
