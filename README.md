@@ -4,7 +4,7 @@
 This study focus is to connect glial transcriptomic profiles with mice and experimental metadata  
 
 Methods graphical abstract: 
-![](figure/0_supplementary_figure_8.png)
+![](figure/0_supplementary_figure_8_i_wanted_to_use.png)
 
 <details><summary>Folder structure tips</summary>
 
