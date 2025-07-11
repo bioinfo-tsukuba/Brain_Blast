@@ -1,9 +1,9 @@
 # Brain Blast
 
 ## Overview
-This study focus is connect glial transcriptomic profiles to mice metadata  
+This study focus is to connect glial transcriptomic profiles with mice and experimental metadata  
 
-Methods graphical abstract
+Methods graphical abstract: 
 ![](figure/0_supplementary_figure_8.png)
 
 <details><summary>Folder structure tips</summary>
