@@ -3,6 +3,7 @@
 ## Overview
 This study focus is connect glial transcriptomic profiles to mice metadata  
 
+Methods graphical abstract
 ![](figure/0_supplementary_figure_8.png)
 
 <details><summary>Folder structure tips</summary>
