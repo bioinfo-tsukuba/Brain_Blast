@@ -6,6 +6,15 @@ This study focus is to connect glial transcriptomic profiles with mice and exper
 Methods graphical abstract: 
 ![](figure/0_supplementary_figure_8_i_wanted_to_use.png)
 
+Logo & illustration links  
+- GEO & NCBI: https://www.ncbi.nlm.nih.gov/geo/  
+- ssREAD: https://bmblx.bmi.osumc.edu/ssread/  
+- R: https://www.r-project.org/logo/  
+- ScType: https://sctype.app/logo.png  
+- boy (only bioinfo lab member): https://chatgpt.com/share/e/687439fd-8678-8001-9711-e3618a1df121  
+- woman (only bioinfo lab member): https://chatgpt.com/share/e/68743a27-8a4c-8001-88ca-bb4f2f979004  
+- cells (only bioinfo lab member): https://chatgpt.com/share/e/687439fd-8678-8001-9711-e3618a1df121  
+
 <details><summary>Folder structure tips</summary>
 
 Suppose you are interested in how to make / reproduce supplementary figure 1b (`3_GSE_count_WT_AD_Sankey_arrow_250518.png`), you may first start from searching parent folder name. 
