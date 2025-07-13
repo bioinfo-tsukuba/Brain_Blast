@@ -1,6 +1,6 @@
 install.packages("lme4")
 library(lme4)
-install.packages("glmmTMB")
+install.packages("glmmTMB") # version 1.1.11
 library(glmmTMB)
 library(dplyr)
 library(tidyverse)

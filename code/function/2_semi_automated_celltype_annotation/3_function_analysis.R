@@ -131,7 +131,7 @@ get_mean_95CI <- function(s, list, metadata, gene = NULL) {
   m$Model <- as.factor(m$Model)
   g <- glmmTMB(Count ~ Age * Model + (1 | GSE + GSM + Sex + Mesoregion), data = m)
   
-  n_sn <- paste0(" (AD: n = ", sum(m$Model == "AD"), "; WT: n = ", sum(m$Model == "WT"), ")")
+  n_sn <- paste0(" (AD: n = ", sum(subset(m, !is.na(Count))$Model == "AD"), "; WT: n = ", sum(subset(m, !is.na(Count))$Model == "WT"), ")")
   
   
   # 例：glmmTMB オブジェクト g
@@ -166,7 +166,7 @@ get_mean_95CI <- function(s, list, metadata, gene = NULL) {
   m$Model <- as.factor(m$Model)
   g <- glmmTMB(Count ~ Age * Model + (1 | GSE + GSM + Sex + Mesoregion), data = m)
   
-  n_sc <- paste0(" (AD: n = ", sum(m$Model == "AD"), "; WT: n = ", sum(m$Model == "WT"), ")")
+  n_sc <- paste0(" (AD: n = ", sum(subset(m, !is.na(Count))$Model == "AD"), "; WT: n = ", sum(subset(m, !is.na(Count))$Model == "WT"), ")")
   
   
   # 例：glmmTMB オブジェクト g
@@ -209,9 +209,6 @@ get_mean_95CI <- function(s, list, metadata, gene = NULL) {
   effe_sn <- paste0("sn", n_sn, "\nAge: ", round(effect$Age[effect$scsn == "sn"], 3), q1, "\n",
                     "WT: ", round(effect$Model[effect$scsn == "sn"], 3), q2, "\n",
                     "Age x WT: ", round(effect$`Age:Model`[effect$scsn == "sn"], 3), q3)
-  
-  
-  n <- paste0(" (AD: n = ", sum(m$Model == "AD"), "; WT: n = ", sum(m$Model == "WT"), ")")
   
   q1 <- ifelse(round(effect$q_Age[effect$scsn == "sc"], 3) == 0, " (q < 0.001)", paste0(" (q = ", round(effect$q_Age[effect$scsn == "sc"], 3), ")"))
   q2 <- ifelse(round(effect$q_Model[effect$scsn == "sc"], 3) == 0, " (q < 0.001)", paste0(" (q = ", round(effect$q_Model[effect$scsn == "sc"], 3), ")"))
