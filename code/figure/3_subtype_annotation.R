@@ -148,12 +148,12 @@ ggplot(df, aes(Index, Cumsum_density, color = Celltype)) + geom_line(linewidth =
   scale_x_continuous(trans = "log10", name = "Gene index", breaks = c(1,10,100,1000,10000,32245)) +
   scale_y_continuous(labels = scales::label_percent(accuracy = 1), name = "Cumulative density") +
   theme_minimal() + theme(axis.text.x = element_text(angle = 30, hjust = 1)) +
-  scale_color_manual(values = c("#009E73", "#CC79A7", "#56B4E9"))
+  scale_color_manual(values = c("#009E73", "#CC79A7", "#56B4E9")) + theme(legend.position = "top")
 
 ggsave("figure/3_subtype_annotation/3_cumulative_density.pdf",
-       width = 4, height = 2)
+       width = 3.7, height = 2.3)
 ggsave("figure/3_subtype_annotation/3_cumulative_density.png",
-       width = 4, height = 2)
+       width = 3.7, height = 2.3)
 
 
 
