@@ -1,0 +1,13 @@
+"Celltype","Model","scsn","Count"
+"DAM1","AD","sc",101
+"DAM1","AD","sn",86
+"DAM1","WT","sc",118
+"DAM1","WT","sn",151
+"GFAP-low","AD","sc",50
+"GFAP-low","AD","sn",155
+"GFAP-low","WT","sc",76
+"GFAP-low","WT","sn",271
+"Int.1","AD","sc",16
+"Int.1","AD","sn",86
+"Int.1","WT","sc",46
+"Int.1","WT","sn",159

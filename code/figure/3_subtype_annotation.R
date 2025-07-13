@@ -1,4 +1,5 @@
 library(ggplot2)
+library(ggrepel)
 library(dplyr)
 library(tidyverse)
 library(patchwork)
@@ -60,6 +61,21 @@ ggsave(paste0("figure/3_subtype_annotation/", "1_Int1_oligodendrocyte_proportion
        width = 12, height = 3.5)
 
 
+
+df <- read.csv(paste0("data/figure_data/", sub.project, "/2_subtype_by_model.csv"))
+df$Celltype <- factor(df$Celltype, c("GFAP-low", "DAM1", "Int.1"))
+df$Model <- factor(df$Model, levels = c("WT", "AD"))
+ggplot(df, aes(scsn, Count, fill = Model)) + 
+  geom_bar(stat = "identity", position = position_dodge2()) +
+  geom_text(aes(label = Count), position = position_dodge2(width = 0.9), vjust = -0.5, size = 3) +
+  facet_grid(~Celltype) + scale_fill_manual(values = c("#00bfc4", "#f8766d")) + theme_minimal() +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.02)), limits = c(0, 300)) + ylab("GSM #") +
+  theme(strip.text.x = element_text(size = 11))
+
+ggsave(paste0("figure/3_subtype_annotation/", "2_subtype_by_model.pdf"),
+       width = 5.8, height = 2.3)
+ggsave(paste0("figure/3_subtype_annotation/", "2_subtype_by_model.png"),
+       width = 5.8, height = 2.3)
 
 
 

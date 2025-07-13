@@ -46,3 +46,24 @@ write.csv(list$statistics, paste0("data/figure_data/", sub.project, "/", STEP, "
 write.csv(list$summary, paste0("data/figure_data/", sub.project, "/", STEP, "_Int1_oligodendrocyte_median_sctype_score_summary.csv"), 
           row.names = F)
 
+
+
+
+metadata <- read.csv(paste0("data/original_data/1_dataset_curation/3_annotated_results_10X_CTX_HIP_WT_AD_250518.csv"))
+
+df_mg <- read.csv(paste0("data/figure_data/", sub.project, "/1_DAM1_microglia_median_sctype_score.csv"))
+df_ast <- read.csv(paste0("data/figure_data/", sub.project, "/1_GFAP-low_astrocyte_median_sctype_score.csv"))
+df_odc <- read.csv(paste0("data/figure_data/", sub.project, "/1_Int1_oligodendrocyte_median_sctype_score.csv"))
+
+df_mg <- subset(df_mg, Celltype == "DAM1" & Cell == "DAM1")
+df_ast <- subset(df_ast, Celltype == "GFAP-low" & Cell == "GFAP-low")
+df_odc <- subset(df_odc, Celltype == "Int.1" & Cell == "Int.1")
+
+df <- rbind(df_ast, df_mg, df_odc)
+df$Model <- metadata$Model[match(df$GSM, metadata$GSM)]
+df$scsn <- metadata$scsn[match(df$GSM, metadata$GSM)]
+
+df <- df %>% group_by(Celltype, Model, scsn) %>% summarize(Count = length(GSM))
+
+write.csv(df, paste0("data/figure_data/", sub.project, "/", STEP, "_subtype_by_model.csv"), row.names = F)
+
