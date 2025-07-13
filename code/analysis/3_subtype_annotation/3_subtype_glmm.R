@@ -276,3 +276,56 @@ for (i in gen) {
 
 saveRDS(out.list, paste0("data/processed_data/", sub.project, "/", STEP, "_GLMM_distirbution_count_Int1_ODC.rds"))
 
+
+
+d <- read.csv(paste0("data/processed_data/", sub.project, "/", STEP, "_pseudobulk_list_DAM1_MG.csv"), row.names = 1)
+d_norm <- log10(d)
+norm_mg <- apply(d_norm, 1, function(x) mean(as.numeric(x), na.rm = T))
+
+d <- read.csv(paste0("data/processed_data/", sub.project, "/", STEP, "_pseudobulk_list_GFAP-low_AST.csv"), row.names = 1)
+d_norm <- log10(d)
+norm_ast <- apply(d_norm, 1, function(x) mean(as.numeric(x), na.rm = T))
+
+d <- read.csv(paste0("data/processed_data/", sub.project, "/", STEP, "_pseudobulk_list_Int1_ODC.csv"), row.names = 1)
+d_norm <- log10(d)
+norm_odc <- apply(d_norm, 1, function(x) mean(as.numeric(x), na.rm = T))
+
+df <- data.frame(Celltype = rep(c("GFAP-low", "DAM1", "Int.1"), each = length(norm_ast)),
+                 Normalized_count = c(-sort(-norm_ast), -sort(-norm_mg), -sort(-norm_odc)),
+                 Normalized_cumsum = c(cumsum(-sort(-norm_ast)), cumsum(-sort(-norm_mg)), cumsum(-sort(-norm_odc))),
+                 Genes = names(c(-sort(-norm_ast), -sort(-norm_mg), -sort(-norm_odc))),
+                 Index = rep(1 : length(norm_ast), 3))
+
+write.csv(df, paste0("data/figure_data/", sub.project, "/", STEP, "_top1000_count_info.csv"), row.names = F)
+
+
+df1 <- read.csv("data/figure_data/2_semi_automated_celltype_annotation/3_top1000_count_info.csv")
+df2 <- read.csv("data/figure_data/3_subtype_annotation/3_top1000_count_info.csv")
+df1 <- df1 %>% group_by(Celltype) %>% mutate(Cumsum_density = Normalized_cumsum / max(Normalized_cumsum))
+df2 <- df2 %>% group_by(Celltype) %>% mutate(Cumsum_density = Normalized_cumsum / max(Normalized_cumsum))
+df1 <- subset(df1, Index == 1000)
+df2 <- subset(df2, Index == 1000)
+df <- rbind(df1, df2)
+mean(df$Cumsum_density) # 0.7946215
+sd(df$Cumsum_density) # 0.0452528
+
+
+
+
+result_ast <- readRDS(paste0("data/processed_data/", sub.project, "/", STEP, "_GLMM_GFAP-low_AST.rds"))
+result_mg <- readRDS(paste0("data/processed_data/", sub.project, "/", STEP, "_GLMM_DAM1_MG.rds"))
+result_odc <- readRDS(paste0("data/processed_data/", sub.project, "/", STEP, "_GLMM_Int1_ODC.rds"))
+
+df_ast <- subset(result_ast$Significant_genes, `q_Age:Model` < 0.05)[, c(1,4,7,8)]
+df_mg <- subset(result_mg$Significant_genes, `q_Age:Model` < 0.05)[, c(1,4,7,8)]
+df_odc <- subset(result_odc$Significant_genes, `q_Age:Model` < 0.05)[, c(1,4,7,8)]
+
+df_ast$Celltype <- "GFAP-low"
+df_mg$Celltype <- "DAM1"
+df_odc$Celltype <- "Int.1"
+
+df_age_ad <- rbind(df_ast, df_mg, df_odc)
+
+write.csv(df_age_ad, "data/figure_data/3_subtype_annotation/3_age_ad_related_genes_glmm.csv", row.names = F)
+
+

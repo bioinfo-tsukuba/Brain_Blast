@@ -496,5 +496,34 @@ ggsave("figure/2_semi_automated_celltype_annotation/3_AD_genes_glmm_violin_AST_N
 
 
 
+df <- read.csv("data/figure_data/2_semi_automated_celltype_annotation/3_top1000_count_info.csv")
+df <- df %>% group_by(Celltype) %>% mutate(Cumsum_density = Normalized_cumsum / max(Normalized_cumsum))
+
+ggplot(df, aes(Index, Cumsum_density, color = Celltype)) + geom_line(linewidth = 0.5) + 
+  scale_x_continuous(trans = "log10", name = "Gene index", breaks = c(1,10,100,1000,10000,32245)) +
+  scale_y_continuous(labels = scales::label_percent(accuracy = 1), name = "Cumulative density") +
+  theme_minimal() + theme(axis.text.x = element_text(angle = 30, hjust = 1)) +
+  scale_color_manual(values = c("#009E73", "#CC79A7", "#56B4E9"))
+
+ggsave("figure/2_semi_automated_celltype_annotation/3_cumulative_density.pdf",
+       width = 4, height = 2)
+ggsave("figure/2_semi_automated_celltype_annotation/3_cumulative_density.png",
+       width = 4, height = 2)
+
+
+
+df_age_ad <- read.csv("data/figure_data/2_semi_automated_celltype_annotation/3_age_ad_related_genes_glmm.csv")
+ggplot(df_age_ad, aes(`Age.Model`, `q_Age.Model`, shape = scsn, color = Celltype, label = Gene)) +
+  geom_text_repel(color = "gray30", size = 3, max.overlaps = Inf, box.padding = 0.5) + geom_point(size = 1.5) + 
+  scale_y_continuous(trans = reverse_log10_trans(), 
+                     breaks = c(0.05, 0.01, 0.002, 0.0004), 
+                     labels = parse(text = c("5 %*% 10^-2", "10^-2", "2 %*% 10^-3", "4 %*% 10^-4"))) +
+  theme_minimal() +
+  scale_color_manual(values = c("#009E73", "#CC79A7", "#56B4E9")) + labs(x = "Age x WT effect size", y = "negative log transformed q value")
+
+ggsave("figure/2_semi_automated_celltype_annotation/3_age_ad_glmm_gene.pdf",
+       width = 5, height = 3.2)
+ggsave("figure/2_semi_automated_celltype_annotation/3_age_ad_glmm_gene.png",
+       width = 5, height = 3.2)
 
 

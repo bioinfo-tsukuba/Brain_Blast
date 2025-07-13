@@ -208,3 +208,44 @@ for (i in unique(sub.df$Gene)) {
 
 saveRDS(out.list, "data/figure_data/2_semi_automated_celltype_annotation/3_ODC_distirbution_count.rds")
 
+
+
+
+d <- read.csv("data/processed_data/2_semi_automated_celltype_annotation/2_250616_142947/median_pseudobulk_AST.csv", row.names = 1)
+d_norm <- log10(d)
+norm_ast <- apply(d_norm, 1, function(x) mean(as.numeric(x), na.rm = T))
+
+d <- read.csv("data/processed_data/2_semi_automated_celltype_annotation/2_250616_142947/median_pseudobulk_MG.csv", row.names = 1)
+d_norm <- log10(d)
+norm_mg <- apply(d_norm, 1, function(x) mean(as.numeric(x), na.rm = T))
+
+d <- read.csv("data/processed_data/2_semi_automated_celltype_annotation/2_250616_142947/median_pseudobulk_ODC.csv", row.names = 1)
+d_norm <- log10(d)
+norm_odc <- apply(d_norm, 1, function(x) mean(as.numeric(x), na.rm = T))
+
+df <- data.frame(Celltype = rep(c("AST", "MG", "ODC"), each = length(norm_ast)),
+                 Normalized_count = c(-sort(-norm_ast), -sort(-norm_mg), -sort(-norm_odc)),
+                 Normalized_cumsum = c(cumsum(-sort(-norm_ast)), cumsum(-sort(-norm_mg)), cumsum(-sort(-norm_odc))),
+                 Genes = names(c(-sort(-norm_ast), -sort(-norm_mg), -sort(-norm_odc))),
+                 Index = rep(1 : length(norm_ast), 3))
+
+write.csv(df, "data/figure_data/2_semi_automated_celltype_annotation/3_top1000_count_info.csv", row.names = F)
+
+
+
+
+result_ast <- readRDS("data/processed_data/2_semi_automated_celltype_annotation/2_250616_142947/GLMM_AST.rds")
+result_mg <- readRDS("data/processed_data/2_semi_automated_celltype_annotation/2_250616_142947/GLMM_MG.rds")
+result_odc <- readRDS("data/processed_data/2_semi_automated_celltype_annotation/2_250616_142947/GLMM_ODC.rds")
+
+df_ast <- subset(result_ast$Significant_genes, `q_Age:Model` < 0.05)[, c(1,4,7,8)]
+df_mg <- subset(result_mg$Significant_genes, `q_Age:Model` < 0.05)[, c(1,4,7,8)]
+df_odc <- subset(result_odc$Significant_genes, `q_Age:Model` < 0.05)[, c(1,4,7,8)]
+
+df_ast$Celltype <- "AST"
+df_mg$Celltype <- "MG"
+df_odc$Celltype <- "ODC"
+
+df_age_ad <- rbind(df_ast, df_mg, df_odc)
+
+write.csv(df_age_ad, "data/figure_data/2_semi_automated_celltype_annotation/3_age_ad_related_genes_glmm.csv", row.names = F)

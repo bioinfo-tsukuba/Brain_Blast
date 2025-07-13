@@ -2291,3 +2291,14 @@ get_stat_df <- function(df) {
 }
 
 
+
+reverse_log10_trans <- function() {
+  trans_new(
+    name = "reverse_log10",
+    transform = function(x) -log10(x),
+    inverse = function(x) 10^(-x),
+    domain = c(1e-100, Inf)
+  )
+}
+
+
