@@ -121,7 +121,9 @@ ggsave("figure/3_subtype_annotation/3_ODC_Int1_glmm_upset.png",
 
 list <- readRDS("data/processed_data/3_subtype_annotation/3_GLMM_distirbution_count_DAM1_MG.rds")
 df <- subset(do.call(rbind, list[1:3]), Type == "Actual")
-df$Gene <- factor(df$Gene, unique(df$Gene))
+df <- df %>% group_by(Gene, scsn) %>% mutate(n = strsplit(scsn_with_n, "\n")[[1]][1]) %>%
+  group_by(Gene) %>% mutate(n = paste0(Gene, "\n", paste(unique(n), collapse = "\n")), n = gsub("n = ", "", n))
+df$Gene <- factor(df$n, unique(df$n))
 stat.df <- get_stat_df(df)
 df$Model <- factor(df$Model, levels = c("WT", "AD"))
 set.seed(42)
@@ -131,12 +133,13 @@ ggplot(df, aes(scsn, Count, fill = Model)) +
   facet_wrap(~Gene, scales = "free_y", nrow = 1) + theme_minimal() + ylab("z score of log normalized count") +
   geom_label(aes(scsn, max_count + 0.2 * adj, label = q_value), subset(stat.df, Model == "WT"), color = NA, fill = "white") +
   geom_text(aes(scsn, max_count + 0.2 * adj, label = q_value), subset(stat.df, Model == "WT"), size = 3) +
-  geom_line(aes(x, max_count + 0.1 * adj, group = scsn), stat.df) + scale_fill_manual(values = c("#00bfc4", "#f8766d"))
+  geom_line(aes(x, max_count + 0.1 * adj, group = scsn), stat.df) + scale_fill_manual(values = c("#00bfc4", "#f8766d")) +
+  theme(strip.text.x = element_text(hjust = 0))
 
 ggsave("figure/3_subtype_annotation/3_AD_genes_glmm_violin_MG_DAM1.pdf",
-       width = 6, height = 2.7)
+       width = 6, height = 2.9)
 ggsave("figure/3_subtype_annotation/3_AD_genes_glmm_violin_MG_DAM1.png",
-       width = 6, height = 2.7)
+       width = 6, height = 2.9)
 
 
 
