@@ -154,9 +154,9 @@ ggplot(df, aes(Index, Cumsum_density, color = Celltype)) + geom_line(linewidth =
   scale_color_manual(values = c("#009E73", "#CC79A7", "#56B4E9")) + theme(legend.position = "top")
 
 ggsave("figure/3_subtype_annotation/3_cumulative_density.pdf",
-       width = 3.7, height = 2.3)
+       width = 3.7, height = 2.7)
 ggsave("figure/3_subtype_annotation/3_cumulative_density.png",
-       width = 3.7, height = 2.3)
+       width = 3.7, height = 2.7)
 
 
 
