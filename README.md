@@ -95,7 +95,8 @@ Logo & illustration links
 [a](figure/2_semi_automated_celltype_annotation/3_MG_glmm_upset.png)　
 [b](figure/2_semi_automated_celltype_annotation/3_AST_glmm_upset.png)　
 [c](figure/2_semi_automated_celltype_annotation/3_ODC_glmm_upset.png)　
-[d](figure/2_semi_automated_celltype_annotation/3_AD_genes_glmm_violin_MG.png)
+[d](figure/2_semi_automated_celltype_annotation/3_AD_genes_glmm_violin_MG.png)　
+[e](figure/2_semi_automated_celltype_annotation/3_age_ad_glmm_gene.png)
 
 - Figure 5　
 [a](figure/3_subtype_annotation/1_DAM1_microglia_proportion_sctype_score_expression.png)　
@@ -139,14 +140,18 @@ Logo & illustration links
 [j](figure/2_semi_automated_celltype_annotation/2_pseudobulk_umap_metadata_ODC.png)
 
 - Figure 6　
-[a](figure/2_semi_automated_celltype_annotation/3_AD_genes_glmm_violin_AST_Nrxn1.png)　
-[b](figure/2_semi_automated_celltype_annotation/3_AD_genes_glmm_violin_ODC.png)
+[a](figure/2_semi_automated_celltype_annotation/3_cumulative_density.png)　
+[b](figure/2_semi_automated_celltype_annotation/3_AD_genes_glmm_violin_AST_Nrxn1.png)　
+[c](figure/2_semi_automated_celltype_annotation/3_AD_genes_glmm_violin_ODC.png)
 
 - Figure 7　
-[a](figure/3_subtype_annotation/1_GFAP-low_astrocyte_proportion_sctype_score_expression.png)　
-[b](figure/3_subtype_annotation/1_Int1_oligodendrocyte_proportion_sctype_score_expression.png)　
-[c](figure/3_subtype_annotation/1_DAM1_microglia_proportion_sctype_score_expression.png)　
-[d](figure/3_subtype_annotation/3_AD_genes_glmm_violin_MG_DAM1.png)
+[a-b](figure/3_subtype_annotation/1_GFAP-low_astrocyte_proportion_sctype_score_expression.png)　
+[c-d](figure/3_subtype_annotation/1_DAM1_microglia_proportion_sctype_score_expression.png)　
+[e-f](figure/3_subtype_annotation/1_Int1_oligodendrocyte_proportion_sctype_score_expression.png)　
+[g](figure/3_subtype_annotation/2_subtype_by_model.png)
+[h](figure/3_subtype_annotation/3_cumulative_density.png)
+[i](figure/3_subtype_annotation/3_AD_genes_glmm_violin_MG_DAM1.png)
+[j](figure/3_subtype_annotation/3_age_ad_glmm_gene.png)
 
 - [Figure 8](figure/0_supplementary_figure_8.png)
 
