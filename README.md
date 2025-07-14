@@ -50,6 +50,10 @@ Then, to get to original data to plot, you can do `ctrl / cmd +f` with `"3_GSE_c
 
 The data for plots are stored as similar folder structures as `code` and `data`. So, you can go to `data/figure_data/1_dataset_curation/3_filter_process_250518.csv` whose parent folder name is same as the one you are interested in.
 
+`0_` prefix within `data` and `figure` indicates that they are generated outside this work. The references are below:  
+- `data/metadata/0_reference_genes.csv`: https://alleninstitute.github.io/abc_atlas_access/_downloads/e5de21874094520f9e487a226dd9f48b/gene_list.html
+- `data/metadata/0_sex_reference_genes_CellSexID.csv`: https://doi.org/10.1101/2024.12.02.626449
+- `data/metadata/0_sex_reference_genes.csv`: biomaRt
 
 </details>
 
