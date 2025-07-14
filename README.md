@@ -159,3 +159,30 @@ Logo & illustration links
 ## Data links
 
 The [Google spreadsheet](https://docs.google.com/spreadsheets/d/1WYaGi5YGql0ukYKZSJLZSROx4VcK2l3mZVqNQsno5eY/edit?gid=1770349507#gid=1770349507) contains supplementary data 1 to 6
+
+
+## PC specks
+
+```bash
+$ ./sys_summary.sh
+CPU Information:
+CPU(s):                               32
+Model name:                           Intel(R) Xeon(R) Gold 6326 CPU @ 2.90GHz
+Thread(s) per core:                   1
+Socket(s):                            2
+Memory Information:
+Mem:           251Gi        36Gi       105Gi        26Mi       109Gi       212Gi
+Disk Information:
+/dev/sda4       869G  152G  673G  19% /
+/dev/sdc        3.6T  2.6T  822G  77% /home
+/dev/sdb2       2.0G  438M  1.4G  24% /mnt/sdb2
+/dev/sda2       2.0G  482M  1.4G  27% /boot
+/dev/sdb4       869G   82G  743G  10% /mnt/sdb4
+/dev/sda1       511M  6.1M  505M   2% /boot/efi
+Operating System:
+Linux hpc.local 5.15.0-125-generic #135-Ubuntu SMP Fri Sep 27 13:53:58 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+Graphics Card Information:
+03:00.0 VGA compatible controller: ASPEED Technology, Inc. ASPEED Graphics Family (rev 52)
+31:00.0 VGA compatible controller: NVIDIA Corporation GA102 [GeForce RTX 3090] (rev a1)
+4b:00.0 VGA compatible controller: NVIDIA Corporation GA102 [GeForce RTX 3090] (rev a1)
+```
