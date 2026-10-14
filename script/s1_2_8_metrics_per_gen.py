@@ -38,4 +38,4 @@ if __name__ == "__main__":
     if not test_path.exists():
         sys.exit("test metrics not available yet")
     m = json.loads(test_path.read_text())
-    test_table(m).to_csv(OUT / f"s8_prf_gen{m['selected_generation']}_test.csv", index=False)
+    test_table(m).to_csv(OUT / f"s1_2_8_prf_gen{m['selected_generation']}_test.csv", index=False)
