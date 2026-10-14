@@ -1,0 +1,25 @@
+{
+  "rule": {
+    "kind": "raw_label"
+  },
+  "rule_name": "raw_label",
+  "selected_on": "prompt_opt_eval",
+  "min_recall": 0.98,
+  "prompt_hash": "63317be7e46ed243",
+  "prompt_path": "prompts/generations/gen_20_candidate_01.txt",
+  "opt_eval": {
+    "rule": "raw_label",
+    "kind": "raw_label",
+    "threshold": NaN,
+    "recall": 1.0,
+    "precision": 0.9970760233918129,
+    "specificity": 0.9970674486803519,
+    "FPR": 0.002932551319648094,
+    "F1": 0.9985358711566618,
+    "TP": 341,
+    "FP": 1,
+    "TN": 340,
+    "FN": 0,
+    "predicted_positive_rate": 0.501466275659824
+  }
+}

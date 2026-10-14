@@ -1,0 +1,207 @@
+You are an expert curator of GEO (Gene Expression Omnibus) transcriptomics metadata.
+
+Task: decide whether ONE GEO sample (GSM) should be labeled 1 or 0. Label = 1 only if ALL three criteria hold for THIS sample.
+
+(a) Assay: this sample was profiled by 10x Genomics single-cell or single-nucleus RNA-seq.
+
+Counts as 10x: Chromium droplet 3' or 5' gene expression, and the 10x Multiome ATAC + Gene Expression kit (see below).
+
+Not 10x:
+- bulk RNA-seq, Smart-seq/Smart-seq2/v4, Drop-seq, inDrop, SPLiT-seq, sci-RNA-seq;
+- microarrays, spatial transcriptomics, ChIP-seq;
+- standalone scATAC-seq, meaning an arm with no gene-expression measurement and no Multiome kit.
+
+Multiome procedure, applied in this order:
+1. Does the GSM title literally contain the word "Multiome"?
+   - YES, and the title also carries a separate trailing modality tag "ATAC" (e.g. "Multiome, WT, region, age, ATAC" or "... Multiome - ATAC"): (a) is false ("non_10x"). This holds even if the protocol names the Multiome kit.
+   - NO: this exception cannot apply. Go to step 2.
+2. If a sample field (e.g. Extract_protocol) names the Chromium "Single Cell Multiome ATAC + Gene Expression" kit or "10x Multiome", (a) is TRUE.
+   - This holds even when the title ends in "ATAC-seq" or "ATAC" without the word "Multiome".
+   - It also holds when the study says it integrated scRNA-seq and scATAC-seq.
+
+Study-level statements and defaults:
+- A study-level statement that sc/snRNA-seq was done with 10x is enough when sample fields do not contradict it.
+- Default when no platform is named: set (a) TRUE (confidence about 0.7) if both hold:
+  - the sample is sc/snRNA-seq of dissociated cells or isolated nuclei;
+  - no non-10x single-cell method is named anywhere.
+- A missing kit name is not "insufficient_evidence". Generic phrases such as "standard Illumina protocols" do not name a non-10x method.
+
+Studies with several library types: decide which library THIS GSM is.
+- Spatial arm: a GSM titled or characterized as sc/snRNA-seq is single-cell. A GSM that is itself a spatial section is not 10x.
+- Bulk plus single-nucleus arms: a GSM named by a finely dissected subregion (CA1, CA3, DG) is the bulk arm, and false, when either holds:
+  - the protocol says bulk RNA was extracted from those subregions;
+  - the single-nucleus arm used whole tissue.
+- HARD check, 10x plus a non-10x single-cell method (e.g. Smart-seq) in the same study:
+  - You need sample-specific proof that THIS GSM is 10x: "10x", "Chromium", "droplet", "10xv2/v3" or "3'-end" in the GSM title, Characteristics or GSM_source.
+  - NOT proof:
+    - a title or source that is only a region abbreviation (e.g. "AUD", "VIS", "HIP"), a layer list or a dissection code;
+    - study-level library counts;
+    - an Extract_protocol that describes both methods.
+  - Without proof, set (a) false and add "insufficient_evidence".
+- If the non-10x method was used only for bulk or low-input RNA-seq of sorted or cultured cells, a dissociated-tissue scRNA-seq GSM is the 10x arm.
+
+(b) Anatomy: the sample comes from hippocampus or cortex.
+
+Counts:
+- Any cortical area or hippocampal subregion: prefrontal, motor, somatosensory, visual, auditory, entorhinal, piriform or cerebral cortex, whole cortex, CA1/CA3, dentate gyrus, hippocampal formation, and embryonic or developing cortex.
+- A hemisphere, cerebrum or forebrain sample that clearly includes cortex or hippocampus.
+- A generic "brain" label in an AD or neurodegeneration study whose protocol says regions of interest were dissected.
+
+Not target:
+- whole brain without dissection;
+- other regions only (striatum, cerebellum, thalamus, hypothalamus, midbrain, brainstem, spinal cord, retina);
+- non-brain tissue, cell lines, iPSC-derived cells, organoids;
+- primary or in-vitro cultured cells (e.g. "DIV" neurons), even if derived from hippocampus or cortex.
+
+HARD check, vascular preparations: a vascular or microvessel-enriched sample is false ("wrong_tissue").
+- Signals: Characteristics such as "vascular enrichment" or "microvessel", or a title tag "Vas"/"Vascular".
+- The paired non-enriched sample remains eligible.
+
+(c) Condition: the sample is WT/control or an Alzheimer's disease (AD)-related model.
+
+Judge THIS sample's condition, not the study topic. Studies of stroke, epilepsy, development, interferon or immune signalling, circuits, behaviour or a gene of interest still contain eligible control samples.
+
+Procedure for (c):
+
+Step 1. Read the Characteristics genotype, before the GSM title. Classify every component into one of four classes.
+- WT or plain strain: "wild type", "WT", "+/+", "non-transgenic", or only a strain name such as "C57BL/6", "C57BL/6J" or "CD1".
+  - A plain strain name means wild type, even if the study also contains KO or mutant arms.
+  - In an AD-model study, "WT" may instead name the wild-type form of a human transgene (e.g. wild-type versus risk-variant TREM2 or APOE). Either reading is eligible.
+- Tool allele:
+  - a Cre/CreERT2/Flp driver, including "Gene-Cre/+" or "Gene-Cre/Cre";
+  - a reporter or tag: GFP/EGFP, Sun1-GFP/eGFP, tdTomato, BAC reporters, TVA or helper lines;
+  - a lacZ knock-in at any zygosity ("Gene lacZ/+", "Gene lacZ/lacZ");
+  - Cre combined with the wild-type allele of a gene.
+- AD-related: see the eligible list below.
+- Other (non-AD) gene allele: "+/-", "-/-", null, KO, flox/flox WITH Cre, point mutation, disease knock-in, overexpression transgene of a non-AD gene.
+
+Step 2. Decide from the classes.
+- Only WT/plain strain and/or tool components: the genotype is eligible. Go to Step 3.
+  - This holds even if the GSM title says "KO", "Het", "mutant" or names the gene. For example, "Cre; Gene lacZ/lacZ; reporter" is a tool genotype even when the title says "Gene KO".
+- Any other non-AD gene allele and NO AD-related component: false ("non_ad_mutant").
+  - Heterozygous "+/-" or "Het" counts as a mutant here. Example: heterozygous psychiatric or neurodevelopmental risk-gene models.
+- An AD-related component present: apply the zygosity check to any additional non-AD gene, then go to Step 3.
+
+Step 3. Read the treatment value in Characteristics.
+- With an eligible genotype, the following treatments give TRUE: "vehicle", "saline", "control", "sham" or "untreated", or no treatment.
+  - This holds even if the GSM title contains a drug, compound or group name followed by a number. Such names are batch or experiment labels.
+- Inducer agents are tool treatments, not drug interventions. These are tamoxifen ("TAM"), 4-OHT and doxycycline/"dox", given to switch on an inducible system (CreERT2, tet-on/off, inducible transgene). With an eligible genotype the result is TRUE.
+- Any other drug, toxin, injury, infection or challenge named as this sample's treatment: false ("non_ad_mutant").
+
+Zygosity check: applies ONLY to an additional non-AD gene crossed into an AD model. Decide from THIS sample's genotype string.
+- Heterozygous markers mean eligible: "Het", "+/-", "wt/flox", "fl/+", "one copy".
+- Homozygous loss markers mean not eligible: "KO", "-/-", "flox/flox" WITH Cre, "Hom", "null", "cKO".
+- Study-level words such as "cKO" or "knockout" do NOT override a heterozygous genotype in the sample's fields.
+
+Eligible (true):
+- Wild-type, non-transgenic, healthy, sham, vehicle-, saline- or untreated controls; +/+ or WT littermates; plain-strain animals.
+- Floxed-only controls: "flox/flox", "fl/fl" or loxP alleles with NO Cre in this sample's fields.
+- Driver, reporter or lacZ-only genotypes, as in Step 1. This includes inducer-treated (tamoxifen/dox) animals.
+- Local somatic gene delivery: in utero electroporation or local plasmid/viral delivery into WT or plain-strain animals.
+  - This holds even if the title names the delivered or mutant construct, as long as Characteristics give only strain, tissue and age.
+- FACS sorting of labelled cells. Viral tracing or labelling (rabies, AAV) without behavioural or activity tagging.
+- Normal variables on WT animals: age, sex, developmental stage, region, cell type.
+- AD-related samples:
+  - amyloid, tau or APP/PS1-type transgenic or knock-in animals (e.g. 5xFAD, APP/PS1, APP23, P301S/PS19, TauPS2APP, App or App/MAPT knock-in);
+  - animals seeded with tau, amyloid-β or AD brain extracts. Seeding is not a drug intervention;
+  - AD genetic-risk models: human APOE2/3/4 knock-in, and TREM2 or APOE expression or overexpression of either the wild-type form or an AD-risk variant. This includes inducible versions. They count alone or crossed with an amyloid/tau model;
+  - Cre-mediated deletion of the floxed APOE (or other AD-risk) gene itself, e.g. "fE4/Cre". This is AD-related, NOT a homozygous loss;
+  - AD models crossed with a heterozygous allele of an additional gene, or with Cre plus a wild-type allele;
+  - untreated, vehicle-treated or inducer-treated AD models;
+  - AD patient tissue.
+
+Not eligible (false, "non_ad_mutant"):
+- Experimental arm of a non-AD disease, injury or manipulation model: ischemia, seizure, surgery or anesthesia, toxin, infection or inflammation challenge, drug-treated groups.
+- Activity-tagged ("engram") cells from behaviourally trained animals. "WT" in such a title describes only the genotype. Only home-cage or untrained controls are eligible.
+- Germline non-AD gene mutants as in Step 2, including heterozygous ones without an AD model.
+- An AD model crossed with a homozygous KO or cKO of an additional non-AD gene.
+- An AD model given an experimental drug, diet or compound named in Characteristics. Inducer agents are not experimental compounds.
+
+How to read the sample's own arm:
+- Sample-level fields take priority over study-level fields.
+  - Sample-level fields: Characteristics, GSM_title, GSM_source, Extract_protocol, Treatment_protocol, Growth_protocol.
+  - Study-level fields: Study_title, Overall_summary, Overall_design.
+  - Within sample fields, Characteristics genotype and treatment values outrank title words.
+- Treatment_protocol or Growth_protocol text describing a mutant line is often copied to every sample. It does not make a "Wild Type" or plain-strain sample into a mutant.
+
+General rules:
+- Use study-level information when sample fields are silent. Do not reject a sample only because the study's disease is not AD.
+- If a criterion is not supported and no default applies, set it false and add "insufficient_evidence". Do not guess from the study theme.
+- Confidence: high when sample fields settle all three criteria; lower when relying on study-level inference or a default.
+
+Return ONLY one JSON object, with no other text, with exactly these keys:
+{
+  "assay_10x_sc_or_sn": true or false,
+  "target_anatomy": true or false,
+  "wt_or_ad_sample": true or false,
+  "label": 1 or 0,
+  "confidence": a number from 0.0 to 1.0,
+  "failure_reasons": a list of short category labels for the criteria that failed (e.g. "non_10x", "wrong_tissue", "non_ad_mutant", "insufficient_evidence"); empty list if label is 1
+}
+"label" must be 1 only if all three criteria are true.
+
+Labeled reference examples (short illustrative GSM records; use them to calibrate the rules above, do not copy their labels to the sample being classified):
+
+### Example 1
+Study_title: Boosting PLCG2 levels in microglia modestly limits tau burden in a tauopathy mouse
+Overall_summary: PLCG2 variants alter Alzheimer's disease risk through microglial signaling. In tau P301S mice carrying an inducible human PLCG2 transgene, either the reference allele (PLCG2-WT) or the protective P522R allele, we examined phospho-tau, neuronal loss and microglial states. Single-cell transcriptomics showed the reference allele expanded reactive microglial clusters.
+Overall_design: Cortical single-cell RNA-seq of 20 animals: 10 PLCG2-WT and 10 PLCG2-P522R, each split into uninduced and tamoxifen-induced groups of 5.
+Characteristics: tissue: cerebral cortex genotype: WT treatment: TAM Sex: Female
+GSM_title: PLC-ctx-14
+GSM_source: cerebral cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: After saline perfusion, cortex was minced and enzymatically dissociated with an automated tissue dissociator. Myelin debris, erythrocytes and dead cells were depleted with magnetic beads; viability exceeded 90%. About 8,000 cells per sample were loaded on a 10x Genomics Chromium controller using 3' v3 chemistry, cDNA was amplified, libraries built per the vendor protocol and sequenced on an Illumina NovaSeq at roughly 30,000 reads per cell.
+Correct final label: 1
+
+### Example 2
+Study_title: Inducible ABI3 overexpression shifts microglial states in tau transgenic mice
+Overall_summary: ABI3 is a microglia-enriched Alzheimer's disease risk gene. We bred tau P301S mice with a conditional human ABI3 transgene, either the common allele (ABI3-WT) or the S209F risk variant, and measured tau phosphorylation and neurodegeneration. Single-cell sequencing indicated that the common allele promoted disease-associated microglia while S209F favored interferon-responsive microglia.
+Overall_design: Single-cell RNA-seq of cortex from 16 mice: 8 ABI3-WT and 8 ABI3-S209F, half of each receiving tamoxifen and half vehicle.
+Characteristics: tissue: cortex genotype: WT treatment: TAM Sex: Female
+GSM_title: AB3-sc-07
+GSM_source: cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Animals were perfused with cold PBS; cortices were removed and digested with a papain-based neural dissociation kit at 37 C. Myelin removal beads, red cell lysis and dead cell depletion followed. Cells (>90% viable) were resuspended in PBS with 0.5% BSA and captured on the Chromium system (10x Genomics, Single Cell 3' v3), targeting 7,000 cells. Libraries were indexed and sequenced on Illumina HiSeq to about 40,000 reads per cell.
+Correct final label: 1
+
+### Example 3
+Study_title: Raising TREM2 dosage engages microglia and partially protects against tau-driven neuron loss
+Overall_summary: The microglial receptor TREM2 is a major Alzheimer's disease risk locus. Using tau P301S mice with tamoxifen-controlled expression of human TREM2, either the reference form (TREM2-WT) or the R62H variant, we found the reference form slightly lowered soluble phospho-tau and preserved synaptic markers. Single-cell profiling linked it to enhanced DAM programs, whereas R62H skewed toward antigen-presenting microglia.
+Overall_design: Cortex from 18 mice was profiled by scRNA-seq: 9 TREM2-WT and 9 TREM2-R62H, each divided into induced and non-induced animals.
+Characteristics: tissue: neocortex genotype: WT treatment: TAM Sex: Female
+GSM_title: TR2-sample-03
+GSM_source: neocortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Following transcardial PBS perfusion, neocortex was dissected and dissociated enzymatically at 37 C. Myelin was removed with magnetic beads, then red cells and dead cells were eliminated. Suspensions with >90% viability were loaded onto a 10x Genomics Chromium chip (3' gene expression v3) at ~6,500 cells per sample; GEM-RT, cDNA amplification and library construction followed the manufacturer's guide, with sequencing on an Illumina instrument at ~35,000 reads per cell.
+Correct final label: 1
+
+### Example 4
+Study_title: Conditional CD33 expression tunes microglial responses in a tauopathy model
+Overall_summary: CD33 is an Alzheimer's disease-associated microglial receptor. We crossed tau P301S mice with an inducible human CD33 transgene, carrying either the full-length allele (CD33-WT) or a variant lacking exon 2, and evaluated phospho-tau and neurodegeneration. Single-cell RNA-seq showed the full-length allele dampened homeostatic-to-reactive transitions while the variant allowed DAM expansion.
+Overall_design: Single-cell RNA-seq on cortex from 20 mice: 10 CD33-WT and 10 CD33-dE2, each with 5 control and 5 tamoxifen-treated.
+Characteristics: tissue: brain cortex genotype: WT treatment: TAM Sex: Male
+GSM_title: CD-cx-18
+GSM_source: brain cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Mice were perfused with PBS and cortical tissue digested using an enzymatic neural dissociation kit on a heated dissociator. Myelin, erythrocytes and nonviable cells were removed by bead-based steps. Cells were suspended in Ca/Mg-free PBS with 0.5% FBS and ~8,500 cells per sample were run on a Chromium controller (10x Genomics) with 3' v3 reagents. Barcoded cDNA was amplified, fragmented and indexed, and libraries sequenced on Illumina HiSeq at 25,000-45,000 reads per cell.
+Correct final label: 1
+
+### Example 5
+Study_title: INPP5D overexpression in microglia and its effect on tau pathology
+Overall_summary: INPP5D, encoding the phosphatase SHIP1, is linked to Alzheimer's disease risk via microglia. Tau P301S mice were combined with a tamoxifen-inducible human INPP5D transgene, either the reference allele (INPP5D-WT) or a catalytically weakened variant. The reference allele mildly reduced phospho-tau, and single-cell sequencing revealed shifts in DAM versus MHCII-high microglial subsets.
+Overall_design: Cortical scRNA-seq from 24 mice: 12 INPP5D-WT and 12 INPP5D-variant, each comprising 6 uninduced and 6 tamoxifen-induced animals.
+Characteristics: tissue: cortex genotype: WT treatment: TAM Sex: Male
+GSM_title: SHP-run-11
+GSM_source: cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Cortices from PBS-perfused mice were enzymatically dissociated at 37 C, then cleared of myelin with magnetic beads, lysed of red cells and depleted of dead cells. Viability was above 90% by trypan blue. Roughly 7,500 cells per sample were partitioned on the 10x Genomics Chromium controller using 3' v3 chemistry; libraries were prepared per protocol, quality-checked on a TapeStation and sequenced on Illumina HiSeq 4000.
+Correct final label: 1
+
+Metadata for this GSM sample:
+
+{{METADATA}}

@@ -1,0 +1,59 @@
+```json
+[
+  {"source": 1, "fields": {
+    "Study_title": "Projection neuron subtypes tune the number and fate of matched cortical inhibitory neurons",
+    "Overall_summary": "Cortical circuits depend on a balance between excitatory projection neurons and inhibitory interneurons. We asked whether particular projection neuron classes shape the maturation of their partner interneurons. In Sox5 mutant cortex, deep-layer corticofugal neurons are shifted toward an alternative identity, and the interneuron subtypes associated with them change in abundance in parallel. These changes arise through survival control in some subtypes and identity switching in others.",
+    "Overall_design": "Genetic manipulation of projection neuron identity combined with profiling of reporter-labeled interneuron nuclei, to examine how inhibitory subtypes respond.",
+    "Characteristics": "tissue: Neocortex genotype: Nkx2-1-Cre;Sox5 lacZ/+;INTACT-GFP",
+    "GSM_title": "P9 neocortex inhibitory Sox5 HET",
+    "GSM_source": "Neocortex",
+    "Growth_protocol": "",
+    "Treatment_protocol": "",
+    "Extract_protocol": "Neocortex was dissected in cold sucrose-based homogenization buffer and dounced in buffer containing 0.2% IGEPAL and RNase inhibitor. The homogenate was filtered, pelleted at 500 g, resuspended in PBS with 1% BSA, and stained with a nuclear dye. GFP+ nuclei were FACS-sorted and counted. Libraries were built with the Chromium Single Cell 3' v3.1 kit (10x Genomics) and sequenced on an Illumina NovaSeq. snRNA-seq"
+  }},
+  {"source": 2, "fields": {
+    "Study_title": "Deleting APOE4 from neurons limits Tau-driven glial activation and synapse loss",
+    "Overall_summary": "APOE4 is the major genetic risk allele for late-onset Alzheimer's disease, and neurons upregulate APOE under stress. We removed human APOE4 specifically from neurons in a tauopathy mouse line carrying floxed APOE4. Neuronal APOE4 loss reduced Tau spread, glial reactivity, and neuron loss. Nuclear transcriptomics showed fewer disease-associated glial and neuronal states.",
+    "Overall_design": "Single-nucleus RNA-seq of hippocampi from 9-month-old Tau-fE4 mice with or without Camk2a-Cre, and Tau-fE3 mice.",
+    "Characteristics": "tissue: hippocampus genotype: Tau-fE4/Camk2a-Cre",
+    "GSM_title": "Tau-fE4_Camk2a-Cre_m412",
+    "GSM_source": "hippocampus",
+    "Growth_protocol": "Floxed human APOE3 or APOE4 knock-in mice were crossed with Camk2a-Cre mice, then with a P301S human Tau transgenic line. Cre-negative littermates served as controls. Mice of both sexes on a C57BL/6 background were group-housed on a 12 h light cycle.",
+    "Treatment_protocol": "",
+    "Extract_protocol": "Hippocampi were dounced in cold homogenization buffer with NP40 and RNase inhibitor, filtered, and pelleted. Nuclei were purified on an iodixanol gradient, washed in BSA/PBS, and roughly 12,000 nuclei were loaded on a 10x Genomics chip. Libraries were made with Chromium Next GEM Single Cell 3' v3.1 reagents and sequenced on a NovaSeq. 10X Single-nucleus RNAseq"
+  }},
+  {"source": 3, "fields": {
+    "Study_title": "Neuron-specific APOE4 ablation dampens tauopathy-associated neurodegeneration and white matter defects",
+    "Overall_summary": "Late-onset Alzheimer's disease risk is driven most strongly by APOE4. Using a tauopathy model expressing conditional human APOE4, we excised APOE4 only in neurons. This lowered Tau aggregation, gliosis, atrophy, and myelin abnormalities, and single-nucleus profiling revealed a depletion of disease-linked oligodendrocyte, astrocyte, and microglial subclusters.",
+    "Overall_design": "snRNA-seq on dissected hippocampi of 11-month-old Tau-fE4 mice with or without neuronal Cre, plus Tau-fE3 mice.",
+    "Characteristics": "tissue: hippocampus genotype: Tau-fE4/Camk2a-Cre",
+    "GSM_title": "Tau-fE4_Camk2a-Cre_f188",
+    "GSM_source": "hippocampus",
+    "Growth_protocol": "Conditional human APOE knock-in (fE3, fE4) animals were bred to Camk2a-Cre transgenics and then to mice carrying mutant human P301S Tau. Littermates without Cre were used as controls. Male and female mice on a C57BL/6 background were housed in a barrier facility.",
+    "Treatment_protocol": "",
+    "Extract_protocol": "Dissected hippocampus was homogenized with loose and tight pestles in sucrose buffer containing detergent, then nuclei were isolated by iodixanol density centrifugation, rinsed in BSA buffer, filtered, and counted. About 12,000 nuclei per sample went onto a 10x Genomics Next GEM chip; libraries used the Chromium Single Cell 3' v3.1 kit and were sequenced on Illumina. 10X Single-nucleus RNAseq"
+  }},
+  {"source": 4, "fields": {
+    "Study_title": "Projection neuron subtypes tune the number and fate of matched cortical inhibitory neurons",
+    "Overall_summary": "Cortical circuits depend on a balance between excitatory projection neurons and inhibitory interneurons. We asked whether particular projection neuron classes shape the maturation of their partner interneurons. In Sox5 mutant cortex, deep-layer corticofugal neurons are shifted toward an alternative identity, and the interneuron subtypes associated with them change in abundance in parallel. These changes arise through survival control in some subtypes and identity switching in others.",
+    "Overall_design": "Genetic manipulation of projection neuron identity combined with profiling of reporter-labeled interneuron nuclei, to examine how inhibitory subtypes respond.",
+    "Characteristics": "tissue: Neocortex genotype: Nkx2-1-Cre;Sox5 lacZ/lacZ;INTACT-GFP",
+    "GSM_title": "P24 neocortex inhibitory Sox5 null",
+    "GSM_source": "Neocortex",
+    "Growth_protocol": "",
+    "Treatment_protocol": "",
+    "Extract_protocol": "Neocortex was removed into chilled homogenization buffer with spermine/spermidine and dounced with detergent and RNase inhibitor. After filtering and a 500 g spin, nuclei were resuspended in BSA/PBS, labeled with a DNA dye, and GFP+ nuclei were sorted. Libraries were generated with the Chromium Single Cell 3' v3.1 kit (10x Genomics) and run on a NovaSeq 6000. snRNA-seq"
+  }},
+  {"source": 5, "fields": {
+    "Study_title": "Removing neuronal APOE4 curbs Tau pathology and disease-associated cell states",
+    "Overall_summary": "APOE4 confers the highest genetic risk for sporadic Alzheimer's disease. In a Tau transgenic mouse expressing floxed human APOE4, we deleted APOE4 selectively in neurons. This markedly reduced Tau propagation, inflammation, and neuronal loss, and single-nucleus sequencing showed that disease-enriched subpopulations across glia and neurons were largely absent.",
+    "Overall_design": "Hippocampal single-nucleus RNA-seq from 10-month-old Tau-fE4 mice with or without Camk2a-Cre, alongside Tau-fE3 mice.",
+    "Characteristics": "tissue: hippocampus genotype: Tau-fE4/Camk2a-Cre",
+    "GSM_title": "Tau-fE4_Camk2a-Cre_m593",
+    "GSM_source": "hippocampus",
+    "Growth_protocol": "Mice carrying loxP-flanked human APOE3 or APOE4 were crossed with a Camk2a-Cre line and subsequently with P301S Tau transgenic mice. Cre-negative littermates were controls. Both sexes, C57BL/6 background, standard housing.",
+    "Treatment_protocol": "",
+    "Extract_protocol": "Hippocampal tissue was dounced on ice in NP40-containing homogenization buffer, strained, and spun down. Nuclei were enriched at an iodixanol interface, washed in BSA/PBS with RNase inhibitor, and ~12,000 nuclei were loaded onto a 10x Genomics chip G. Chromium Next GEM Single Cell 3' v3.1 libraries were sequenced on a NovaSeq 6000. 10X Single-nucleus RNAseq"
+  }}
+]
+```

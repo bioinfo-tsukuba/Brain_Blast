@@ -1,0 +1,301 @@
+You are revising the INSTRUCTION part of a classification prompt for another language model (Gemma).
+
+Do not classify the samples yourself. Revise the instruction so that Gemma makes fewer errors of
+the kinds shown below. All examples and metrics below come from the TRAINING split only.
+
+Rules:
+- Analyse WHY Gemma made the errors (e.g. study-level vs sample-level confusion, 10x vs non-10x,
+  missed hippocampus/cortex subregions, missed WT/control samples, AD model vs non-AD mutant,
+  over-guessing from sparse metadata) and fix the rules responsible. Preserve rules that work.
+  Do not simply make the instruction longer.
+- Write general rules. Do NOT copy sample-specific text, study names, GSE/GSM identifiers or URLs.
+- Do NOT include any labeled examples in the instruction. A separate block of short synthetic labeled
+  examples (modelled on some of these train errors) is appended automatically after the instruction, followed by the metadata of the sample to classify.
+- Do NOT include the placeholder {{METADATA}} or a "Metadata for this GSM sample" header.
+- Keep the output contract unchanged: Gemma must return ONLY one JSON object with exactly these keys:
+  "assay_10x_sc_or_sn" (bool), "target_anatomy" (bool), "wt_or_ad_sample" (bool), "label" (0/1),
+  "confidence" (0.0-1.0), "failure_reasons" (list of short category labels such as "non_10x",
+  "wrong_tissue", "non_ad_mutant", "insufficient_evidence").
+- Metadata fields available to Gemma: Study_title, Overall_summary, Overall_design, Characteristics,
+  GSM_title, GSM_source, Growth_protocol, Treatment_protocol, Extract_protocol.
+- English. Keep it under about 9000 characters. No optimization commentary inside it.
+
+Respond in exactly this format:
+<change_summary>
+2-5 short bullet points describing what you changed and why.
+</change_summary>
+<instruction>
+(the complete revised instruction)
+</instruction>
+
+## Task the instruction must solve
+Label = 1 only if THIS GSM sample (a) was profiled by 10x Genomics single-cell or single-nucleus RNA-seq, (b) comes from hippocampus or cortex (or a subregion), and (c) is itself WT/control or an Alzheimer-disease-related model. Sample-level metadata takes priority over the study description.
+
+## Current prompt on the TRAIN split (n=2050, positive class = label 1)
+accuracy=0.941 F1=0.938 precision=0.980 recall=0.900 TP=921 FP=19 TN=1008 FN=102 parse_errors=0
+
+## Train-metric history (train split only)
+- Gen 0: train F1=0.938 precision=0.980 recall=0.900 | zero-shot seed prompt
+
+## Criterion-level breakdown of train errors (Gemma's own booleans)
+102 false negatives (0 parse errors).
+  assay_10x_sc_or_sn=false in 2, =true in 100
+  target_anatomy=false in 7, =true in 95
+  wt_or_ad_sample=false in 95, =true in 7
+19 false positives (0 parse errors).
+  assay_10x_sc_or_sn=false in 0, =true in 19
+  target_anatomy=false in 0, =true in 19
+  wt_or_ad_sample=false in 0, =true in 19
+
+## Train FALSE NEGATIVES (label 1, Gemma did not output 1) [8 of 102]
+### Train error 1
+Study_title: Transcriptomic Cell Type Specificity of Local Cortical Circuits
+Overall_summary: The complex functions of the neocortex rely on networks of interconnected excitatory and inhibitory interneurons, each of which are composed of multiple neuron types. Prior studies have established rules of local connectivity between major subclasses of inhibitory and excitatory cortical neurons, but the advent of single-cell transcriptomic technologies has revealed a remarkable diversity in trans [truncated]
+Overall_design: Nuclei were collected from V1 of Cre-dependent mouse lines (Sepw1-Cre, Scnn1a-Cre, Tlx3-Cre, Npr3-Cre, and Ntsr1-Cre; n=4 per mouse for all lines except Npr3-Cre where n=5) following monosynaptic rabies tracing. V1 containing mCherry+ rabies-labeled nuclei was dissected and single-nucleus suspensions were prepared from dissected tissue for fluorescence-activated nuclei sorting (FANS) to collect mC [truncated]
+Characteristics: tissue: primary visual cortex cell type: cortical neurons genotype: Ntsr1-Cre treatment: monosynaptic rabies tracing
+GSM_title: STNT1
+GSM_source: primary visual cortex
+Growth_protocol: All experimental procedures were approved by the Salk Institute Animal Care and Use Committee. C57BL/6J mice were used as wild-type. GENSAT BAC transgenic Sepw1-Cre NP39, Scnn1a-Tg3-Cre, Tlx3-Cre PL56, Npr3-IRES-Cre-neo, and Ntsr1-Cre GN220 mice have been previously described. Transgenic mice were maintained on C57BL/6J backgrounds. Mice were housed with a 12-hour light and 12-hour dark cycle and [truncated]
+Treatment_protocol: For rabies input tracing transgenic mice received AAV helper injections at P49 – P60. 100 nL of diluted AAV8-DIO-TC66T-2A-oG (4.31E+12 GC/mL, Addgene # 178430) was injected into the center of V1 0.5–0.7 mm ventral from the pia. Three weeks after AAV helper virus injection, 200 nL of EnvA+RVdG-H2BmCherry (7.43E+07 IU/ml) was injected into the same site in V1. Ten days after rabies injection, brains [truncated]
+Extract_protocol: Single nuclei preparations were performed as follows: the frozen brain tissues were transferred to pre-chilled dounce homogenizers with 1ml NIM buffer (0.25M sucrose, 25mM KCl, 5mM MgCl2, 10mM Tris-HCl (pH7.4), 1mM DTT (Sigma 646563), 10ul of protease inhibitor (Sigma P8340), 1.5ul of RNasin Plus RNase inhibitor (Promega, N2611)), 0.1% Triton X-100, and 10 uM DAPI, and gently homogenized on ice with ice-cold pestles 10 - 15 times. The homogenate was transferred to pre-chilled microcentrifuge tubes and centrifuged at 3000 rpm for 8 min at 4°C to pellet the nuclei. The supernatant was aspirated, the pellet gently resuspended in ice-cold 1ml NIM buffer, and again centrifuged at 3000 rpm fo [truncated]
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+### Train error 2
+Study_title: Adult leptomeningeal vestigial neural crest-derived multipotent cells promote vascular repair after stroke.
+Overall_summary: We collected cerebral cortex at days 3, 7, 14, 28 after dMCAO (distal middle cerebral artery occlusion) and sham.
+Overall_design: Cerebral cortex 17 samples (sham n=3, D3 n=3, D7 n=4, D14 n=3, D28 n=4)
+Characteristics: tissue: brain cell type: whole cerebral cortex cells strain: C57Bl6 treatment: Sham
+GSM_title: Cerebral cortex, sham, rep3
+GSM_source: brain
+Growth_protocol: 
+Treatment_protocol: [A model of focal cerebral ischemia] A small craniotomy was made over the trunk of the left MCA and above the rhinal fissure. Distal MCAO was performed by placing a small piece of cellulose paper soaked with a 10% solution of FeCl3 in saline just before its bifurcation between the frontal and parietal branches. The paper remains placed on the artery for 5 minutes and after 20 minutes artery occlusion is completed. Complete interruption of blood flow was confirmed under an operating microscope. These experimental conditions led to moderately sized cortical infarcts. Rectal temperature was monitored and maintained at 37°C±0.5°C with a thermostatically controlled a heating pad during surgery and a heating lamp for 4 hours after surgery.
+Extract_protocol: [Nuclei isolation from frozen samples] Frozen mouse brain tissue samples were homogenized and lysed with Triton X-100 in RNase-free water for nuclei isolation. The isolated nuclei were purified, centrifuged, and resuspended in PBS with BSA and RNAse Inhibitor. The nuclei were diluted to 700 nuclei/ul and loaded to 10x Genomics Chromium Controller to encapsulate single nuclei into droplet emulsions following the manufacturer’s recommendations (Pleasanton, CA, United States). Library preparation was performed according to the instructions in the Chromium Next GEM 3’ Single Cell Reagent kits v3.1. Amplified cDNAs and the libraries were measured by Qubit dsDNA HS assay (Thermo Fisher Scientific, Wilmington, DE) and quality assessed by BioAnalyzer (Agilent Technologies, Santa Clara, CA). Libraries were sequenced on a NovaSeq 6000 instrument (Illumina, San Diego, CA, United States), and reads were subsequently processed using 10x Genomics Cell Ranger analytical pipeline (v4.0) and mouse mm10 pre-mRNA reference. Dataset aggregation was performed using the cellranger aggr function normalizing for the total number of confidently mapped reads across libraries.
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+### Train error 3
+Study_title: Cell type-specific changes in Wnt signaling and neuronal differentiation in the developing mouse cortex after prenatal alcohol exposure during neurogenesis
+Overall_summary: Fetal Alcohol Spectrum Disorder (FASD) encompasses an array of effects of prenatal alcohol exposure (PAE), including physical abnormalities and cognitive and behavioral deficits. Disruptions of cortical development have been implicated in multiple PAE studies, with deficits including decreased progenitor proliferation, disrupted neuronal differentiation, aberrant radial migration of pyramidal neurons, and decreased cortical thickness. While several mechanisms of alcohol teratogenicity have been explored, how specific cell types in the brain at different developmental time points may be differentially affected by PAE is still poorly understood. In this study, we used single nucleus RNA sequencing (snRNAseq) to investigate whether moderate PAE from neurulation through peak cortical neurogenesis induces cell type-specific transcriptomic changes in the developing murine brain. Cluster analysis identified 25 neuronal cell types, including subtypes of neural epithelial cells (NECs), radial glial cells (RGCs), intermediate progenitor cells (IPCs), projection neurons, and interneurons. Only Wnt-expressing NECs showed a significant decrease in the percentage of cells after PAE, with no cell types showing PAE-induced apoptosis as measured by caspase expression. Cell cycle analysis revealed only a subtype of RGCs expressing the downstream Wnt signaling transcription factor Tcf7l2 had a decreased percentage of cells in the G2/M phase of the cell cycle, suggesting decreased proliferation in this RGC subtype and further implicating disrupted Wnt signaling after PAE at this early dev [truncated]
+Overall_design: 2 pregnant mice per treatment were treated with either saline or EtOH (S1, S2, E1, E2). Embryos were harvested, and embryo brains for snRNAseq were selected at random (2 from S1 and E1, 4 from S2 and E2 for a total of 6 per treatment). Nuclei isolation and library preparaiton was performed over 2 batches (S1+E1 and S2+E2). All libraries were sequenced on the same chip.
+Characteristics: tissue: Brain, cortex age: Embrynoic day 14 pregnant dam: S1 treatment: Saline
+GSM_title: Saline Brain, S1, Sample 1, Batch 1
+GSM_source: Brain, cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Nuclei were isolated. RNA was extracted during library preparation using the Single Cell 3’ V3.1 Reagent Kit. Nuclei were isolated and library preparation was completed using the 10X Single Cell Version 3.1 chemistry per the manufacturer’s instructions.
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+### Train error 4
+Study_title: Hippocampal single-cell atlas screening unveils disrupted neuroglial system in postoperative cognitive impairment
+Overall_summary: This study investigates the roles of neurons, microglia, astrocytes, and oligodendrocytes in the pathogenesis of postoperative cognitive impairment, focusing on a dysregulated glia-neuron cycle. We utilized 18-month male C57BL/6 mice to model this condition, conducting single-cell RNA sequencing in the hippocampus to explore the neuroglial interactions and their implications in neuroinflammation, synaptic dysfunction, and myelin loss. This dataset includes transcriptomic profiles aimed at decoding the cellular communication in aged hippocampal cells and assessing the impact of therapeutic interventions on postoperative cognitive decline.
+Overall_design: In this study, we examined the effects of sevoflurane anesthesia combined with surgical stress on hippocampal function in mice. The surgery group was exposed to 2.5% sevoflurane in 50% oxygen for 30 minutes using a breathing mask, while the control group received only 50% oxygen for the same duration. Sevoflurane levels were continuously monitored using a Datex anesthetic monitor. A modified exploratory laparotomy was performed on the surgery group, followed by a recovery period in 50% oxygen. After 24 hours, hippocampal tissues were collected for single-cell RNA sequencing.
+Characteristics: tissue: Hippocampus
+GSM_title: Hippocampus_Control_rep2
+GSM_source: Hippocampus
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Hippocampal cells were isolated using the Adult Brain Dissociation Kit (Miltenyi Biotec), with freshly dissected brain tissues enzymatically digested and suspended in 0.5% BSA-PSA. Tissues were washed in cold D-PBS, dissected, and treated with enzyme mixes in a gentleMACS C Tube. Post gentleMACS processing, samples were filtered through a 70 µm MACS SmartStrainer, washed, and centrifuged. The supernatant was removed, cells were treated with Debris Removal Solution, and the final cell suspension was prepared for analysis. scRNA-seq libraries were prepared according to the Single Cell 3’ Reagent Kits v2 manual. Cells were encapsulated with reagents and beads containing Illumina linkers, 10X cell barcodes, UMIs, and poly dT on a microfluidic chip to form GEMs. After cell lysis within each GEM, mRNA was reverse transcribed to cDNA, tagged with a unique barcode. The pooled cDNA was then amplified and prepared for sequencing.
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+### Train error 5
+Study_title: Ptbp1 deletion does not induce glia-to-neuron conversion in adult mouse retina and brain.
+Overall_summary: Purpose: scRNA-Seq was performed to profile changes in adult retina Muller glia cells and brain astrocytes after Ptbp1 deletion
+Overall_design: Tissues (retina, cerebral cortices, striatum, and midbrain) were dissected into Hibernate-A media with a 2% B-27 and GlutaMAX supplement (0.5 mM final). Tissues were dissociated in papain (Worthington). Cells were then loaded into 10x Genomics Chromium Single Cell System (10x Genomics) and libraries were generated using v3.1 chemistry following the manufacturer’s instructions. Libraries were sequenced on Illumina NovaSeq. Sequencing data were first processed through the Cell Ranger (v.6.0.1, 10x Genomics) with default parameters, aligned to the mm10 genome (refdata-gex-mm10-2020-A), and matrix files were used for subsequent bioinformatic analysis.
+Characteristics: strain: C57BL/6 ; CD1 tissue: Cerebral cortex age: 2 months old Sex: Female
+GSM_title: Aldh1l1-CreERT2;Ptbp1-WT;Sun1-GFP, Cortex
+GSM_source: scRNA-Seq - TKC5
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: scRNA-Seq following 10x V3.1 guideline
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+### Train error 6
+Study_title: Integrative genomic analysis of early neurogenesis reveals a temporal genetic program for differentiation and specification of preplate and Cajal-Retzius neurons [scRNA-Seq]
+Overall_summary: Neurogenesis in the developing neocortex begins with the generation of the preplate, which consists of early-born neurons including Cajal-Retzius (CR) cells and subplate neurons. Here, utilizing the Ebf2-EGFP transgenic mouse in which EGFP initially labels the preplate neurons then persists in CR cells, we reveal the dynamic transcriptome profiles of early neurogenesis and CR cell differentiation. Genome-wide RNA-seq and ChIP-seq analyses at multiple early neurogenic stages have revealed the temporal gene expression dynamics of early neurogenesis and distinct histone modification patterns in early differentiating neurons. We have identified a new set of coding genes and lncRNAs involved in early neuronal differentiation and validated with functional assays in vitro and in vivo. In addition, at E15.5 when Ebf2-EGFP+ cells are mostly CR neurons, single-cell sequencing analysis of purified Ebf2-EGFP+ cells uncovers molecular heterogeneity in CR neurons, but without apparent clustering of cells with distinct regional origins. Along a pseudotemporal trajectory these cells are classified into three different developing states, revealing genetic cascades from early generic neuronal differentiation to late fate specification during the establishment of CR neuron identity and function. Our findings shed light on the molecular mechanisms governing the early differentiation steps during cortical development, especially CR neuron differentiation.
+Overall_design: single cell mRNA profile of cortical Ebf2-EGFP+ cells at mouse embryonic stage E15.5
+Characteristics: cell type: cortical Ebf2-EGFP+ cells strain: Tg(Ebf2-EGFP)FB58Gsat tissue: cerebral cortex developmental stage: E15.5
+GSM_title: Ebf2-EGFP E15pos cells scRNA-seq rep8
+GSM_source: cerebral cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Ebf2-EGFP positive cells at E15.5 were dissociated, resuspended and purified by FACS, about eight embryos from two timed-pregnant mice were used in the experiments. Approximately 3000 cells were processed for downstream reverse transcription, cDNA synthesis and library preparation according to 10× Genomics Chromium Single Cell protocol.
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+### Train error 7
+Study_title: Molecular signatures and spatial distribution of disease-associated cellular populations in early-onset Alzheimer's disease mouse brain
+Overall_summary: Alzheimer's disease (AD) is a multifaceted neurodegenerative disorder. Grasping the pathological transformations in early-phase AD is important. Integrating single-cell and spatial transcriptomics with the pathophysiology of AD from the same origin permits to delineate molecular characteristics and spatial arrangement of cellular populations without individual differences, however, such experimental designs have been ignored in current studies. Here, we use a single-source experimental framework to create a multimodal dataset of disease-susceptible region in early-onset Alzheimer's Disease (EOAD) mouse. Predicated on amyloid-beta (Aβ) immunopathology, a profile of disease-associated alterations is discerned. [truncated]
+Overall_design: The experimental design consists of three phases: mouse preparation, tissue processing and molecular detection. The mice are divided into two groups: the wild-type (WT) group (C57bl/6, n= 12, 6 months) and the 5×FAD group (5×FAD, n= 12, 6 months). All mice are euthanized and their brains are isolated for further analysis. A subset of WT group (n=3) and 5×FAD group (n=3) is selected and dissected into two hemispheres. Single-nucleus RNA sequencing (snRNA-seq) is performed on the right hemisphere. Owing to the well-known involvement of the hippocampus in AD, one left hemisphere from each group is chosen for coronal sectioning around the hippocampus. Three slices are obtained from each group, representing the large (L), middle (M) and small (S) regions of the hippocampus. These slices effectively capture changes in the anterior, middle and posterior areas of disease-prone region. Subsequently, the sections are subjected to immunofluorescence staining and spatial transcriptomics sequencing.
+Characteristics: tissue: 5×FAD mouse brain Sex: male age: 6 months genotype: 5xFAD
+GSM_title: mouse, 5×FAD, snRNA-seq, rep2
+GSM_source: 5×FAD mouse brain
+Growth_protocol: Mice are housed under a 12-h light/dark cycle in a controlled environment with food and water provided ad libitum
+Treatment_protocol: Mice are perfused with PBS transcardially. Remove mice brains and divide them into two hemispheres.
+Extract_protocol: For samples embedded in paraffin, they are immersed in 4% paraformaldehyde (PFA) overnight, followed by transfer to 0.9% NaCl. For samples used for snRNA-seq, they are snap-frozen in a bath of isopentane and liquid nitrogen. RNA libraries are prepared for sequencing using standard Illumina protocols Spatial Transcriptomics
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=False, wt_or_ad_sample=True, label=0, failure_reasons=[wrong_tissue]
+
+### Train error 8
+Study_title: cGAS-mediated IFN-I signaling contributes to disease progression in drug-refractory epilepsy
+Overall_summary: Epilepsy is a prevalent neurological disease with a third of patients becoming non-responsive to antiepileptic drugs and developing drug-refractory epilepsy (DRE). Here we report that DRE disease progression is contributed by overactive cyclic GMP-AMP synthase (cGAS), a double-stranded DNA sensor that induces type I interferon (IFN-I) signaling. In human DRE microglia, we observe a robust IFN-I signature and the activation of upstream cGAS-STING signaling. Further, in mouse models of Dravet syndrome, a genetic form of DRE, we observe the activation of the cGAS pathway. We show that microglial cGAS can be activated by DNA released from hyperexcitable neurons. Genetic reduction and pharmacological inhibition of cGAS reduces epileptic phenotypes, glial inflammatory signatures, and neuronal transcriptomic changes, underscoring the therapeutic potential of targeting cGAS for DRE treatment.
+Overall_design: Droplet-based single nuclear RNA sequencing of cortex (CTX) and hippocampus from mice with PV Cre/+, Scn1a +/+ (n=3); and PV Cre/+, Scn1a F/+ (n=3). Droplet-based single nuclear RNA sequencing of hippocampus from mice with Scn1a +/-; cGAS +/- (n=4), Scn1a +/-; cGAS +/+ (n=4), Scn1a +/+; cGAS +/- (n=4), Scn1a +/+; cGAS +/+ (n=4), ctrl-treated Scn1a +/+ (n=4), ctrl-treated Scn1a +/- (n=4), TDI-treated Scn1a +/+ (n=4), and TDI-treated Scn1a +/- (n=4).
+Characteristics: tissue: hippocampus Sex: Female age: 1m8d genotype: Scn1a +/+ treatment: Ctrl
+GSM_title: LG815_Ctrl_168
+GSM_source: hippocampus
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Nuclei isolation adapted from Grubman et al. 2019 Chromium Single Cell 3' Reagent Kits v3.1 (10x Genomics)
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+
+## Train FALSE POSITIVES (label 0, Gemma output 1) [8 of 19]
+### Train error 1
+Study_title: Progranulin–glucocerebrosidase complex regulates tau and alpha-synuclein inclusions to alter phenotypes in tauopathy
+Overall_summary: Many neurodegenerative disorders including Alzheimer’s disease (AD) and frontotemporal lobar degeneration (FTLD) are characterized by abnormal protein deposition and frequently show comorbid pathology. Progranulin (PGRN) is implicated not only in TDP-43 but in tau and alpha-synuclein proteinopathies. However, the underlying mechanisms are unknown. Here, we generated P301S tau transgenic mice with PGRN [truncated]
+Overall_design: 18 samples (hippocampus) from 6 genotypes with 3 biological replicates were individually processed and sequenced. Nuclei were isolated from hippocampi using Nuclei EZ Prep Kit (SIGMA #NUC-101). Libraries were prepared using Chromium Single Cell 3” Reagent Kits v3 (10X Genomics) . The libraries underwent HiSeq paired-end sequencing with a sequence depth of 200 million reads per sample using NovaSeq instrument (Ilumina).
+Characteristics: tissue: Hippocampus strain: B6C3 age: 7 months old genotype: Grn-/-
+GSM_title: Grn-/-_2 hippomcampal nuclei
+GSM_source: Hippocampal nuclei
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Nuclei were isolated with Nuclei EZ Prep Kit (SIGMA #NUC-101). Frozen hippocampus was homogenized using a glass dounce tissue grinder (SIGMA #D8938) 25 times with pastel A and 25 times with pastel B in 2 mL of ice-cold lysis buffer (Nuclei EZ lysis buffer with Complete Mini EDTA-free and Protector RNase Inhibitor (ROCHE)) and transferred to 15 mL tube with additional 2 mL of ice-cold lysis buffer, and then vortexed and incubated on ice for 5 min. Nuclei were centrifuged at 500 x g for 5 min at 4°C, washed with 4 mL of ice-cold lysis buffer, briefly vortexed and incubated on ice for 5 min. After centrifugation at 500 x g for 5 min at 4°C, the nuclei were washed with 4 mL of ice-cold nuclei suspension buffer (0.5 mg/mL BSA (ThermoFisher #AM2616) and 0.1% Protector RNase inhibitor in DPBS (CORNING #21-031-CV)) once, resuspended in 1 mL of nuclei suspension buffer, filtered through a 35 um cell strainer (FALCON #352235) twice, and counted with trypan blue. The samples were diluted to a final concentration of ~1,000 nuclei per uL and used for subsequent analyses. Nuclei of three samples ((WT, Grn+/−, and Grn−/−) or (PS19, PS19 Grn+/−, and PS19 Grn−/−)) were isolated and submitted for the sequencing at a time and the process was repeated six times to obtain three biological replicates for each genotype Libraries were prepared using Chromium Single Cell 3” Reagent Kits v3 (10X Genomics) according to the manufacturer’s protocol.
+Correct label: 0
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=True, label=1, failure_reasons=[]
+
+### Train error 2
+Study_title: Cell-type-specific contributions to impaired blood-brain barrier and altered cerebral metabolism in prodromal 5XFAD mice
+Overall_summary: Single-nucleus RNA sequencing (snRNA-Seq) further revealed cell type-specific transcriptomic changes in the hippocampus of prodromal 5XFAD mice, including downregulation of synaptogenesis and synaptic transmission genes in the CA1 and dentate gyrus excitatory neurons, impaired endothelia gene expression linked to brain barrier function and angiogenesis, altered innate immune response genes in astrocytes, as well as upregulation of cholesterol biosynthesis and metabolism genes in the CA1 excitatory neurons.
+Overall_design: We performed snRNA-seq in mouse hipppcampus from 3 months old 5xFAD and wild type mice with and without blood vessel enrichment.
+Characteristics: tissue: Hippocampus genotype: 5xFAD treatment: Vascular enrichment
+GSM_title: 5xFAD.Vas.4
+GSM_source: Hippocampus
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Mice were gently fixed in the strainer and quickly chopped, brains were harvested and dissected immediately on ice and dry ice mixture. Hippocampal dissections were flash frozen in liquid nitrogen and stored at -80C prior to further processing. Paired vascular and non-vascular nuclei preparations were loaded onto a Chromium Next GEM Chip G (10xGenomics, PN-1000120) with libraries prepared using a Chromium Next GEM Single Cell 3’ Kit v3.1 following manufacturer recommendations (10xGenomics, PN-1000269). In total four 5XFAD and four WT mice were profiled, corresponding to 16 total samples (bulk and vascular for each). For each sample we targeted 6000 nuclei on average. Libraries were sequenced on a NovaSeq S4 (Illumina) targeting 60,000 reads per nucleus.
+Correct label: 0
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=True, label=1, failure_reasons=[]
+
+### Train error 3
+Study_title: Characterization of cellular responses of Ptpn6 (SHP-1) cKO in hippocampus by scRNA-seq
+Overall_summary: Ptpn6 (SHP-1) is known to impact signaling pathways in immune cells in various different ways, and in many cases, SHP1 opposes immune cell activation by nonreceptor tyrosine kinases such as Syk, Jak or ZAP70. In Alzheimer’s disease, multiple AD risk genes are expressed in microglia and related to microglial regulation and function. SHP-1 interacts with ITIM domains of multiple AD GWAS genes including Siglec-11, LILRB2, PILRA, and CD33 and SHP-1 is also known as a negative regulator of DAP12/Trem2 signaling. To understand cellular pathways of ITIM signaling and delineate benefits and liabilities of ITIM signaling inhibition, here we characterize Ptpn6 cKO (Cohort I) and Ptpn6 cKO crossed with previously characterized AD mouse model TauPS2APP (Cohort II) by single cell RNA-seq. We found that Ptpn6 deletion unleashes disease-like transcriptional changes in vivo. We also discovered distinct microglia activation states associated with protective versus exacerbative Ptpn6 genotypes. Current scRNA-seq results reveal bo [truncated]
+Overall_design: For scRNA-seq study in non-disease background cohort, 5-6 months old Ptpn6 loxp/loxp;Cx3cr1-CreERT2-/- (n=3) or Ptpn6 loxp/loxp;Cx3cr1-CreERT2+/- (n=3) were taken down 2 months after tamoxifen injection. For scRNA-seq in TauPS2APP background, Ptpn6 wt/wt (n=5), wt/loxp (n=4), or loxp/loxp (n=6) were crossed with Cx3cr1-CreERT2+/- and TauPS2APP, and tamoxifen was injected at 5-6 months old age and mice were taken down 2 months afterwards.
+Characteristics: tissue: Hippocampus cell type: multiple brain cell types genotype: TauPS2APP;Ptpn6cKO
+GSM_title: TauPS2APP;Ptpn6cKO -5
+GSM_source: Hippocampus
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Live single cell suspensions from mouse hippocampus and fimbria were prepared using the same methods detailed in Lee et al.(doi 10.1016/j.celrep.2021.110158). Mice were perfused with ice-cold PBS and 5 µg/ml Actinomycin D was added during digestion with Neural Tissue Dissociation Kit (Miltenyi) at 37℃. Live single cells were collected by FACS with BD FacsAria Fusion sorters. Cell viability was >70%. Single cell suspensions were adjusted to 2,000 cells/µl. Libraries were prepared with Chromium Next GEM Automated Single Cell 3’ Reagent Kit v.3.1 and Chromium Connect (10X Genomics) following manufacturer’s instructions. Libraries were quantified by Qubit dsDNA HS assay kit (ThermoFisher) and profiled by Bioanalyzer High Sensitivity DNA kit (Agilent Technologies), and sequencing was performed with NovaSeq6000 (Illumina).
+Correct label: 0
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=True, label=1, failure_reasons=[]
+
+### Train error 4
+Study_title: A taxonomy of transcriptomic cell types across the isocortex and hippocampal formation
+Overall_summary: The isocortex and hippocampal formation (HPF) in the mammalian brain play critical roles in perception, cognition, emotion and learning. We profiled ~1.3 million cells covering the entire adult mouse isocortex and HPF and derived a transcriptomic celltype taxonomy which includes many new glutamatergic and GABAergic neuron types. Contrary to the traditional view of HPF as having a simpler cellular [truncated]
+Overall_design: Single cell RNA-seq using the 10x genomics and Smart-seq v4 methods. Cells were isolated from mouse cortex and hippocampal formation. The dataset includes 175 10x genomics libraries containing ~1.2 million cells and 73.363 Smart-seq v4 cells.
+Characteristics: sample type: HIP
+GSM_title: HIP_Posterior
+GSM_source: HIP
+Growth_protocol: All procedures were carried out in accordance with Institutional Animal Care and Use Committee protocols at the Allen Institute for Brain Science. Animals were provided food and water ad libitum and were maintained on a regular 14/10-h day/night cycle at no more than five adult animals per cage. Animals were maintained on the C57BL/6J background, and newly received or generated transgenic lines we [truncated]
+Treatment_protocol: 
+Extract_protocol: We isolated single cells by adapting previously described procedures (Tasic et al., 2018). The brain was dissected, submerged in ACSF, embedded in 2% agarose, and sliced into 250-μm (SMART-Seq) or 350-μm (10x Genomics) coronal sections on a compresstome (Precisionary Instruments). Block-face images were captured during slicing. Regions of interest (ROIs) were then microdissected from the slices and dissociated into single cells with 1 mg/ml pronase (SMART-Seq before 28 June 2018, Sigma P6911-1G) and processed as previously described (Tasic et al., 2018). For all 10xv2 samples and for SSv4 samples after 28 June 2018, we improved our protocol with the following changes. Tissue pieces were digested with 30 U/ml papain (Worthington PAP2) in ACSF for 30 minutes at 30°C. Due to the short incubation period in a dry oven, we set the oven temperature to 35°C to compensate for the indirect heat exchange, with a target solution temperature of 30°C. Enzymatic digestion was quenched by exchanging the papain solution three times with quenching buffer (ACSF with 1% FBS and 0.2% BSA). Samples were incubated on ice for 5 minutes before trituration. The tissue pieces in the quenching buffer were triturated through a fire-polished pipette with 600-µm diameter opening approximately 20 times. The single cell suspension was passed through a [truncated]
+Correct label: 0
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=True, label=1, failure_reasons=[]
+
+### Train error 5
+Study_title: Analysis of changes in inter-cellular communications during Alzheimer's Disease pathogenesis reveals conserved changes in glutamatergic transmission in mice and humans
+Overall_summary: Analysis of system-wide cellular communication changes in Alzheimer’s disease (AD) has recently been enabled by single nucleus RNA sequencing (snRNA-seq) and new computational methods. Here, we combined these to analyze data from postmortem human tissue from the entorhinal cortex of people with AD and compared our findings to those from multiomic data from the 5xFAD amyloidogenic mouse model at tw [truncated]
+Overall_design: Multiome-seq: the entorhinal cortex region was extracted from the brains of WT and 5xFAD mice at 2 months and 8 months of age. Single nuclei were isolated and snRNA-seq and snATAC-seq libraries were prepared using the 10x Multiome kit
+Characteristics: tissue: entorhinal cortex genotype: WT, C57BL/6J
+GSM_title: Multiome, WT mice, ENT, 2 months, ATAC
+GSM_source: entorhinal cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: From 5xFAD or wild-type mice, both on the C57BL/6 background, from 2 months or 8 months of age, animals were anesthetized under isoflurane induction and underwent cardiac perfusion with cold 1xPBS to remove blood from the brain. Brain tissue was immediately extracted, and the entorhinal cortex was freshly dissected out of each sample. Single-nucleus ATAC-seq and RNA-seq were conducted using the 10x Multiome kit. To isolate the nuclei, tissue was homogenized using Lysis Buffer and manually disrupted using pestles, followed by a 4-minute incubation period. Samples were centrifuged at 500g for 5 minutes at 4°C, and the supernatant was discarded. Subsequently, 1 ml of Nuclei Wash and Resuspension buffer (NWR) was added and incubated for 5 minutes. The pellet was carefully resuspended using a P1000 pipette and centrifuged again at 500g for 5 minutes at 4°C. This wash-resuspension-centrifugation process was repeated twice more. After the third centrifugation, the supernatant was discarded, and 200μL of NWR buffer + 20μL 7AAD (1:100) was added and passed through a 40μm filter directly into a tube used for flow cytometry sorting. Cells were sorted at the UC Irvine Institute for Immunology Flow Cytometry Facility to remove debris and distinguish viable nuclei. Following sorting, the samples underwent a permeabilization process, which began with centrifugation at 500g for 5 minutes at 4°C. Subsequently, 100μL of 0.1X Lysis buffer was added, followed by resuspension and a 2-minute incubation. Next, 1mL of Washing Buffer was added, and the sample was centrifuged again for 5 minutes [truncated]
+Correct label: 0
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=True, label=1, failure_reasons=[]
+
+### Train error 6
+Study_title: Novel environment exposure drives temporally defined and region-specific chromatin accessibility and gene expression programs in the hippocampus
+Overall_summary: Curiosity-driven interactions with novel cues in our environment represent a common behavioral trait across the animal kingdom. Exposure to a novel environment (NE) reshapes the brain via structural and functional changes in multiple brain areas, including the hippocampus. This experience-dependent circuit reorganization is thought to be driven in part by changes in gene expression. While substant [truncated]
+Overall_design: Bulk RNA-seq and snRNA-seq+ATAC-seq (10X Multiome) from adult mouse hippocampus following novel environment exposure
+Characteristics: tissue: hippocampus genotype: C56BL/6J treatment: 30 min NE + 1.5 h HC
+GSM_title: CA3_2h_EE_rep1
+GSM_source: hippocampus
+Growth_protocol: Mice were handled according to protocols approved by the Harvard University Standing Committee on Animal Care and were in accordance with federal guidelines. Wild-type C57/BL6 (JAX 000664) were housed in a 12 h light/dark cycle with ad libitum access to food. For all sequencing studies, male mice were used to avoid the confounding effects of estrogen cycles observed in females
+Treatment_protocol: Adult mice (8-10 weeks of age) were single housed and brought to the room in which behavior was conducted 2-3 nights prior to exposure to novel environment. During this time, mice were housed in a 12 h light/dark cycle with ad libitum access to food. For novel environment stimulation, mice were placed in a square arena (16”x16”) containing a running wheel, tunnel, falcon tubes, Lego pyramid, and a [truncated]
+Extract_protocol: Mice were deeply anesthetized with isoflurane, decapitated and brains were placed in a stainless-steel brain matrix on ice to cut 1mm sections of anterior to posterior hippocampus. Sections were transferred into ice-cold PBS and Cornu Ammonis (CA)1, CA3 and Dentate Gyrus (DG) separated under a dissection microscope. Tissue was frozen in liquid nitrogen and stored at -80° for further processing and RNA extraction. For bulk RNA-seq,tissue was resuspended in 500 µL TRIzol reagent (Life Technologies), followed by trituration with a 26G needle. RNA was chloroform extracted, an equal volume of 100% ethanol was added, and RNA was purified using the RNeasy Micro Kit (Qiagen) according to the manufacturer’s instruction, including the on-column DNase digest. For single-nuclei multiomic-sequencing whole hippocampi were dissected on an ice-cold metal block and immediately processed for nuclei preparation. For bulk RNA-seq, RNA concentration was assessed by Nanodro [truncated]
+Correct label: 0
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=True, label=1, failure_reasons=[]
+
+### Train error 7
+Study_title: AD-linked R47H-TREM2 mutation induces disease-enhancing microglial states via AKT hyperactivation
+Overall_summary: We identified enrichment of a disease-enhancing, proinflammatory subpopulation of microglia in human AD patient brains with the R47H-TREM2 mutation, and uncovered that enhanced Akt signaling in microglia underlies the proinflammatory cytokine state and synaptic toxicity in our R47H-TREM2 tauopathy mouse model.
+Overall_design: Droplet-based single nuclear RNA sequencing of mouse hippocampus with and without the TREM2-R47H mutation and MK-2206 treatment.
+Characteristics: r47h genotype: hTREM2-R47H mutation: P301S mutation mk-2206 treatment: MK-2206 tissue: hippocampus
+GSM_title: LG72-NY-111
+GSM_source: single nuclei from mouse hippocampus
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Nuclei isolation adapted from Grubman et al. 2019 Chromium Single Cell 3' Reagent Kits v3 (10x Genomics)
+Correct label: 0
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=True, label=1, failure_reasons=[]
+
+### Train error 8
+Study_title: Meningeal gd T cells regulate anxiety like behaviors via Il17a signaling on Neurons
+Overall_summary: This SuperSeries is composed of the SubSeries listed below.
+Overall_design: Refer to individual Series
+Characteristics: strain: C57BL/6J (JAX: 000664) celltype: Neuronal nuclei age: 6-8 weeks Sex: male
+GSM_title: DG WT engram
+GSM_source: Dentate Gyrus
+Growth_protocol: Standard 12h light/dark cycle conditions in rooms equipped with control for temperature and humidity. Mice were purchased from Jackson Laboratory.
+Treatment_protocol: 4 WT mice were fed with doxycycline food for 1 week. The mice were then injected with AAV-RAM-d2TTA::TRE-NLS-mKate2-WPRE pA in the dentate gyrus and were kept on doxycycline food. Two weeks after injection, the mice were taken off of doxycycline food for 24 hours and were trained with contextual fear conditioning. The mice were euthanized 24 hours after training. The dentate gyrus was dissected out and kept at aCSF prior to nuclei extraction.
+Extract_protocol: 10x Genomics Chromium single nuclei preparation NGS Illumina Next Seq
+Correct label: 0
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=True, label=1, failure_reasons=[]
+
+
+## Current instruction (to revise)
+<current_instruction>
+You are an expert curator of GEO (Gene Expression Omnibus) transcriptomics metadata.
+
+Task: decide whether ONE GEO sample (GSM) should be labeled 1 or 0.
+
+Label = 1 only if ALL three criteria hold for THIS sample:
+
+(a) Assay: the sample was profiled by 10x Genomics single-cell RNA-seq or single-nucleus RNA-seq
+    (e.g. Chromium droplet-based 3' or 5' gene expression, including Chromium-based multiome RNA).
+    Not 10x: bulk RNA-seq, Smart-seq/Smart-seq2, Drop-seq, inDrop, SPLiT-seq, sci-RNA-seq, microarrays,
+    spatial transcriptomics, ATAC-only, ChIP-seq, or other non-10x methods.
+(b) Anatomy: the sample comes from hippocampus or cortex (any cortical area or hippocampal subregion,
+    e.g. prefrontal, motor, somatosensory, visual, entorhinal cortex, CA1/CA3, dentate gyrus).
+    Not target: whole brain without dissection, other brain regions (striatum, cerebellum, thalamus,
+    hypothalamus, brainstem, spinal cord, retina, ...), non-brain tissues, cultured cell lines,
+    iPSC-derived cells, or organoids.
+(c) Condition: the sample itself is either a wild-type / non-transgenic / healthy control sample, or
+    an Alzheimer's-disease-related sample (an AD model such as amyloid or tau transgenic or knock-in
+    animals, or AD patient tissue). Not eligible: samples whose own condition is a different disease
+    model or an unrelated genetic manipulation.
+
+Rules:
+- Judge the specific GSM sample. Sample-level fields (Characteristics, GSM_title, GSM_source,
+  Extract_protocol, Treatment_protocol) take priority over the study-level description
+  (Study_title, Overall_summary, Overall_design). A study may contain both eligible and ineligible samples.
+- Use study-level information when sample-level fields are silent about a criterion.
+- If a criterion is not supported by the available metadata, set that criterion to false.
+
+Return ONLY one JSON object, with no other text, with exactly these keys:
+{
+  "assay_10x_sc_or_sn": true or false,
+  "target_anatomy": true or false,
+  "wt_or_ad_sample": true or false,
+  "label": 1 or 0,
+  "confidence": a number from 0.0 to 1.0,
+  "failure_reasons": a list of short category labels for the criteria that failed (e.g. "non_10x", "wrong_tissue", "non_ad_mutant", "insufficient_evidence"); empty list if label is 1
+}
+"label" must be 1 only if all three criteria are true.
+</current_instruction>

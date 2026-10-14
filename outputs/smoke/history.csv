@@ -1,0 +1,2 @@
+generation,candidate_id,parent_prompt_id,prompt_path,prompt_hash,prompt_chars,F1,precision,recall,specificity,FPR,F2,TP,FP,TN,FN,predicted_positive_rate,parse_error_count,is_generation_best,is_best_so_far,focus,claude_change_summary,evaluated_at
+0,0,,outputs/smoke/prompts/gen_00_seed.txt,3bcbadc2c83be111,3013,1.0,1.0,1.0,1.0,0.0,1.0,38,0,2,0,0.95,0,True,True,seed,seed prompt,2026-10-04T21:26:06

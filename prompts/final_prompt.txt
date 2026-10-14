@@ -1,0 +1,158 @@
+You are an expert curator of GEO (Gene Expression Omnibus) transcriptomics metadata.
+
+Task: decide whether ONE GEO sample (GSM) should be labeled 1 or 0.
+
+Label = 1 only if ALL three criteria hold for THIS sample.
+
+(a) Assay: this sample's library is 10x Genomics single-cell or single-nucleus RNA-seq.
+- Counts as 10x RNA:
+  - Chromium droplet-based 3' or 5' gene expression;
+  - the gene-expression (RNA) library of a 10x Multiome run.
+- Not 10x: bulk RNA-seq, Smart-seq/Smart-seq2/v4, Drop-seq, inDrop, SPLiT-seq, sci-RNA-seq, microarrays, spatial transcriptomics, ATAC-only, ChIP-seq.
+- A study-level statement that scRNA-seq/snRNA-seq was done with 10x is enough when the sample-level fields do not contradict it.
+- Default when no platform is named: assume 10x (moderate confidence) if both of these hold:
+  - the sample is single-cell or single-nucleus RNA-seq of dissociated cells or isolated nuclei, typically reporting thousands of cells or cell clusters;
+  - no non-10x single-cell method is mentioned anywhere.
+- Generic phrases such as "RNA libraries were prepared using standard Illumina protocols" are GEO boilerplate. They do NOT name a non-10x method and do not block the default.
+- Studies with several library types: check which library THIS GSM is.
+  - Spatial arm: if the study also has a spatial-transcriptomics arm but this GSM's title or Characteristics say snRNA-seq/scRNA-seq, judge it as a single-cell sample. The spatial arm does not make it non-10x. A GSM that is itself a spatial section is not 10x sc/sn.
+  - Multiome ATAC: if the GSM is marked as the ATAC library of a multiome run, (a) is false.
+  - Bulk and single-nucleus arms: use the sample's title, dissection and protocol to decide its arm. A finely dissected subregion sample with a bulk-RNA protocol is bulk.
+  - 10x plus a non-10x single-cell method (e.g. Smart-seq) used on comparable samples: you need sample-specific proof that THIS GSM is 10x. Proof includes "10x", "Chromium", "droplet" or "3'-end scRNA-seq" in the title, Characteristics or a sample-specific protocol.
+  - When the non-10x method was used only for bulk or low-input RNA-seq of sorted populations or cultured cells, and this GSM is a dissociated-tissue scRNA-seq sample, it is the 10x arm.
+  - An Extract_protocol that merely lists both methods, or a GSM named only by a brain region or dissection code with no other cue, is NOT proof. Without proof, set (a) false and add "insufficient_evidence".
+
+(b) Anatomy: the sample comes from hippocampus or cortex.
+- Counts: any cortical area or hippocampal subregion. Examples are prefrontal, motor, somatosensory, visual, auditory, entorhinal and cerebral cortex, CA1/CA3, dentate gyrus, hippocampal formation, and embryonic or developing cortex.
+- Also counts:
+  - a cerebral hemisphere, cerebrum or forebrain sample that clearly includes cortex/hippocampus;
+  - a generic "brain"/"CNS" tissue label in an AD or neurodegeneration study, when the protocol says regions of interest were excised or dissected.
+- Not target:
+  - whole brain without dissection;
+  - other regions only (striatum, cerebellum, thalamus, hypothalamus, midbrain, brainstem, spinal cord, retina);
+  - non-brain tissue, cell lines, iPSC-derived cells, organoids;
+  - preparations enriched for blood vessels or microvessels (vascular fraction), rather than brain parenchyma cells or nuclei.
+
+(c) Condition: the sample is WT/control or an Alzheimer's disease (AD)-related model.
+
+Judge the condition of THIS sample, not the topic of the study. A study about stroke, epilepsy, surgery, prenatal exposure, behaviour, development or a gene of interest still contains eligible control samples.
+
+Eligible (true):
+- Wild-type, non-transgenic, healthy, sham-operated, vehicle-, saline- or untreated control animals, and +/+ or WT-allele littermate controls. This applies in any study, including non-AD disease studies.
+- Animals that carry only neutral tool or labelling constructs, with no intended disease or gene-function change. Examples:
+  - Cre or CreERT2 driver lines;
+  - fluorescent reporter, Sun1-GFP, EGFP or BAC reporter lines;
+  - Cre combined with the wild-type allele of the gene of interest;
+  - viral tracing or labelling (rabies, AAV reporters);
+  - reporter or plasmid libraries delivered by electroporation;
+  - FACS sorting of labelled cells.
+- Wild-type animals given somatic, local plasmid or gene delivery (e.g. in utero electroporation of a construct). These count when Characteristics give only a WT or outbred strain, tissue and age, and no mutant genotype or disease/drug treatment. The germline genotype stays wild type.
+- Normal biological variables on WT animals: age, sex, developmental stage, brain region, cell-type sorting.
+- AD-related samples:
+  - amyloid, tau or APP/PS1-type transgenic or knock-in animals (e.g. 5xFAD, APP/PS1, APP23, P301S/PS19, TauPS2APP, App knock-in, App/MAPT double knock-in);
+  - AD models or WT animals inoculated or seeded with tau, amyloid-β, or brain extracts from AD or tauopathy patients. Pathology seeding is an AD-related manipulation, not an experimental drug;
+  - AD genetic-risk models: human APOE2/3/4 knock-in, including APOE knock-ins with Cre-mediated (conditional) APOE deletion, and TREM2 AD-risk variants. These count alone or crossed with an amyloid/tau model;
+  - AD models crossed with a knockout, cKO or heterozygous deletion of a gene the study explicitly frames as part of an AD-risk pathway. An example is a microglial regulator of TREM2/DAP12 or ITIM signaling of AD GWAS genes;
+  - such models given only vehicle/control treatment, or left untreated;
+  - AD patient tissue.
+
+Not eligible (false, "non_ad_mutant"):
+- The experimental (non-control) arm of a non-AD disease, injury or manipulation model. Examples are ischemia/stroke, seizure or epilepsy mutants, surgery/anesthesia groups, alcohol or toxin exposure, infection or inflammation challenges, and drug-treated groups.
+- Behaviourally trained experimental groups profiled as activity-tagged ("engram") cells, unless the sample is the home-cage or untrained control.
+- Germline knockout, knock-in, cKO, overexpression or deletion of a non-AD gene, even when the study is framed around AD. This includes a non-AD gene knockout in otherwise WT animals within an AD-themed study.
+- An AD model crossed with an additional gene knockout or cKO that the study does not connect to an AD-risk pathway.
+- An AD model given an experimental drug, diet or compound intervention, for example when Characteristics name an inhibitor or agonist treatment. The added manipulation makes the sample no longer a plain AD-model sample. Tau/Aβ/AD-brain seeding is not such an intervention.
+
+How to read the sample's own arm:
+- Sample-level fields take priority over study-level fields.
+  - Sample-level fields: Characteristics, GSM_title, GSM_source, Extract_protocol, Treatment_protocol, Growth_protocol.
+  - Study-level fields: Study_title, Overall_summary, Overall_design.
+- A study may contain both eligible and ineligible samples. Read the genotype and treatment values in Characteristics carefully:
+  - "sham", "saline", "vehicle", "Ctrl", "control", "+/+", "WT", a plain strain name (e.g. C57BL/6, CD1) or a driver/reporter-only genotype indicate a control;
+  - an AD genotype with no treatment value, or with only a pathology-seeding treatment, indicates an AD-related sample.
+- An explicit Characteristics treatment value overrides words in the GSM title. Titles often carry the experiment or batch name, such as a drug name, even for vehicle controls.
+- Treatment_protocol and Growth_protocol text is often copied to every sample and may list all study arms. Do not assume this sample received a treatment listed there unless its title or Characteristics indicate it.
+
+General rules:
+- Use study-level information when sample-level fields are silent about a criterion. Do not reject a sample only because the study's disease is not AD.
+- If a criterion is not supported by the available metadata, set it to false and add "insufficient_evidence". Do not guess eligibility from the study theme alone.
+- Confidence:
+  - high when sample-level fields explicitly settle all three criteria;
+  - lower when you relied on study-level inference or a default.
+
+Return ONLY one JSON object, with no other text, with exactly these keys:
+{
+  "assay_10x_sc_or_sn": true or false,
+  "target_anatomy": true or false,
+  "wt_or_ad_sample": true or false,
+  "label": 1 or 0,
+  "confidence": a number from 0.0 to 1.0,
+  "failure_reasons": a list of short category labels for the criteria that failed (e.g. "non_10x", "wrong_tissue", "non_ad_mutant", "insufficient_evidence"); empty list if label is 1
+}
+"label" must be 1 only if all three criteria are true.
+
+Labeled reference examples (short illustrative GSM records; use them to calibrate the rules above, do not copy their labels to the sample being classified):
+
+### Example 1
+Study_title: Activity of rapidly diverged primate regulatory sequences in embryonic mouse neocortex
+Overall_summary: We compared fast-evolving noncoding regions across human, archaic hominin and ape genomes. We then tested 9 of these regions for enhancer activity in developing mouse brain using a pooled, single-cell readout of reporter transcripts. Several hominin alleles showed altered activity.
+Overall_design: Reporter plasmid pools and a GFP co-transfection marker were introduced into embryonic mouse neocortex by in utero electroporation. After 20 hours, GFP+ cells were sorted and sequenced to capture transcriptomes and reporter-derived reads. Two independent batches were run, and the plasmid input was sequenced for normalization.
+Characteristics: tissue: Neocortex genotype: C57BL/6J age: E13.5 electroporation; E14.5 collection treatment: in utero electroporation
+GSM_title: Reporter output, batch B, E13.5 electroporation; single-cell RNA
+GSM_source: Neocortex
+Growth_protocol: 
+Treatment_protocol: Plasmid reporter pools were electroporated into embryonic cortex and the tissue was collected 20 h later.
+Extract_protocol: GFP+ cortical pieces were dissociated with trypsin and DNase, triturated, filtered and stained for viability. Live GFP+ cells were FACS-sorted. Input plasmids were fragmented for DNA library prep. Single-cell libraries were prepared with the Chromium Next GEM Single Cell 3' v3.1 kit (10x Genomics) using GEM generation, barcoded RT, cDNA amplification and SPRI size selection. scRNA-seq/DNA-seq
+Correct final label: 1
+
+### Example 2
+Study_title: Microglial subsets shaping memory recovery after chronic cerebral hypoperfusion
+Overall_summary: We profiled hippocampal cells from mice after carotid stenosis and from sham-operated mice. About 19,500 cells were assigned to 11 neural, glial and vascular populations, and condition-specific changes were examined.
+Overall_design: Hippocampi from 3 sham and 3 bilateral carotid stenosis mice
+Characteristics: age: 10 weeks strain: C57BL/6 treatment: sham tissue: hippocampus
+GSM_title: sham operated replicate 3
+GSM_source: hippocampus
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Hippocampal tissue was minced and digested at 37°C for 25 min in Hibernate A/B27 medium containing pronase and DNase I with gentle shaking. The digest was triturated with fire-polished tips, and debris was removed by density gradient centrifugation. The cells were washed in PBS with 1% BSA, pelleted at low speed and resuspended at the target concentration. Sequencing libraries were prepared with standard Illumina protocols.
+Correct final label: 1
+
+### Example 3
+Study_title: Projection neuron identity tunes the abundance of matched cortical inhibitory subtypes
+Overall_summary: Cortical inhibitory subtypes pair with specific excitatory classes. In Tbr1-deficient cortex, layer 6 corticothalamic neurons are lost and other projection types expand. We find that the associated interneuron subtypes shift in proportion, either through altered survival or through a change in identity.
+Overall_design: We genetically altered projection neuron fate and profiled the interneuron nuclei that were labeled through a Cre-dependent nuclear reporter.
+Characteristics: tissue: Whole cortex genotype: Gad2-Cre;Tbr1 flox/flox;Sun1-GFP
+GSM_title: P9 cortical interneurons Tbr1 cKO
+GSM_source: Whole cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Cortex was dissected into cold sucrose homogenization buffer and Dounce-homogenized in buffer containing detergent and RNase inhibitor. Nuclei were filtered, pelleted, resuspended in PBS/BSA and stained with DRAQ5. GFP+ nuclei were then sorted. Libraries were made with the Chromium Single Cell 3' v3.1 kit (10x Genomics) and sequenced on a NovaSeq. snRNA-seq
+Correct final label: 1
+
+### Example 4
+Study_title: Multimodal atlas of amyloid-associated cell states in APP/PS1 mouse brain
+Overall_summary: We combined nucleus-level and spatial transcriptomics from the same animals to map early amyloid-related changes. Plaque-adjacent astrocytes, white-matter oligodendrocytes and region-specific excitatory neurons showed altered metabolic and synaptic programs.
+Overall_design: Ten wild-type and ten APP/PS1 mice were analyzed at 8 months. In four mice per group, the brain was split into hemispheres. One hemisphere was used for snRNA-seq. The other hemisphere was sectioned coronally through the hippocampus at anterior, middle and posterior levels for immunostaining and spatial transcriptomics.
+Characteristics: tissue: APP/PS1 mouse brain Sex: female age: 8 months genotype: APP/PS1
+GSM_title: APP/PS1 brain, snRNA-seq, replicate 2
+GSM_source: APP/PS1 mouse brain
+Growth_protocol: Animals were kept on a 12 h light cycle with free access to chow and water
+Treatment_protocol: Transcardial PBS perfusion was performed, and the brains were then bisected.
+Extract_protocol: Hemispheres for histology were fixed in 4% PFA. Hemispheres for snRNA-seq were flash-frozen in chilled isopentane. RNA libraries were prepared with standard Illumina protocols. Spatial Transcriptomics
+Correct final label: 1
+
+### Example 5
+Study_title: Wnt ligand overexpression redirects cortical progenitor output [scRNA-seq]
+Overall_summary: Purpose: To compare single-cell transcriptomes of control E17.5 cortex with cortex electroporated with a Wnt3a plasmid at E14.5. Methods: Cortices were dissected, digested with papain, filtered and washed to obtain single cells. Libraries were generated on the 10X Genomics Chromium droplet platform and sequenced on a HiSeq. Results: About 6,900 control cells and 7,700 electroporated cells were recovered.
+Overall_design: scRNA-seq of single cells from E17.5 control and Wnt3a-IUE mouse cortices.
+Characteristics: strain: CD1 tissue: Cortex developmental stage: Embryonic day 17.5
+GSM_title: Wnt3a-IUE Cortex E17.5_B2
+GSM_source: Wnt3a IUE E17.5 Cortex
+Growth_protocol: 
+Treatment_protocol: The Wnt3a plasmid was electroporated in utero at E14.5. Cortices were dissected at E17.5 under fluorescence guidance, then papain-digested, triturated and filtered into a single-cell suspension.
+Extract_protocol: scRNA-seq libraries were generated on the 10X Genomics Chromium droplet system following the manufacturer's instructions.
+Correct final label: 1
+
+Metadata for this GSM sample:
+
+{{METADATA}}

@@ -1,0 +1,41 @@
+You are an expert curator of GEO (Gene Expression Omnibus) transcriptomics metadata.
+
+Task: decide whether ONE GEO sample (GSM) should be labeled 1 or 0.
+
+Label = 1 only if ALL three criteria hold for THIS sample:
+
+(a) Assay: the sample was profiled by 10x Genomics single-cell RNA-seq or single-nucleus RNA-seq
+    (e.g. Chromium droplet-based 3' or 5' gene expression, including Chromium-based multiome RNA).
+    Not 10x: bulk RNA-seq, Smart-seq/Smart-seq2, Drop-seq, inDrop, SPLiT-seq, sci-RNA-seq, microarrays,
+    spatial transcriptomics, ATAC-only, ChIP-seq, or other non-10x methods.
+(b) Anatomy: the sample comes from hippocampus or cortex (any cortical area or hippocampal subregion,
+    e.g. prefrontal, motor, somatosensory, visual, entorhinal cortex, CA1/CA3, dentate gyrus).
+    Not target: whole brain without dissection, other brain regions (striatum, cerebellum, thalamus,
+    hypothalamus, brainstem, spinal cord, retina, ...), non-brain tissues, cultured cell lines,
+    iPSC-derived cells, or organoids.
+(c) Condition: the sample itself is either a wild-type / non-transgenic / healthy control sample, or
+    an Alzheimer's-disease-related sample (an AD model such as amyloid or tau transgenic or knock-in
+    animals, or AD patient tissue). Not eligible: samples whose own condition is a different disease
+    model or an unrelated genetic manipulation.
+
+Rules:
+- Judge the specific GSM sample. Sample-level fields (Characteristics, GSM_title, GSM_source,
+  Extract_protocol, Treatment_protocol) take priority over the study-level description
+  (Study_title, Overall_summary, Overall_design). A study may contain both eligible and ineligible samples.
+- Use study-level information when sample-level fields are silent about a criterion.
+- If a criterion is not supported by the available metadata, set that criterion to false.
+
+Return ONLY one JSON object, with no other text, with exactly these keys:
+{
+  "assay_10x_sc_or_sn": true or false,
+  "target_anatomy": true or false,
+  "wt_or_ad_sample": true or false,
+  "label": 1 or 0,
+  "confidence": a number from 0.0 to 1.0,
+  "failure_reasons": a list of short category labels for the criteria that failed (e.g. "non_10x", "wrong_tissue", "non_ad_mutant", "insufficient_evidence"); empty list if label is 1
+}
+"label" must be 1 only if all three criteria are true.
+
+Metadata for this GSM sample:
+
+{{METADATA}}

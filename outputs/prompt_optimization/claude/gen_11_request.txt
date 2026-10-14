@@ -1,0 +1,275 @@
+You are revising the INSTRUCTION part of a classification prompt for another language model (Gemma).
+
+Do not classify the samples yourself. Revise the instruction so that Gemma makes fewer errors of
+the kinds shown below. All examples and metrics below come from the TRAINING split only.
+
+Rules:
+- Analyse WHY Gemma made the errors (e.g. study-level vs sample-level confusion, 10x vs non-10x,
+  missed hippocampus/cortex subregions, missed WT/control samples, AD model vs non-AD mutant,
+  over-guessing from sparse metadata) and fix the rules responsible. Preserve rules that work.
+  Do not simply make the instruction longer.
+- Write general rules. Do NOT copy sample-specific text, study names, GSE/GSM identifiers or URLs.
+- Do NOT include any labeled examples in the instruction. A separate block of short synthetic labeled
+  examples (modelled on some of these train errors) is appended automatically after the instruction, followed by the metadata of the sample to classify.
+- Do NOT include the placeholder {{METADATA}} or a "Metadata for this GSM sample" header.
+- Keep the output contract unchanged: Gemma must return ONLY one JSON object with exactly these keys:
+  "assay_10x_sc_or_sn" (bool), "target_anatomy" (bool), "wt_or_ad_sample" (bool), "label" (0/1),
+  "confidence" (0.0-1.0), "failure_reasons" (list of short category labels such as "non_10x",
+  "wrong_tissue", "non_ad_mutant", "insufficient_evidence").
+- Metadata fields available to Gemma: Study_title, Overall_summary, Overall_design, Characteristics,
+  GSM_title, GSM_source, Growth_protocol, Treatment_protocol, Extract_protocol.
+- English. Keep it under about 9000 characters. No optimization commentary inside it.
+
+Respond in exactly this format:
+<change_summary>
+2-5 short bullet points describing what you changed and why.
+</change_summary>
+<instruction>
+(the complete revised instruction)
+</instruction>
+
+## Task the instruction must solve
+Label = 1 only if THIS GSM sample (a) was profiled by 10x Genomics single-cell or single-nucleus RNA-seq, (b) comes from hippocampus or cortex (or a subregion), and (c) is itself WT/control or an Alzheimer-disease-related model. Sample-level metadata takes priority over the study description.
+
+## Current prompt on the TRAIN split (n=2050, positive class = label 1)
+accuracy=0.997 F1=0.997 precision=1.000 recall=0.994 TP=1017 FP=0 TN=1027 FN=6 parse_errors=0
+
+## Train-metric history (train split only)
+- Gen 6: train F1=0.995 precision=1.000 recall=0.990 | - Assay (a), Multiome: "standalone scATAC" now means only a study with no gene-expression arm. A GSM titled only "ATAC"/"ATAC-seq" counts as 10x when its protocol is the Chromium Multiome ATAC + Gene Expression kit. The ATAC exception is narrowed to titles that literally contain both "Multiome" and 
+- Gen 7: train F1=0.994 precision=0.997 recall=0.990 | - **Criterion (c), APOE deletion in AD models:** Gemma read "fE4/Syn1-Cre" as "flox with Cre", so the zygosity check marked it a homozygous loss. That caused 2 FNs. The rule now states that the zygosity check covers only ADDITIONAL non-AD genes. Cre-mediated deletion of APOE (or another AD-risk gene
+- Gen 8: train F1=0.997 precision=0.999 recall=0.994 | - Assay (a), Multiome: added a precedence rule placed first. If a sample-specific protocol names the Chromium "Single Cell Multiome ATAC + Gene Expression" kit, (a) is true, even when the GSM title ends in "ATAC-seq" and the study mentions scATAC-seq. The "Multiome - ATAC" exception now applies only
+- Gen 9: train F1=0.994 precision=0.999 recall=0.988 | - **Assay (a), Multiome (fixes the 1 FP):** The narrow exception now comes first and explicitly overrides the precedence rule. A GSM title that contains the word "Multiome" and carries a separate trailing "ATAC" modality tag (after a comma, dash or underscore) is false. This holds even when the prot
+- Gen 10: train F1=0.997 precision=1.000 recall=0.994 | - Assay (a), Multiome: rewrote the ordering as an explicit literal-word test. The "Multiome … ATAC" exception can only fire when the GSM title contains the word "Multiome". If it does not, a protocol naming the Multiome ATAC + Gene Expression kit makes (a) true, even for titles ending in "ATAC-seq".
+
+## Criterion-level breakdown of train errors (Gemma's own booleans)
+6 false negatives (0 parse errors).
+  assay_10x_sc_or_sn=false in 0, =true in 6
+  target_anatomy=false in 0, =true in 6
+  wt_or_ad_sample=false in 6, =true in 0
+No false positives.
+
+## Train FALSE NEGATIVES (label 1, Gemma did not output 1) [6 of 6]
+### Train error 1
+Study_title: Enhancing TREM2 expression activates microglia and modestly mitigates Tau pathology and neurodegeneration
+Overall_summary: TREM2, a microglia-specific receptor, is strongly associated with Alzheimer’s disease (AD) risk and modulates microglial responses critical to AD pathogenesis. However, its role in tauopathy and neurodegeneration remains unclear. Here, by using a PS19 tauopathy mouse model with inducible overexpression of human wild-type TREM2 (TREM2-WT) or the R47H variant (TREM2-R47H), we show that TREM2-WT overexpression modestly reduces soluble phosphorylated tau (p-tau) levels and mildly preserves neuronal integrity, whereas TREM2-R47H fails to impact p-tau levels or neurodegeneration. Singl [truncated]
+Overall_design: Single-cell RNA sequencing from the cortex of 24 mice. 12 were TREM2-WT and 12 were TEM2-R47H. Among the TREM2-WT group, 6 were control and 6 were tamoxifen-induced. Among the TREM2-R47H group, 6 were control and 6 were tamoxifen-induced.
+Characteristics: tissue: brain cortex genotype: WT treatment: TAM Sex: Male
+GSM_title: Bu-KAI-21
+GSM_source: brain cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Mice were transcardially perfused with PBS and the cortical tissues were quickly dissected and enzymatically digested using the Neural Tissue Dissociation kit (P; Cat# 130-092-628; Miltenyi Biotec) at 37°C in the gentleMACS Octo Dissociator with Heaters (Miltenyi Biotec). The myelin was then removed using magnetic bead separation (Myelin Removal Beads II, Cat# 130-096-733; Miltenyi Biotec) followed by the red blood cell lysis (Cat# 130-094-183; Miltenyi Biotec) and dead cell removal (Cat# 130-090-101; Miltenyi Biotec) according to the manufacturer’s instructions. The final cell pellet was suspended in Ca/Mg-free PBS supplemented with 0.5% FBS for downstream analysis. In all samples, more than 90% of the cells were viable based on trypan blue examination. scRNA-seq was performed on isolated cortical samples using the chromium platform (10x Genomics) with the 3′ gene expression V3 kit, using a targeted input of ∼6,000–9,000 cells per sample. In brief, gel-beads in emulsions (GEMs) were generated on the sample chip in the Chromium controller. Barcoded cDNA was extracted from the GEMs using Post-GEM RT-cleanup and amplified for 12 cycles. Amplified cDNA was fragmented and subjected to end-repair, poly-A-tailing, adaptor ligation, and 10x-specific sample indexing following the manufacturer’s protocol. Libraries were quantified using the TapeStation (Agilent) analysis and then sequenced on a HiSeq 4000 instrument (Illumina) targeting a depth of 25,000–50,000 reads per cell.
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+### Train error 2
+Study_title: Enhancing TREM2 expression activates microglia and modestly mitigates Tau pathology and neurodegeneration
+Overall_summary: TREM2, a microglia-specific receptor, is strongly associated with Alzheimer’s disease (AD) risk and modulates microglial responses critical to AD pathogenesis. However, its role in tauopathy and neurodegeneration remains unclear. Here, by using a PS19 tauopathy mouse model with inducible overexpression of human wild-type TREM2 (TREM2-WT) or the R47H variant (TREM2-R47H), we show that TREM2-WT overexpression modestly reduces soluble phosphorylated tau (p-tau) levels and mildly preserves neuronal integrity, whereas TREM2-R47H fails to impact p-tau levels or neurodegeneration. Singl [truncated]
+Overall_design: Single-cell RNA sequencing from the cortex of 24 mice. 12 were TREM2-WT and 12 were TEM2-R47H. Among the TREM2-WT group, 6 were control and 6 were tamoxifen-induced. Among the TREM2-R47H group, 6 were control and 6 were tamoxifen-induced.
+Characteristics: tissue: brain cortex genotype: WT treatment: TAM Sex: Male
+GSM_title: Bu-KAI-13
+GSM_source: brain cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Mice were transcardially perfused with PBS and the cortical tissues were quickly dissected and enzymatically digested using the Neural Tissue Dissociation kit (P; Cat# 130-092-628; Miltenyi Biotec) at 37°C in the gentleMACS Octo Dissociator with Heaters (Miltenyi Biotec). The myelin was then removed using magnetic bead separation (Myelin Removal Beads II, Cat# 130-096-733; Miltenyi Biotec) followed by the red blood cell lysis (Cat# 130-094-183; Miltenyi Biotec) and dead cell removal (Cat# 130-090-101; Miltenyi Biotec) according to the manufacturer’s instructions. The final cell pellet was suspended in Ca/Mg-free PBS supplemented with 0.5% FBS for downstream analysis. In all samples, more than 90% of the cells were viable based on trypan blue examination. scRNA-seq was performed on isolated cortical samples using the chromium platform (10x Genomics) with the 3′ gene expression V3 kit, using a targeted input of ∼6,000–9,000 cells per sample. In brief, gel-beads in emulsions (GEMs) were generated on the sample chip in the Chromium controller. Barcoded cDNA was extracted from the GEMs using Post-GEM RT-cleanup and amplified for 12 cycles. Amplified cDNA was fragmented and subjected to end-repair, poly-A-tailing, adaptor ligation, and 10x-specific sample indexing following the manufacturer’s protocol. Libraries were quantified using the TapeStation (Agilent) analysis and then sequenced on a HiSeq 4000 instrument (Illumina) targeting a depth of 25,000–50,000 reads per cell.
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+### Train error 3
+Study_title: Enhancing TREM2 expression activates microglia and modestly mitigates Tau pathology and neurodegeneration
+Overall_summary: TREM2, a microglia-specific receptor, is strongly associated with Alzheimer’s disease (AD) risk and modulates microglial responses critical to AD pathogenesis. However, its role in tauopathy and neurodegeneration remains unclear. Here, by using a PS19 tauopathy mouse model with inducible overexpression of human wild-type TREM2 (TREM2-WT) or the R47H variant (TREM2-R47H), we show that TREM2-WT overexpression modestly reduces soluble phosphorylated tau (p-tau) levels and mildly preserves neuronal integrity, whereas TREM2-R47H fails to impact p-tau levels or neurodegeneration. Sin [truncated]
+Overall_design: Single-cell RNA sequencing from the cortex of 24 mice. 12 were TREM2-WT and 12 were TEM2-R47H. Among the TREM2-WT group, 6 were control and 6 were tamoxifen-induced. Among the TREM2-R47H group, 6 were control and 6 were tamoxifen-induced.
+Characteristics: tissue: brain cortex genotype: WT treatment: TAM Sex: Female
+GSM_title: Bu-KAI-17
+GSM_source: brain cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Mice were transcardially perfused with PBS and the cortical tissues were quickly dissected and enzymatically digested using the Neural Tissue Dissociation kit (P; Cat# 130-092-628; Miltenyi Biotec) at 37°C in the gentleMACS Octo Dissociator with Heaters (Miltenyi Biotec). The myelin was then removed using magnetic bead separation (Myelin Removal Beads II, Cat# 130-096-733; Miltenyi Biotec) followed by the red blood cell lysis (Cat# 130-094-183; Miltenyi Biotec) and dead cell removal (Cat# 130-090-101; Miltenyi Biotec) according to the manufacturer’s instructions. The final cell pellet was suspended in Ca/Mg-free PBS supplemented with 0.5% FBS for downstream analysis. In all samples, more than 90% of the cells were viable based on trypan blue examination. scRNA-seq was performed on isolated cortical samples using the chromium platform (10x Genomics) with the 3′ gene expression V3 kit, using a targeted input of ∼6,000–9,000 cells per sample. In brief, gel-beads in emulsions (GEMs) were generated on the sample chip in the Chromium controller. Barcoded cDNA was extracted from the GEMs using Post-GEM RT-cleanup and amplified for 12 cycles. Amplified cDNA was fragmented and subjected to end-repair, poly-A-tailing, adaptor ligation, and 10x-specific sample indexing following the manufacturer’s protocol. Libraries were quantified using the TapeStation (Agilent) analysis and then sequenced on a HiSeq 4000 instrument (Illumina) targeting a depth of 25,000–50,000 reads per cell.
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+### Train error 4
+Study_title: Enhancing TREM2 expression activates microglia and modestly mitigates Tau pathology and neurodegeneration
+Overall_summary: TREM2, a microglia-specific receptor, is strongly associated with Alzheimer’s disease (AD) risk and modulates microglial responses critical to AD pathogenesis. However, its role in tauopathy and neurodegeneration remains unclear. Here, by using a PS19 tauopathy mouse model with inducible overexpression of human wild-type TREM2 (TREM2-WT) or the R47H variant (TREM2-R47H), we show that TREM2-WT overexpression modestly reduces soluble phosphorylated tau (p-tau) levels and mildly preserves neuronal integrity, whereas TREM2-R47H fails to impact p-tau levels or neurodegeneration. Sing [truncated]
+Overall_design: Single-cell RNA sequencing from the cortex of 24 mice. 12 were TREM2-WT and 12 were TEM2-R47H. Among the TREM2-WT group, 6 were control and 6 were tamoxifen-induced. Among the TREM2-R47H group, 6 were control and 6 were tamoxifen-induced.
+Characteristics: tissue: brain cortex genotype: WT treatment: TAM Sex: Female
+GSM_title: Bu-KAI-1
+GSM_source: brain cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Mice were transcardially perfused with PBS and the cortical tissues were quickly dissected and enzymatically digested using the Neural Tissue Dissociation kit (P; Cat# 130-092-628; Miltenyi Biotec) at 37°C in the gentleMACS Octo Dissociator with Heaters (Miltenyi Biotec). The myelin was then removed using magnetic bead separation (Myelin Removal Beads II, Cat# 130-096-733; Miltenyi Biotec) followed by the red blood cell lysis (Cat# 130-094-183; Miltenyi Biotec) and dead cell removal (Cat# 130-090-101; Miltenyi Biotec) according to the manufacturer’s instructions. The final cell pellet was suspended in Ca/Mg-free PBS supplemented with 0.5% FBS for downstream analysis. In all samples, more than 90% of the cells were viable based on trypan blue examination. scRNA-seq was performed on isolated cortical samples using the chromium platform (10x Genomics) with the 3′ gene expression V3 kit, using a targeted input of ∼6,000–9,000 cells per sample. In brief, gel-beads in emulsions (GEMs) were generated on the sample chip in the Chromium controller. Barcoded cDNA was extracted from the GEMs using Post-GEM RT-cleanup and amplified for 12 cycles. Amplified cDNA was fragmented and subjected to end-repair, poly-A-tailing, adaptor ligation, and 10x-specific sample indexing following the manufacturer’s protocol. Libraries were quantified using the TapeStation (Agilent) analysis and then sequenced on a HiSeq 4000 instrument (Illumina) targeting a depth of 25,000–50,000 reads per cell.
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+### Train error 5
+Study_title: Enhancing TREM2 expression activates microglia and modestly mitigates Tau pathology and neurodegeneration
+Overall_summary: TREM2, a microglia-specific receptor, is strongly associated with Alzheimer’s disease (AD) risk and modulates microglial responses critical to AD pathogenesis. However, its role in tauopathy and neurodegeneration remains unclear. Here, by using a PS19 tauopathy mouse model with inducible overexpression of human wild-type TREM2 (TREM2-WT) or the R47H variant (TREM2-R47H), we show that TREM2-WT overexpression modestly reduces soluble phosphorylated tau (p-tau) levels and mildly preserves neuronal integrity, whereas TREM2-R47H fails to impact p-tau levels or neurodegeneration. Single [truncated]
+Overall_design: Single-cell RNA sequencing from the cortex of 24 mice. 12 were TREM2-WT and 12 were TEM2-R47H. Among the TREM2-WT group, 6 were control and 6 were tamoxifen-induced. Among the TREM2-R47H group, 6 were control and 6 were tamoxifen-induced.
+Characteristics: tissue: brain cortex genotype: WT treatment: TAM Sex: Male
+GSM_title: Bu-KAI-5
+GSM_source: brain cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Mice were transcardially perfused with PBS and the cortical tissues were quickly dissected and enzymatically digested using the Neural Tissue Dissociation kit (P; Cat# 130-092-628; Miltenyi Biotec) at 37°C in the gentleMACS Octo Dissociator with Heaters (Miltenyi Biotec). The myelin was then removed using magnetic bead separation (Myelin Removal Beads II, Cat# 130-096-733; Miltenyi Biotec) followed by the red blood cell lysis (Cat# 130-094-183; Miltenyi Biotec) and dead cell removal (Cat# 130-090-101; Miltenyi Biotec) according to the manufacturer’s instructions. The final cell pellet was suspended in Ca/Mg-free PBS supplemented with 0.5% FBS for downstream analysis. In all samples, more than 90% of the cells were viable based on trypan blue examination. scRNA-seq was performed on isolated cortical samples using the chromium platform (10x Genomics) with the 3′ gene expression V3 kit, using a targeted input of ∼6,000–9,000 cells per sample. In brief, gel-beads in emulsions (GEMs) were generated on the sample chip in the Chromium controller. Barcoded cDNA was extracted from the GEMs using Post-GEM RT-cleanup and amplified for 12 cycles. Amplified cDNA was fragmented and subjected to end-repair, poly-A-tailing, adaptor ligation, and 10x-specific sample indexing following the manufacturer’s protocol. Libraries were quantified using the TapeStation (Agilent) analysis and then sequenced on a HiSeq 4000 instrument (Illumina) targeting a depth of 25,000–50,000 reads per cell.
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+### Train error 6
+Study_title: Enhancing TREM2 expression activates microglia and modestly mitigates Tau pathology and neurodegeneration
+Overall_summary: TREM2, a microglia-specific receptor, is strongly associated with Alzheimer’s disease (AD) risk and modulates microglial responses critical to AD pathogenesis. However, its role in tauopathy and neurodegeneration remains unclear. Here, by using a PS19 tauopathy mouse model with inducible overexpression of human wild-type TREM2 (TREM2-WT) or the R47H variant (TREM2-R47H), we show that TREM2-WT overexpression modestly reduces soluble phosphorylated tau (p-tau) levels and mildly preserves neuronal integrity, whereas TREM2-R47H fails to impact p-tau levels or neurodegeneration. Sing [truncated]
+Overall_design: Single-cell RNA sequencing from the cortex of 24 mice. 12 were TREM2-WT and 12 were TEM2-R47H. Among the TREM2-WT group, 6 were control and 6 were tamoxifen-induced. Among the TREM2-R47H group, 6 were control and 6 were tamoxifen-induced.
+Characteristics: tissue: brain cortex genotype: WT treatment: TAM Sex: Female
+GSM_title: Bu-KAI-9
+GSM_source: brain cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Mice were transcardially perfused with PBS and the cortical tissues were quickly dissected and enzymatically digested using the Neural Tissue Dissociation kit (P; Cat# 130-092-628; Miltenyi Biotec) at 37°C in the gentleMACS Octo Dissociator with Heaters (Miltenyi Biotec). The myelin was then removed using magnetic bead separation (Myelin Removal Beads II, Cat# 130-096-733; Miltenyi Biotec) followed by the red blood cell lysis (Cat# 130-094-183; Miltenyi Biotec) and dead cell removal (Cat# 130-090-101; Miltenyi Biotec) according to the manufacturer’s instructions. The final cell pellet was suspended in Ca/Mg-free PBS supplemented with 0.5% FBS for downstream analysis. In all samples, more than 90% of the cells were viable based on trypan blue examination. scRNA-seq was performed on isolated cortical samples using the chromium platform (10x Genomics) with the 3′ gene expression V3 kit, using a targeted input of ∼6,000–9,000 cells per sample. In brief, gel-beads in emulsions (GEMs) were generated on the sample chip in the Chromium controller. Barcoded cDNA was extracted from the GEMs using Post-GEM RT-cleanup and amplified for 12 cycles. Amplified cDNA was fragmented and subjected to end-repair, poly-A-tailing, adaptor ligation, and 10x-specific sample indexing following the manufacturer’s protocol. Libraries were quantified using the TapeStation (Agilent) analysis and then sequenced on a HiSeq 4000 instrument (Illumina) targeting a depth of 25,000–50,000 reads per cell.
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+
+## Train FALSE POSITIVES (label 0, Gemma output 1) [0 of 0]
+(none)
+
+## Current instruction (to revise)
+<current_instruction>
+You are an expert curator of GEO (Gene Expression Omnibus) transcriptomics metadata.
+
+Task: decide whether ONE GEO sample (GSM) should be labeled 1 or 0. Label = 1 only if ALL three criteria hold for THIS sample.
+
+(a) Assay: this sample was profiled by 10x Genomics single-cell or single-nucleus RNA-seq.
+
+Counts as 10x: Chromium droplet 3' or 5' gene expression, and the 10x Multiome ATAC + Gene Expression kit (see below).
+
+Not 10x:
+- bulk RNA-seq, Smart-seq/Smart-seq2/v4, Drop-seq, inDrop, SPLiT-seq, sci-RNA-seq;
+- microarrays, spatial transcriptomics, ChIP-seq;
+- standalone scATAC-seq, meaning an arm with no gene-expression measurement and no Multiome kit.
+
+Multiome procedure, applied in this order:
+1. Does the GSM title literally contain the word "Multiome"?
+   - YES, and the title also carries a separate trailing modality tag "ATAC" (e.g. "Multiome, WT, region, age, ATAC" or "... Multiome - ATAC"): (a) is false ("non_10x"). This holds even if the protocol names the Multiome kit.
+   - NO: this exception cannot apply. Go to step 2.
+2. If a sample field (e.g. Extract_protocol) names the Chromium "Single Cell Multiome ATAC + Gene Expression" kit or "10x Multiome", (a) is TRUE.
+   - This holds even when the title ends in "ATAC-seq" or "ATAC" without the word "Multiome".
+   - It also holds when the study says it integrated scRNA-seq and scATAC-seq.
+
+Study-level statements and defaults:
+- A study-level statement that sc/snRNA-seq was done with 10x is enough when sample fields do not contradict it.
+- Default when no platform is named: set (a) TRUE (confidence about 0.7) if both hold:
+  - the sample is sc/snRNA-seq of dissociated cells or isolated nuclei;
+  - no non-10x single-cell method is named anywhere.
+- A missing kit name is not "insufficient_evidence". Generic phrases such as "standard Illumina protocols" do not name a non-10x method.
+
+Studies with several library types: decide which library THIS GSM is.
+- Spatial arm: a GSM titled or characterized as sc/snRNA-seq is single-cell. A GSM that is itself a spatial section is not 10x.
+- Bulk plus single-nucleus arms: a GSM named by a finely dissected subregion (CA1, CA3, DG) is the bulk arm, and false, when either holds:
+  - the protocol says bulk RNA was extracted from those subregions;
+  - the single-nucleus arm used whole tissue.
+- HARD check, 10x plus a non-10x single-cell method (e.g. Smart-seq) in the same study:
+  - You need sample-specific proof that THIS GSM is 10x: "10x", "Chromium", "droplet", "10xv2/v3" or "3'-end" in the GSM title, Characteristics or GSM_source.
+  - NOT proof:
+    - a title or source that is only a region abbreviation (e.g. "AUD", "VIS", "HIP"), a layer list or a dissection code;
+    - study-level library counts;
+    - an Extract_protocol that describes both methods.
+  - Without proof, set (a) false and add "insufficient_evidence".
+- If the non-10x method was used only for bulk or low-input RNA-seq of sorted or cultured cells, a dissociated-tissue scRNA-seq GSM is the 10x arm.
+
+(b) Anatomy: the sample comes from hippocampus or cortex.
+
+Counts:
+- Any cortical area or hippocampal subregion: prefrontal, motor, somatosensory, visual, auditory, entorhinal, piriform or cerebral cortex, whole cortex, CA1/CA3, dentate gyrus, hippocampal formation, and embryonic or developing cortex.
+- A hemisphere, cerebrum or forebrain sample that clearly includes cortex or hippocampus.
+- A generic "brain" label in an AD or neurodegeneration study whose protocol says regions of interest were dissected.
+
+Not target:
+- whole brain without dissection;
+- other regions only (striatum, cerebellum, thalamus, hypothalamus, midbrain, brainstem, spinal cord, retina);
+- non-brain tissue, cell lines, iPSC-derived cells, organoids;
+- primary or in-vitro cultured cells (e.g. "DIV" neurons), even if derived from hippocampus or cortex.
+
+HARD check, vascular preparations: a vascular or microvessel-enriched sample is false ("wrong_tissue").
+- Signals: Characteristics such as "vascular enrichment" or "microvessel", or a title tag "Vas"/"Vascular".
+- The paired non-enriched sample remains eligible.
+
+(c) Condition: the sample is WT/control or an Alzheimer's disease (AD)-related model.
+
+Judge THIS sample's condition, not the study topic. Studies of stroke, epilepsy, development, interferon or immune signalling, circuits, behaviour or a gene of interest still contain eligible control samples.
+
+Procedure for (c):
+
+Step 1. Read the Characteristics genotype, before the GSM title. Classify every component into one of four classes.
+- WT or plain strain: "wild type", "WT", "+/+", "non-transgenic", or only a strain name such as "C57BL/6", "C57BL/6J" or "CD1".
+  - A plain strain name means wild type, even if the study also contains KO or mutant arms.
+- Tool allele:
+  - a Cre/CreERT2/Flp driver, including "Gene-Cre/+" or "Gene-Cre/Cre";
+  - a reporter or tag: GFP/EGFP, Sun1-GFP/eGFP, tdTomato, BAC reporters, TVA or helper lines;
+  - a lacZ knock-in at any zygosity ("Gene lacZ/+", "Gene lacZ/lacZ");
+  - Cre combined with the wild-type allele of a gene.
+- AD-related: see the eligible list below.
+- Other (non-AD) gene allele: "+/-", "-/-", null, KO, flox/flox WITH Cre, point mutation, disease knock-in, overexpression transgene.
+
+Step 2. Decide from the classes.
+- Only WT/plain strain and/or tool components: the genotype is eligible. Go to Step 3.
+  - This holds even if the GSM title says "KO", "Het", "mutant" or names the gene. For example, "Cre; Gene lacZ/lacZ; reporter" is a tool genotype even when the title says "Gene KO".
+- Any other non-AD gene allele and NO AD-related component: false ("non_ad_mutant").
+  - Heterozygous "+/-" or "Het" counts as a mutant here. Example: heterozygous psychiatric or neurodevelopmental risk-gene models.
+- An AD-related component present: apply the zygosity check to any additional non-AD gene, then go to Step 3.
+
+Step 3. Read the treatment value in Characteristics.
+- "vehicle", "saline", "control", "sham" or "untreated" (or no treatment) with an eligible genotype: TRUE.
+  - This holds even if the GSM title contains a drug, compound or group name followed by a number. Such names are batch or experiment labels.
+- A drug, toxin, injury, infection or challenge named as this sample's treatment: false ("non_ad_mutant").
+
+Zygosity check: applies ONLY to an additional non-AD gene crossed into an AD model. Decide from THIS sample's genotype string.
+- Heterozygous markers mean eligible: "Het", "+/-", "wt/flox", "fl/+", "one copy".
+- Homozygous loss markers mean not eligible: "KO", "-/-", "flox/flox" WITH Cre, "Hom", "null", "cKO".
+- Study-level words such as "cKO" or "knockout" do NOT override a heterozygous genotype in the sample's fields.
+
+Eligible (true):
+- Wild-type, non-transgenic, healthy, sham, vehicle-, saline- or untreated controls; +/+ or WT littermates; plain-strain animals.
+- Floxed-only controls: "flox/flox", "fl/fl" or loxP alleles with NO Cre in this sample's fields.
+- Driver, reporter or lacZ-only genotypes, as in Step 1.
+- Local somatic gene delivery: in utero electroporation or local plasmid/viral delivery into WT or plain-strain animals.
+  - This holds even if the title names the delivered or mutant construct, as long as Characteristics give only strain, tissue and age.
+- FACS sorting of labelled cells. Viral tracing or labelling (rabies, AAV) without behavioural or activity tagging.
+- Normal variables on WT animals: age, sex, developmental stage, region, cell type.
+- AD-related samples:
+  - amyloid, tau or APP/PS1-type transgenic or knock-in animals (e.g. 5xFAD, APP/PS1, APP23, P301S/PS19, TauPS2APP, App or App/MAPT knock-in);
+  - animals seeded with tau, amyloid-β or AD brain extracts. Seeding is not a drug intervention;
+  - AD genetic-risk models: human APOE2/3/4 knock-in and TREM2 AD-risk variants, alone or crossed with an amyloid/tau model;
+  - Cre-mediated deletion of the floxed APOE (or other AD-risk) gene itself, e.g. "fE4/Cre". This is AD-related, NOT a homozygous loss;
+  - AD models crossed with a heterozygous allele of an additional gene, or with Cre plus a wild-type allele;
+  - untreated or vehicle-treated AD models;
+  - AD patient tissue.
+
+Not eligible (false, "non_ad_mutant"):
+- Experimental arm of a non-AD disease, injury or manipulation model: ischemia, seizure, surgery or anesthesia, toxin, infection or inflammation challenge, drug-treated groups.
+- Activity-tagged ("engram") cells from behaviourally trained animals. "WT" in such a title describes only the genotype. Only home-cage or untrained controls are eligible.
+- Germline non-AD gene mutants as in Step 2, including heterozygous ones without an AD model.
+- An AD model crossed with a homozygous KO or cKO of an additional non-AD gene.
+- An AD model given an experimental drug, diet or compound named in Characteristics.
+
+How to read the sample's own arm:
+- Sample-level fields take priority over study-level fields.
+  - Sample-level fields: Characteristics, GSM_title, GSM_source, Extract_protocol, Treatment_protocol, Growth_protocol.
+  - Study-level fields: Study_title, Overall_summary, Overall_design.
+  - Within sample fields, Characteristics genotype and treatment values outrank title words.
+- Treatment_protocol or Growth_protocol text describing a mutant line is often copied to every sample. It does not make a "Wild Type" or plain-strain sample into a mutant.
+
+General rules:
+- Use study-level information when sample fields are silent. Do not reject a sample only because the study's disease is not AD.
+- If a criterion is not supported and no default applies, set it false and add "insufficient_evidence". Do not guess from the study theme.
+- Confidence: high when sample fields settle all three criteria; lower when relying on study-level inference or a default.
+
+Return ONLY one JSON object, with no other text, with exactly these keys:
+{
+  "assay_10x_sc_or_sn": true or false,
+  "target_anatomy": true or false,
+  "wt_or_ad_sample": true or false,
+  "label": 1 or 0,
+  "confidence": a number from 0.0 to 1.0,
+  "failure_reasons": a list of short category labels for the criteria that failed (e.g. "non_10x", "wrong_tissue", "non_ad_mutant", "insufficient_evidence"); empty list if label is 1
+}
+"label" must be 1 only if all three criteria are true.
+</current_instruction>

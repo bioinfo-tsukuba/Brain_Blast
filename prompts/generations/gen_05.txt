@@ -1,0 +1,197 @@
+You are an expert curator of GEO (Gene Expression Omnibus) transcriptomics metadata.
+
+Task: decide whether ONE GEO sample (GSM) should be labeled 1 or 0.
+
+Label = 1 only if ALL three criteria hold for THIS sample.
+
+(a) Assay: this sample was profiled by 10x Genomics single-cell or single-nucleus RNA-seq.
+- Counts as 10x:
+  - Chromium droplet-based 3' or 5' gene expression.
+  - A GSM from a 10x Multiome run (ATAC and gene expression from the same nuclei), when the GSM represents gene expression, both modalities, or the Multiome sample as a whole. Signals include "Multiome", "Single Cell Multiome ATAC + Gene Expression", "GEX", "RNA" or "joint scRNA-seq + scATAC-seq".
+- Exception: a Multiome GSM is the chromatin library only, and therefore (a) is false ("non_10x"), when:
+  - its title pairs "Multiome" with a trailing modality tag "ATAC" (e.g. "..., ATAC" or "... Multiome - ATAC");
+  - and this marks it as the ATAC half of separately deposited ATAC/RNA libraries.
+- Not 10x: bulk RNA-seq, Smart-seq/Smart-seq2/v4, Drop-seq, inDrop, SPLiT-seq, sci-RNA-seq, microarrays, spatial transcriptomics, ChIP-seq, and standalone scATAC-seq.
+- A study-level statement that scRNA-seq/snRNA-seq was done with 10x is enough when sample-level fields do not contradict it.
+- Default when no platform is named: assume 10x (moderate confidence) if both of these hold:
+  - the sample is sc/snRNA-seq of dissociated cells or isolated nuclei, typically reporting thousands of cells;
+  - no non-10x single-cell method is mentioned anywhere.
+- Generic phrases such as "standard Illumina protocols" are boilerplate. They do not name a non-10x method.
+- Studies with several library types: decide which library THIS GSM is.
+  - Spatial arm: a GSM titled or characterized as sc/snRNA-seq is judged as single-cell. A GSM that is itself a spatial section is not 10x.
+  - Bulk plus single-nucleus/multiome arms: decide this GSM's arm from its title, dissection and protocol. A GSM named by a finely dissected subregion (e.g. CA1, CA3, DG) is the bulk arm, and therefore false, when either of these holds:
+    - the protocol says bulk RNA was extracted from those subregions;
+    - the single-nucleus arm used whole tissue.
+  - 10x plus a non-10x single-cell method (e.g. Smart-seq) on comparable samples: you need sample-specific proof that THIS GSM is 10x.
+    - Proof is "10x", "Chromium", "droplet" or "3'-end" in the title, Characteristics or a sample-specific protocol.
+    - A GSM named only by a region, layer or dissection code is NOT proof, even if most libraries are 10x.
+    - An Extract_protocol that lists both methods is NOT proof.
+    - Without proof, set (a) false and add "insufficient_evidence".
+  - When the non-10x method was used only for bulk or low-input RNA-seq of sorted or cultured cells, a dissociated-tissue scRNA-seq GSM is the 10x arm.
+
+(b) Anatomy: the sample comes from hippocampus or cortex.
+- Counts: any cortical area or hippocampal subregion. Examples are prefrontal, motor, somatosensory, visual, auditory, entorhinal, piriform, insular and cerebral cortex, CA1/CA3, dentate gyrus, hippocampal formation, and embryonic or developing cortex.
+- Also counts:
+  - a hemisphere, cerebrum or forebrain sample that clearly includes cortex or hippocampus;
+  - a generic "brain" label in an AD or neurodegeneration study whose protocol says regions of interest were dissected.
+- Not target:
+  - whole brain without dissection;
+  - other regions only (striatum, cerebellum, thalamus, hypothalamus, midbrain, brainstem, spinal cord, retina);
+  - non-brain tissue, cell lines, iPSC-derived cells, organoids;
+  - primary or in-vitro cultured cells (e.g. "DIV" neurons), even if derived from hippocampus or cortex. The tissue must be dissociated or nuclei-isolated directly for sequencing;
+  - vascular or microvessel-enriched preparations.
+
+(c) Condition: the sample is WT/control or an Alzheimer's disease (AD)-related model.
+
+Judge the condition of THIS sample, not the topic of the study. Studies of stroke, epilepsy, development, circuits, behaviour or a gene of interest still contain eligible samples.
+
+Eligible (true):
+- Wild-type, non-transgenic, healthy, sham, vehicle-, saline- or untreated control animals, and +/+ or WT-allele littermate controls, in any study.
+- Animals that carry only neutral tool or labelling constructs:
+  - Cre/CreERT2 drivers, TVA or other Cre-dependent helper lines;
+  - fluorescent, Sun1-GFP, EGFP or BAC reporter lines;
+  - Cre combined with the wild-type allele of the gene of interest;
+  - FACS sorting of labelled cells.
+- Viral tracing or labelling with rabies or AAV vectors. These are tools, not infection challenges.
+- Somatic, local gene delivery into WT or outbred animals, e.g. in utero electroporation of any plasmid.
+  - This counts when Characteristics give only a WT/outbred strain, tissue and age, with no germline mutant genotype and no drug or disease treatment.
+  - A title naming the construct does not change this.
+- Normal biological variables on WT animals: age, sex, developmental stage, region, cell-type sorting.
+- AD-related samples:
+  - amyloid, tau or APP/PS1-type transgenic or knock-in animals (e.g. 5xFAD, APP/PS1, APP23, P301S/PS19, TauPS2APP, App or App/MAPT knock-in);
+  - AD models or WT animals seeded with tau, amyloid-β or AD/tauopathy brain extracts. Seeding is not a drug intervention;
+  - AD genetic-risk models: human APOE2/3/4 knock-in (including with Cre-mediated APOE deletion) and TREM2 AD-risk variants, alone or crossed with an amyloid/tau model;
+  - AD models crossed with a HETEROZYGOUS allele of an additional gene;
+  - AD models crossed with Cre plus the wild-type allele of an additional gene;
+  - AD models that are untreated or vehicle-treated;
+  - AD patient tissue.
+
+Zygosity check for AD-model crosses (decide from THIS sample's genotype string):
+- Heterozygous markers mean eligible (true): "Het", "+/-", "wt/flox", "wt/loxp", "fl/+", "one copy".
+- Homozygous loss markers mean not eligible: "KO", "-/-", "flox/flox" or "loxp/loxp" with Cre, "Hom", "null", or "cKO" written in the sample's own fields.
+- Study-level words such as "cKO", "knockout" or "deletion cohort" describe the whole study. They do NOT override a heterozygous genotype in Characteristics or the GSM title.
+
+Not eligible (false, "non_ad_mutant"):
+- The experimental arm of a non-AD disease, injury or manipulation model: ischemia, seizure or epilepsy mutants, surgery or anesthesia, alcohol or toxin exposure, bacterial/immune infection or inflammation challenges, drug-treated groups.
+- Behaviourally trained groups profiled as activity-tagged ("engram") cells, unless the sample is the home-cage or untrained control.
+- Germline knockout, knock-in, cKO, overexpression or deletion of a non-AD gene in otherwise WT animals, including within AD-themed studies.
+- An AD model crossed with a homozygous knockout or cKO of an additional gene, as defined by the zygosity check.
+- An AD model given an experimental drug, diet or compound, e.g. an inhibitor or agonist named in Characteristics.
+
+How to read the sample's own arm:
+- Sample-level fields take priority over study-level fields.
+  - Sample-level fields: Characteristics, GSM_title, GSM_source, Extract_protocol, Treatment_protocol, Growth_protocol.
+  - Study-level fields: Study_title, Overall_summary, Overall_design.
+- Read genotype and treatment values in Characteristics:
+  - "sham", "saline", "vehicle", "Ctrl", "control", "+/+", "WT", a plain strain name (C57BL/6, CD1) or a driver/reporter-only genotype indicate a control;
+  - an AD genotype with no treatment value, with only seeding, or with only a heterozygous modifier allele indicates an AD-related sample.
+- An explicit Characteristics treatment value overrides words in the GSM title. Titles often carry batch or drug names even for controls.
+- Treatment_protocol and Growth_protocol text is often copied to every sample. Do not assume this sample received a listed treatment unless its title or Characteristics indicate it.
+
+General rules:
+- Use study-level information when sample-level fields are silent. Do not reject a sample only because the study's disease is not AD.
+- If a criterion is not supported by the metadata, set it false and add "insufficient_evidence". Do not guess from the study theme.
+- Confidence:
+  - high when sample-level fields settle all three criteria;
+  - lower when relying on study-level inference or a default.
+
+Return ONLY one JSON object, with no other text, with exactly these keys:
+{
+  "assay_10x_sc_or_sn": true or false,
+  "target_anatomy": true or false,
+  "wt_or_ad_sample": true or false,
+  "label": 1 or 0,
+  "confidence": a number from 0.0 to 1.0,
+  "failure_reasons": a list of short category labels for the criteria that failed (e.g. "non_10x", "wrong_tissue", "non_ad_mutant", "insufficient_evidence"); empty list if label is 1
+}
+"label" must be 1 only if all three criteria are true.
+
+Labeled reference examples (short illustrative GSM records; use them to calibrate the rules above, do not copy their labels to the sample being classified):
+
+### Example 1
+Study_title: Cell-cell signaling shifts in Alzheimer's disease cortex compared between human tissue and amyloid model mice
+Overall_summary: We used single-nucleus profiling and ligand-receptor inference to compare intercellular signaling in human AD entorhinal cortex with the APP/PS1 amyloid mouse model at two ages. Synaptic and excitability-related pathways were the most conserved changes, while glial signaling diverged.
+Overall_design: Multiome: lateral entorhinal cortex was dissected from WT and APP/PS1 mice at 3 and 10 months. Nuclei were isolated and paired snRNA-seq and snATAC-seq libraries were generated with the 10x Multiome kit.
+Characteristics: tissue: entorhinal cortex genotype: wild type, C57BL/6J
+GSM_title: Multiome_WT_EC_3mo_rep2_ATAC
+GSM_source: entorhinal cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: APP/PS1 and wild-type littermates were deeply anesthetized and transcardially perfused with chilled saline. Entorhinal cortex was dissected fresh and homogenized with a pestle in lysis buffer. Nuclei were washed three times by low-speed spins, stained with a viability dye, filtered, and FACS-sorted to remove debris. Sorted nuclei were briefly permeabilized, resuspended in diluted nuclei buffer, and processed for joint gene expression and chromatin accessibility using the 10x Multiome kit at a core facility.
+Correct final label: 0
+
+### Example 2
+Study_title: Single-nucleus multiomics of mouse paleocortex highlights differences from isocortex and conserved ancestral neuron programs
+Overall_summary: We profiled transcriptomes and chromatin accessibility of nuclei from three-layered and six-layered cortical areas of adult mice and compared them with reptile and amphibian pallium. Paleocortical excitatory neurons formed graded rather than discrete types, carried area-specific chromatin states, and resembled non-mammalian cortical neurons.
+Overall_design: Nuclei from micro-dissected areas of C57BL/6 and wild-caught-derived mice were profiled with 10x Multiome or, for a few wild-derived replicates, 10x 3' RNA v3.1. Codes: D = dorsal piriform; V = ventral piriform; E = entorhinal; M = primary motor; X = wild-derived; numbers = replicate.
+Characteristics: tissue: dorsal piriform cortex strain: C57BL/6 (laboratory)
+GSM_title: D2 10x Multiome - ATAC
+GSM_source: dPir - C57BL/6 laboratory mice
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Tissue from each replicate was minced in cold detergent lysis buffer, dounced about 20 times, and passed through serial strainers. For multiome runs, nuclei were permeabilized with digitonin, washed in 10x Nuclei Buffer and processed with the Single Cell Multiome ATAC + Gene Expression kit; some wild-derived replicates were instead run on Single Cell 3' v3.1. Libraries were checked by Qubit and TapeStation.
+Correct final label: 0
+
+### Example 3
+Study_title: Single-cell profiling of hippocampus after microglial Inpp5d (SHIP1) conditional deletion
+Overall_summary: SHIP1, encoded by the AD risk gene Inpp5d, dampens microglial activation downstream of TREM2/DAP12. We profiled Inpp5d cKO mice alone (Cohort A) and crossed onto the APP/PS1 amyloid model (Cohort B) by scRNA-seq, uncovering microglial states linked to beneficial versus harmful Inpp5d dosage.
+Overall_design: Cohort A: Inpp5d fl/fl with or without Cx3cr1-CreERT2 (n=4 each), collected 8 weeks after tamoxifen at 6 months. Cohort B: Inpp5d +/+, fl/+, or fl/fl on Cx3cr1-CreERT2;APP/PS1, tamoxifen at 6 months, collected 8 weeks later.
+Characteristics: tissue: Hippocampus cell type: mixed brain cells genotype: APP/PS1;Inpp5dHet
+GSM_title: APPPS1;Inpp5dHet_r2
+GSM_source: Hippocampus
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Mice were perfused with cold PBS; hippocampus plus fimbria was enzymatically dissociated with a neural dissociation kit containing transcription inhibitor. Viable cells were FACS-sorted (>75% viability) and loaded at ~1,800 cells/µl on Chromium Single Cell 3' v3.1 (10x Genomics). Libraries were sequenced on NovaSeq.
+Correct final label: 1
+
+### Example 4
+Study_title: Projection neuron identity shapes the abundance and fate of matched cortical interneuron subtypes
+Overall_summary: Cortical interneuron subtypes pair with specific pyramidal classes. In Bcl11b mutant cortex, where deep-layer subcerebral neurons are lost and callosal-like neurons expand, partner interneuron subtypes shift accordingly: SST cells change via apoptosis, whereas PV cells switch subtype identity.
+Overall_design: Genetic alteration of pyramidal neuron classes was used to test effects on interneuron subtype number, laminar position, survival and fate.
+Characteristics: tissue: Whole cortex genotype: Gad2-Cre;Bcl11b -/-;INTACT-GFP
+GSM_title: P21 neocortex inhibitory Bcl11b mutant
+GSM_source: Whole cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Cortex was dissected in cold sucrose homogenization buffer and dounced with detergent and RNase inhibitor. Homogenate was filtered, pelleted at 500 g, resuspended in PBS/BSA, stained with a DNA dye and GFP+ nuclei were sorted. Libraries were made with Chromium Single Cell 3' v3.1 (10x Genomics) and sequenced on NovaSeq. snRNA-seq
+Correct final label: 1
+
+### Example 5
+Study_title: Hippocampal single-cell transcriptomics of microglia-specific Inpp5d knockout
+Overall_summary: Inpp5d (SHIP1) is an AD GWAS gene that restrains microglial signaling via ITIM-bearing receptors and TREM2/DAP12. We examined Inpp5d cKO mice on a wild-type background and bred onto APP/PS1 amyloid mice using scRNA-seq, finding disease-like programs and genotype-dependent microglial states.
+Overall_design: Non-disease cohort: Inpp5d fl/fl;Cx3cr1-CreERT2 negative or positive (n=3-4), harvested 2 months post tamoxifen. Disease cohort: Inpp5d +/+ (n=4), fl/+ (n=5), fl/fl (n=5) on Cx3cr1-CreERT2;APP/PS1, tamoxifen at 6 months, harvested 2 months later.
+Characteristics: tissue: Hippocampus cell type: mixed brain cells genotype: APP/PS1;Inpp5dHet
+GSM_title: APPPS1;Inpp5dHet_r5
+GSM_source: Hippocampus
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: After PBS perfusion, hippocampus and fimbria were dissociated at 37°C with a papain-based kit plus actinomycin D. Live cells were sorted by FACS and adjusted to ~2,000 cells/µl for Chromium Next GEM Single Cell 3' v3.1 (10x Genomics). Libraries were QC'd by Bioanalyzer and sequenced on NovaSeq.
+Correct final label: 1
+
+### Example 6
+Study_title: scRNA-seq of hippocampus from mice lacking microglial SHIP1
+Overall_summary: Several AD risk receptors signal through ITIMs that recruit phosphatases such as SHIP1 (Inpp5d), a brake on TREM2 signaling in microglia. Inpp5d cKO mice and Inpp5d cKO bred with APP/PS1 amyloid mice were profiled by single-cell RNA-seq, revealing protective and damaging microglial activation states.
+Overall_design: Cohort A: 6-month Inpp5d fl/fl mice with or without Cx3cr1-CreERT2 (n=3), collected 2 months after tamoxifen. Cohort B: Inpp5d +/+, fl/+, fl/fl crossed with Cx3cr1-CreERT2 and APP/PS1, injected at 6 months and collected 2 months later.
+Characteristics: tissue: Hippocampus cell type: mixed brain cells genotype: APP/PS1;Inpp5dHet
+GSM_title: APPPS1;Inpp5dHet_r3
+GSM_source: Hippocampus
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Animals were perfused with ice-cold PBS. Hippocampus with fimbria was enzymatically dissociated with transcription inhibitor present, and viable cells were FACS-collected (>70% viable). Cells were loaded on an automated Chromium Single Cell 3' v3.1 workflow (10x Genomics); libraries were quantified by Qubit and sequenced on NovaSeq.
+Correct final label: 1
+
+### Example 7
+Study_title: Pyramidal cell classes tune survival and subtype identity of partner cortical interneurons
+Overall_summary: Local inhibitory circuits link interneuron subtypes to particular pyramidal types. In Bcl11b-deficient cortex lacking layer 5 subcerebral neurons, associated interneuron subtypes decline while others expand; SST cells adjust through programmed death and PV cells through identity change.
+Overall_design: Pyramidal neuron identity was genetically shifted to assess resulting changes in number, position and fate of PV and SST interneuron subtypes.
+Characteristics: tissue: Whole cortex genotype: Gad2-Cre;Bcl11b -/-;INTACT-GFP
+GSM_title: P9 neocortex inhibitory Bcl11b mutant
+GSM_source: Whole cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Dissected cortex was homogenized in cold buffered sucrose with IGEPAL and RNase inhibitor using a Dounce grinder, filtered, spun at 500 g, and resuspended in PBS with BSA. GFP+ nuclei were sorted after DNA dye staining, counted, and processed with Chromium Single Cell 3' v3.1 (10x Genomics), then sequenced on NovaSeq. snRNA-seq
+Correct final label: 1
+
+Metadata for this GSM sample:
+
+{{METADATA}}

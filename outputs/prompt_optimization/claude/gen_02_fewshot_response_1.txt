@@ -1,0 +1,114 @@
+```json
+[
+{"source": 1, "fields": {
+"Study_title": "Alzheimer-associated TREM2 variant promotes neurotoxic microglial states through mTOR overactivation",
+"Overall_summary": "In postmortem AD brains carrying a TREM2 risk variant, we found an expanded inflammatory microglial subset. In a tauopathy mouse line carrying the humanized variant, elevated mTOR signaling in microglia drove cytokine release and synapse loss.",
+"Overall_design": "Droplet-based snRNA-seq of mouse hippocampus from tauopathy mice with or without the humanized TREM2 variant, with or without Torin-1 dosing.",
+"Characteristics": "trem2 genotype: hTREM2-R62H mapt mutation: P301S torin-1 treatment: Torin-1 tissue: hippocampus",
+"GSM_title": "QX-48-TR-207",
+"GSM_source": "hippocampal single nuclei, mouse",
+"Growth_protocol": "",
+"Treatment_protocol": "",
+"Extract_protocol": "Nuclei prepared using a modified published isolation method; libraries built with Chromium Single Cell 3' v3 chemistry (10x Genomics)"
+}},
+{"source": 2, "fields": {
+"Study_title": "Innate DNA sensing and type I interferon signaling erode neuronal resilience programs II",
+"Overall_summary": "Wildtype and Irf3-deficient mice received repeated doses of a STING agonist to drive sustained interferon signaling, and hippocampi were profiled by snRNA-seq. Microglia showed the largest interferon signature; Irf3 loss abolished it and preserved a neuronal activity-dependent gene network.",
+"Overall_design": "Droplet-based snRNA-seq of hippocampus from WT and Irf3 KO mice treated with agonist or vehicle.",
+"Characteristics": "genotype: C57BL/6 treatment: vehicle age: 3m4d Sex: Female",
+"GSM_title": "hippocampal single nuclei STING_22",
+"GSM_source": "hippocampal single nuclei, mouse",
+"Growth_protocol": "",
+"Treatment_protocol": "",
+"Extract_protocol": "Nuclei prepared using a modified published isolation method; Chromium Single Cell 3' Reagent Kits v3.1 (10x Genomics)"
+}},
+{"source": 3, "fields": {
+"Study_title": "Deleting APOE4 from neurons limits tau-driven glial activation and neuronal loss",
+"Overall_summary": "APOE4 is the major genetic risk factor for late-onset Alzheimer's disease. We conditionally excised human APOE4 from neurons in a tauopathy line and found reduced tau spread, gliosis and white matter injury. snRNA-seq showed loss of disease-associated neuronal and glial subclusters.",
+"Overall_design": "snRNA-seq of hippocampi from 9-month-old tauopathy mice carrying floxed APOE4 with or without neuronal Cre, plus floxed APOE3 controls.",
+"Characteristics": "tissue: hippocampus genotype: Tau-fE4/NeuN-Cre",
+"GSM_title": "Tau-fE4_NeuN-Cre412",
+"GSM_source": "hippocampus",
+"Growth_protocol": "Floxed human APOE knock-in mice were bred to a neuron-specific Cre line and then to P301S tau transgenic mice. Cre-negative littermates served as controls. Mixed-sex cohorts on C57BL/6 background.",
+"Treatment_protocol": "",
+"Extract_protocol": "Hippocampi were dounce-homogenized in cold sucrose buffer with detergent and RNase inhibitor, filtered, and nuclei purified on an iodixanol gradient. About 12,000 nuclei were loaded per channel and libraries made with Chromium Next GEM Single Cell 3' v3.1 (10x Genomics). Single-nucleus RNAseq"
+}},
+{"source": 4, "fields": {
+"Study_title": "Single-cell profiling of hippocampal responses to microglial Inpp5d conditional deletion",
+"Overall_summary": "The phosphatase Inpp5d restrains activating receptor signaling in myeloid cells and interacts with inhibitory receptors encoded by AD risk genes. We profiled Inpp5d cKO mice alone and crossed to an amyloid/tau AD model by scRNA-seq, revealing protective and harmful microglial states.",
+"Overall_design": "Cohort A: 4-5 month Inpp5d fl/fl with or without Cx3cr1-CreERT2, collected 8 weeks post tamoxifen. Cohort B: Inpp5d wt/wt, wt/fl or fl/fl on Cx3cr1-CreERT2 and APP/PS1;MAPT background.",
+"Characteristics": "tissue: Hippocampus cell type: mixed brain cells genotype: APPPS1Tau;Inpp5dHet",
+"GSM_title": "APPPS1Tau;Inpp5dHet -5",
+"GSM_source": "Hippocampus",
+"Growth_protocol": "",
+"Treatment_protocol": "",
+"Extract_protocol": "Mice were perfused with cold PBS; hippocampus was enzymatically dissociated with transcription inhibitor, live cells FACS-sorted, and libraries prepared with Chromium Next GEM Single Cell 3' v3.1 on Chromium Connect (10X Genomics), then sequenced on NovaSeq."
+}},
+{"source": 5, "fields": {
+"Study_title": "Cell-type atlas of chronic translational stress signaling in cognitive impairment",
+"Overall_summary": "Sustained integrated stress response signaling contributes to cognitive deficits in developmental and degenerative disorders. Using joint single-cell transcriptome and chromatin profiling of Eif2ak3 gain-of-function mice, a model of intellectual disability, we mapped cell-type-specific stress programs and derived a vulnerability signature applicable to human cognitive disorders.",
+"Overall_design": "10X single-cell multiome (RNA + ATAC) of cortex from WT and Eif2ak3-GOF mice; 12 animals in two batches balanced for sex and genotype.",
+"Characteristics": "tissue: Cerebral Cortex cell type: Cortical Nuclei genotype: Wild Type Sex: Male",
+"GSM_title": "Cortex nuclei, WT, Male, Rep K7, ATAC-seq",
+"GSM_source": "Cerebral Cortex",
+"Growth_protocol": "Mice of both sexes, 9-15 weeks, 12 h light cycle, food and water ad libitum.",
+"Treatment_protocol": "Eif2ak3-GOF mice carry a patient-derived variant causing persistent stress pathway activation.",
+"Extract_protocol": "Nuclei were extracted from frozen cortex by douncing and sucrose cushion centrifugation, permeabilized per 10x Genomics guidance, and processed with the Chromium Next GEM Single Cell Multiome ATAC + Gene Expression kit on Chip J."
+}},
+{"source": 6, "fields": {
+"Study_title": "Transcriptomic cell type census of mouse neocortex and hippocampal formation",
+"Overall_summary": "We profiled over a million cells spanning adult mouse neocortex and hippocampal formation to build a cell type taxonomy, finding hippocampal excitatory types homologous to neocortical subclasses and graded variation along cortical depth and area.",
+"Overall_design": "scRNA-seq with both 10x Genomics and SMART-Seq v4. Cells from cortex and hippocampal formation; ~170 10x libraries plus ~70,000 SMART-Seq cells.",
+"Characteristics": "sample type: VISp",
+"GSM_title": "VISp_L1-L2-3-L4-L5-L6",
+"GSM_source": "VISp",
+"Growth_protocol": "C57BL/6J background mice heterozygous for Cre and reporter transgenes; CreER lines received tamoxifen by gavage in early postnatal life.",
+"Treatment_protocol": "",
+"Extract_protocol": "Coronal slices were cut, regions microdissected, papain-dissociated and FACS-sorted. For SMART-Seq, single cells were sorted into strip-tube lysis buffer; for 10x, sorted cells from the same region were pooled and loaded onto the Chromium controller (v2 chemistry)."
+}},
+{"source": 7, "fields": {
+"Study_title": "Neurovascular and metabolic changes by cell type in early-stage APP/PS1 mice",
+"Overall_summary": "snRNA-seq of hippocampus from presymptomatic APP/PS1 mice showed reduced synaptic gene expression in CA3 and dentate neurons, disrupted endothelial barrier and angiogenic genes, altered astrocytic immune genes and increased lipid synthesis genes in excitatory neurons.",
+"Overall_design": "snRNA-seq of hippocampus from 4-month-old APP/PS1 and wild type mice, with and without microvessel enrichment.",
+"Characteristics": "tissue: Hippocampus genotype: APP/PS1 treatment: Vascular enrichment",
+"GSM_title": "APPPS1.Vsl.2",
+"GSM_source": "Hippocampus",
+"Growth_protocol": "",
+"Treatment_protocol": "",
+"Extract_protocol": "Hippocampi were dissected on ice, snap frozen and stored at -80C. Matched vessel-enriched and unenriched nuclei fractions were loaded on Chromium Next GEM Chip G with Single Cell 3' v3.1 kits (10x Genomics), targeting ~5000 nuclei per sample."
+}},
+{"source": 8, "fields": {
+"Study_title": "Transcriptomic cell type census of mouse neocortex and hippocampal formation",
+"Overall_summary": "We profiled over a million cells spanning adult mouse neocortex and hippocampal formation to build a cell type taxonomy, finding hippocampal excitatory types homologous to neocortical subclasses and graded variation along cortical depth and area.",
+"Overall_design": "scRNA-seq with both 10x Genomics and SMART-Seq v4. Cells from cortex and hippocampal formation; ~170 10x libraries plus ~70,000 SMART-Seq cells.",
+"Characteristics": "sample type: ENT-PERI-ECT",
+"GSM_title": "ENT_PERI_ECT",
+"GSM_source": "ENT-PERI-ECT",
+"Growth_protocol": "C57BL/6J background mice heterozygous for Cre and reporter transgenes; CreER lines received tamoxifen by gavage in early postnatal life.",
+"Treatment_protocol": "",
+"Extract_protocol": "Coronal slices were cut, regions microdissected, papain-dissociated and FACS-sorted. For SMART-Seq, single cells were sorted into strip-tube lysis buffer; for 10x, sorted cells from the same region were pooled and loaded onto the Chromium controller (v2 chemistry)."
+}},
+{"source": 9, "fields": {
+"Study_title": "Cell-type atlas of chronic translational stress signaling in cognitive impairment",
+"Overall_summary": "Sustained integrated stress response signaling contributes to cognitive deficits in developmental and degenerative disorders. Using joint single-cell transcriptome and chromatin profiling of Eif2ak3 gain-of-function mice, a model of intellectual disability, we mapped cell-type-specific stress programs and derived a vulnerability signature applicable to human cognitive disorders.",
+"Overall_design": "10X single-cell multiome (RNA + ATAC) of cortex from WT and Eif2ak3-GOF mice; 12 animals in two batches balanced for sex and genotype.",
+"Characteristics": "tissue: Cerebral Cortex cell type: Cortical Nuclei genotype: Wild Type Sex: Female",
+"GSM_title": "Cortex nuclei, WT, Female, Rep P14, ATAC-seq",
+"GSM_source": "Cerebral Cortex",
+"Growth_protocol": "Mice of both sexes, 9-15 weeks, 12 h light cycle, food and water ad libitum.",
+"Treatment_protocol": "Eif2ak3-GOF mice carry a patient-derived variant causing persistent stress pathway activation.",
+"Extract_protocol": "Nuclei were extracted from frozen cortex by douncing and sucrose cushion centrifugation, permeabilized per 10x Genomics guidance, and processed with the Chromium Next GEM Single Cell Multiome ATAC + Gene Expression kit on Chip J."
+}},
+{"source": 10, "fields": {
+"Study_title": "Transcriptomic cell type census of mouse neocortex and hippocampal formation",
+"Overall_summary": "We profiled over a million cells spanning adult mouse neocortex and hippocampal formation to build a cell type taxonomy, finding hippocampal excitatory types homologous to neocortical subclasses and graded variation along cortical depth and area.",
+"Overall_design": "scRNA-seq with both 10x Genomics and SMART-Seq v4. Cells from cortex and hippocampal formation; ~170 10x libraries plus ~70,000 SMART-Seq cells.",
+"Characteristics": "sample type: HIP",
+"GSM_title": "HIP_Ventral",
+"GSM_source": "HIP",
+"Growth_protocol": "C57BL/6J background mice heterozygous for Cre and reporter transgenes; CreER lines received tamoxifen by gavage in early postnatal life.",
+"Treatment_protocol": "",
+"Extract_protocol": "Coronal slices were cut, regions microdissected, papain-dissociated and FACS-sorted. For SMART-Seq, single cells were sorted into strip-tube lysis buffer; for 10x, sorted cells from the same region were pooled and loaded onto the Chromium controller (v2 chemistry)."
+}}
+]
+```

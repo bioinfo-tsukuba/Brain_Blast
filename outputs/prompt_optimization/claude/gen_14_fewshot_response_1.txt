@@ -1,0 +1,70 @@
+```json
+[
+{"source": 1, "fields": {
+"Study_title": "Cell-type-resolved chromatin and transcript changes in a translational stress mouse model",
+"Overall_summary": "Chronic eIF2 signaling defects impair learning, but which brain cells respond is unclear. Using paired single-nucleus chromatin and expression profiling, we characterized cortex from Eif2b4-V312M knock-in mice, a model of a rare developmental disorder with constant ISR engagement.",
+"Overall_design": "10x single-nucleus multiome (gene expression + ATAC) of cortex from wild-type and Eif2b4-V312M animals; 12 mice, 6 per genotype, sexes balanced, two processing runs.",
+"Characteristics": "tissue: Cerebral Cortex cell type: Cortical Nuclei genotype: Wild Type Sex: Female",
+"GSM_title": "Ctx nuclei, WT, F, replicate K07, ATAC-seq",
+"GSM_source": "Cerebral Cortex",
+"Growth_protocol": "Animals kept on a 12 h light cycle with free access to chow and water; 9-14 weeks old at harvest.",
+"Treatment_protocol": "Eif2b4-V312M knock-in mice carry a patient-derived substitution causing sustained ISR signaling.",
+"Extract_protocol": "Frozen cortex (~8 mg) was dounced in sucrose lysis buffer with RNase inhibitor, filtered at 40 µm and pelleted through a sucrose cushion. Nuclei were permeabilized per 10x guidelines, then transposed, barcoded and libraries built with the Chromium Single Cell Multiome ATAC + Gene Expression kit, targeting ~9,000 nuclei per channel; sequenced on NovaSeq 6000."
+}},
+{"source": 2, "fields": {
+"Study_title": "Single-nucleus multi-omic atlas of stress-pathway dysregulation in mouse cortex",
+"Overall_summary": "Sustained phospho-eIF2α signaling is linked to memory deficits. We combined nuclear RNA and open-chromatin readouts to map how cortical cell classes respond in Ppp1r15a-gain mice, a model of a congenital intellectual disability syndrome.",
+"Overall_design": "Chromium (10x) multiome of cortex from wild-type and Ppp1r15a-mutant mice, 16 animals total, 8 per genotype, split across two batches by sex.",
+"Characteristics": "tissue: Cerebral Cortex cell type: Cortical Nuclei genotype: Wild Type Sex: Female",
+"GSM_title": "Cortex nuclei - WT - female - rep P14 - ATAC-seq",
+"GSM_source": "Cerebral Cortex",
+"Growth_protocol": "Group-housed under reversed 12/12 light schedule with ad libitum food; males and females aged 11-15 weeks.",
+"Treatment_protocol": "Mutant mice bear a human-derived variant in Ppp1r15a resulting in chronic ISR activity.",
+"Extract_protocol": "Nuclei were released from snap-frozen cortical pieces by douncing in Triton-containing sucrose buffer, cleared on a 1.8 M sucrose cushion, briefly permeabilized with digitonin/NP-40, and processed with the 10x Chromium Next GEM Single Cell Multiome ATAC + Gene Expression workflow (~10,000 nuclei per lane). Libraries were run on NovaSeq X."
+}},
+{"source": 3, "fields": {
+"Study_title": "Integrated chromatin and RNA profiling of a chronic stress-response mouse line",
+"Overall_summary": "Persistent integrated stress response signaling contributes to cognitive impairment. We generated a joint single-nucleus atlas of mouse cortex in an Eif2s1 regulatory-variant line modeling a neurodevelopmental disorder, revealing divergent cell-type programs.",
+"Overall_design": "Joint snRNA-seq/snATAC-seq (10x multiome) of cortex from WT and Eif2s1-variant mice; 10 animals, 5 per genotype, mixed sex, processed in two groups.",
+"Characteristics": "tissue: Cerebral Cortex cell type: Cortical Nuclei genotype: Wild Type Sex: Female",
+"GSM_title": "Cortical nuclei, WT, Female, Rep G3, ATAC-seq",
+"GSM_source": "Cerebral Cortex",
+"Growth_protocol": "Standard 12 h light/dark housing, chow and water freely available; adults 12-17 weeks.",
+"Treatment_protocol": "Variant mice carry a patient-like Eif2s1 change producing constant ISR activation.",
+"Extract_protocol": "About 6 mg frozen cortex was homogenized in sucrose/Tris extraction buffer, filtered (70 µm) and spun through dense sucrose. After a 2-minute mild detergent permeabilization, nuclei were transposed and barcoded using the 10x Genomics Single Cell Multiome ATAC + Gene Expression protocol on Chip J; libraries sequenced on Illumina."
+}},
+{"source": 4, "fields": {
+"Study_title": "Transcriptomic cell classes across mouse neocortex and hippocampus",
+"Overall_summary": "We sampled roughly one million cells from adult mouse neocortical areas and hippocampal formation to build a hierarchical cell-type taxonomy, finding shared excitatory subclasses between the two structures and graded variation along cortical depth.",
+"Overall_design": "Single-cell RNA-seq with both 10x Genomics Chromium and Smart-seq v4 platforms on cells from cortex and hippocampal formation; about 160 10x libraries plus ~70,000 plate-based cells.",
+"Characteristics": "sample type: VISp",
+"GSM_title": "VISp_L1-L2-3-L4-L5-L6",
+"GSM_source": "VISp",
+"Growth_protocol": "Mice on a C57BL/6J background were housed up to four per cage on a 14/10 h light cycle with ad libitum food. Experimental animals were heterozygous for Cre driver and reporter alleles; CreER lines received oral tamoxifen in juvenile stages.",
+"Treatment_protocol": "",
+"Extract_protocol": "Brains were sliced coronally on a vibratome, regions of interest microdissected and dissociated with papain, then triturated, filtered and FACS-sorted. For Smart-seq v4, single cells were sorted into strip-tube lysis buffer and amplified full-length before Nextera XT library prep. For 10x, ~30,000 sorted cells per region were pooled and loaded on the Chromium controller using Single Cell 3' v2 reagents."
+}},
+{"source": 5, "fields": {
+"Study_title": "Cell-specific ISR signatures in a cognitive-impairment mouse model by single-nucleus multiomics",
+"Overall_summary": "Ongoing stress-response signaling is implicated in intellectual disability. We profiled paired chromatin accessibility and gene expression in cortex of Eif2ak3-gain mice and identified a vulnerability signature distinguishing inhibitory from excitatory neurons.",
+"Overall_design": "10X Genomics multiome (scRNA + scATAC) on cortex from wild-type and Eif2ak3-gain mice; 14 samples split evenly by genotype and sex over two batches.",
+"Characteristics": "tissue: Cerebral Cortex cell type: Cortical Nuclei genotype: Wild Type Sex: Female",
+"GSM_title": "Cortical nuclei, WT, Female, Replicate H5, ATAC-seq",
+"GSM_source": "Cerebral Cortex",
+"Growth_protocol": "Mice maintained on a 12:12 photoperiod with unrestricted food and water; tissue collected at 10-13 weeks.",
+"Treatment_protocol": "Eif2ak3-gain mice harbor a patient-derived activating allele that keeps the ISR switched on.",
+"Extract_protocol": "Cortical nuclei were extracted from frozen tissue by dounce homogenization in sucrose buffer, purified through a sucrose cushion, permeabilized briefly with digitonin, and loaded for the 10x Chromium Multiome ATAC + Gene Expression assay (~8,000 nuclei targeted). Libraries were sequenced on NovaSeq."
+}},
+{"source": 6, "fields": {
+"Study_title": "Joint chromatin-transcriptome mapping of stress signaling in mouse cortex",
+"Overall_summary": "Chronic activation of the integrated stress response accompanies cognitive dysfunction in developmental disease. Using a Gadd34-variant mouse line modeling intellectual disability, we resolved cell-type-specific transcriptional and epigenomic responses in cortex.",
+"Overall_design": "Single-nucleus multiome sequencing (10X; RNA and ATAC) of cortex from WT and Gadd34-variant mice, n = 12, balanced for genotype and sex, two batches.",
+"Characteristics": "tissue: Cerebral Cortex cell type: Cortical Nuclei genotype: Wild Type Sex: Male",
+"GSM_title": "Cortical nuclei, WT, Male, Rep D9, ATAC-seq",
+"GSM_source": "Cerebral Cortex",
+"Growth_protocol": "Housed with a 12 h light cycle and ad libitum diet; both sexes used at 13-16 weeks of age.",
+"Treatment_protocol": "Gadd34-variant mice carry a human disease-associated mutation causing persistent ISR engagement.",
+"Extract_protocol": "Frozen cortex was dounced in nuclei buffer with RNase inhibitor, strained and centrifuged over 1.8 M sucrose. Nuclei were gently permeabilized following the 10x protocol, then transposed, partitioned and barcoded with the Chromium Next GEM Single Cell Multiome ATAC + Gene Expression kit; sequencing on NovaSeq X."
+}}
+]
+```

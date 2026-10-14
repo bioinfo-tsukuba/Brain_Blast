@@ -1,0 +1,91 @@
+You are writing SYNTHETIC few-shot examples for a classification prompt executed by another model.
+
+Each source record below is a real GEO sample (GSM) metadata record that the classifier got wrong.
+For EACH source record write ONE synthetic, analogous, SHORT metadata record that:
+- keeps the same ground-truth label (given; do not change it) and the same classification-relevant
+  evidence pattern: the same assay cues, the same anatomy cues, the same genotype/condition cues, the
+  same ambiguity, and the same split between sample-level and study-level fields (if a cue is only
+  in the study description, or only in one field, keep it there; if a field is empty, leave it empty);
+- has the same difficulty: do NOT add cues that are absent from the source to make the answer easier,
+  and do NOT remove the misleading cues that made it hard;
+- changes every incidental detail: rephrase all text in your own words, invent different sample
+  names, study topic details, labs, numbers, ages and replicate IDs; never copy phrases of more than
+  a few words from the source;
+- contains no GSE/GSM/SRA/accession identifiers, no URLs, no author names;
+- is short: about 600-1200 characters in total over all fields.
+
+Fields (all must be present as strings, possibly empty): Study_title, Overall_summary, Overall_design, Characteristics, GSM_title, GSM_source, Growth_protocol, Treatment_protocol, Extract_protocol
+
+Respond with ONLY a JSON array, one object per source in the same order, each of the form
+{"source": <source number>, "fields": {<field>: <string>, ...}}
+
+## Task definition
+Label = 1 only if THIS GSM sample (a) was profiled by 10x Genomics single-cell or single-nucleus RNA-seq, (b) comes from hippocampus or cortex (or a subregion), and (c) is itself WT/control or an Alzheimer-disease-related model. Sample-level metadata takes priority over the study description.
+
+## Source records (training split)
+
+### Source 1 (ground-truth label 0; classifier wrongly gave label 1)
+Study_title: Developmental dynamics of the cortical cellular and molecular landscapes in autism spectrum disorder models
+Overall_summary: Recent research has identified over 100 causal genes in autism spectrum disorder (ASD), raising the question of how mutations in genes with diverse functions result in similar clinical presentations. Here, we profiled 251 samples from eleven monogenic ASD mouse models using single-nucleus multi-omic sequencing across three developmental stages, both sexes, and two brain regions. We discovered that, despite wide genetic heterogeneity, ASD-linked mutations converged on perturbations of the radial glial cell lineage. This converging alteration primarily reflects a transient developmental delay rather than a lasting lineage misspecification and resolves by postnatal stages. Molecularly, the largest transcriptional differences emerged in neurons at early postnatal stages. These changes included downregulation of synaptic and ion channel-related genes, consistent with homeostatic adaptation or delayed maturation. Network analysis indicated that molecular convergence is strong across models within each developmental stage, suggesting that diverse ASD mutations impinge on common, stage-specific processes. Convergence becomes less pronounced by postnatal day 14, highlighting the dynamic nature of ASD-associated changes. Cross-genotype heterogeneity is superimposed on stage-specific effects. Electrophysiology corroborated this pattern: mutants generally showed altered neuronal excitability and synaptic properties with model-specific nuances. Our study also highlighted sex-specific gene expression alterations, with females often displaying larger effect sizes than males. Altogether, our findings provide a comprehensive view of the developmental cellular and molecular dynamics across ASD models.
+Overall_design: Simultaneous profiling of gene expression and chromating accessibility using a single-nuclei multi-omics approach with combined mutliplexing. Single-nuclei RNA- and single-nuclei ATAC-seq profiles of the cortex of 11 mouse lines, in both sexes, and across three time points of corticogenesis: E14.5, P4 and P14. Additionally, profiling of the cerebellum of male P4 mice of all 11 mouse lines was performed. Overall, 251 samples were profiled.
+Characteristics: tissue: Forebrain cell type: mixed genotype: mixed treatment: mixed samples (multiplex) batch: sSL0234
+GSM_title: ATAC counts of multiplex sSL0234 containing tissue & timepoint(s) Forebrain; e14.5
+GSM_source: Forebrain
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Single nuclei were extracted using the 10X Genomics nuclei isolation kit (Chromium Nuclei Isolation Kit CG000505, Rev A). Samples were pooled after barcoding with cholesterol-modified oligos (CMOs) and a CMO Co-Anchor. Afterwards, single nuclei of pooled samples were encapsulated in Gel-Beads-in emulsions (GEMs) on a 10X Chromium Controller using Chromium Next GEM Chip J Single Cell kit (PN-1000230), Chromium Next GEM Single Cell Multiome GEM Kit A (PN-1000232), Chromium Next GEM Single Cell Multiome Gel Bead Kit A (PN-1000231) as instructed by the manufacturer. The library was prepared according to the 10X protocol using Chromium Next GEM Single Cell Multiome ATAC + Gene Expression, CG000338 Rev F. The hasthag oligo (HTO) libraries were prepared alongside cDNA amplification. Here, an ADT additive primer was added to the reaction. During cDNA cleanup, supernatant was saved to purify Hash-DNA. HTO libraries were generated using unique combinations of i5 and i7 indices.
+
+### Source 2 (ground-truth label 1; classifier wrongly gave label 0)
+Study_title: Cyclic GMP-AMP synthase and interferon activation diminish MEF2C-mediated cognitive resilience III
+Overall_summary: To induce chronic IFN-I activation, we injected wildtype and Ifnar1–/– mice with five treatments of DMXAA, a STING agonist, followed by snRNA-seq analysis of hippocampal tissues. In wildtype mice, we showed that microglia had the strongest IFN response to STING activation of all cell types. Ablation of interferon alpha and beta receptor 1 (IFNAR1) abolished microglial IFN-I response and suppression of neuronal MEF2C transcriptional network
+Overall_design: Droplet-based single nuclear RNA sequencing of mouse hippocampus of WT and Ifnar1 KO mice with or without DMXAA treatment.
+Characteristics: genotype: C57BL/6 treatment: vehicle age: 2m23d Sex: Male
+GSM_title: single nuclei from mouse hippocampus DMXAA_11
+GSM_source: single nuclei from mouse hippocampus
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Nuclei isolation adapted from Grubman et al. 2019 Chromium Single Cell 3' Reagent Kits v3.1 (10x Genomics)
+
+### Source 3 (ground-truth label 1; classifier wrongly gave label 0)
+Study_title: Cyclic GMP-AMP synthase and interferon activation diminish MEF2C-mediated cognitive resilience III
+Overall_summary: To induce chronic IFN-I activation, we injected wildtype and Ifnar1–/– mice with five treatments of DMXAA, a STING agonist, followed by snRNA-seq analysis of hippocampal tissues. In wildtype mice, we showed that microglia had the strongest IFN response to STING activation of all cell types. Ablation of interferon alpha and beta receptor 1 (IFNAR1) abolished microglial IFN-I response and suppression of neuronal MEF2C transcriptional network
+Overall_design: Droplet-based single nuclear RNA sequencing of mouse hippocampus of WT and Ifnar1 KO mice with or without DMXAA treatment.
+Characteristics: genotype: C57BL/6 treatment: vehicle age: 2m23d Sex: Male
+GSM_title: single nuclei from mouse hippocampus DMXAA_12
+GSM_source: single nuclei from mouse hippocampus
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Nuclei isolation adapted from Grubman et al. 2019 Chromium Single Cell 3' Reagent Kits v3.1 (10x Genomics)
+
+### Source 4 (ground-truth label 1; classifier wrongly gave label 0)
+Study_title: Cyclic GMP-AMP synthase and interferon activation diminish MEF2C-mediated cognitive resilience III
+Overall_summary: To induce chronic IFN-I activation, we injected wildtype and Ifnar1–/– mice with five treatments of DMXAA, a STING agonist, followed by snRNA-seq analysis of hippocampal tissues. In wildtype mice, we showed that microglia had the strongest IFN response to STING activation of all cell types. Ablation of interferon alpha and beta receptor 1 (IFNAR1) abolished microglial IFN-I response and suppression of neuronal MEF2C transcriptional network
+Overall_design: Droplet-based single nuclear RNA sequencing of mouse hippocampus of WT and Ifnar1 KO mice with or without DMXAA treatment.
+Characteristics: genotype: C57BL/6 treatment: vehicle age: 2m23d Sex: Male
+GSM_title: single nuclei from mouse hippocampus DMXAA_20
+GSM_source: single nuclei from mouse hippocampus
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Nuclei isolation adapted from Grubman et al. 2019 Chromium Single Cell 3' Reagent Kits v3.1 (10x Genomics)
+
+### Source 5 (ground-truth label 1; classifier wrongly gave label 0)
+Study_title: Cyclic GMP-AMP synthase and interferon activation diminish MEF2C-mediated cognitive resilience III
+Overall_summary: To induce chronic IFN-I activation, we injected wildtype and Ifnar1–/– mice with five treatments of DMXAA, a STING agonist, followed by snRNA-seq analysis of hippocampal tissues. In wildtype mice, we showed that microglia had the strongest IFN response to STING activation of all cell types. Ablation of interferon alpha and beta receptor 1 (IFNAR1) abolished microglial IFN-I response and suppression of neuronal MEF2C transcriptional network
+Overall_design: Droplet-based single nuclear RNA sequencing of mouse hippocampus of WT and Ifnar1 KO mice with or without DMXAA treatment.
+Characteristics: genotype: C57BL/6 treatment: vehicle age: 2m23d Sex: Male
+GSM_title: single nuclei from mouse hippocampus DMXAA_13
+GSM_source: single nuclei from mouse hippocampus
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Nuclei isolation adapted from Grubman et al. 2019 Chromium Single Cell 3' Reagent Kits v3.1 (10x Genomics)
+
+### Source 6 (ground-truth label 0; classifier wrongly gave label 1)
+Study_title: Analysis of changes in inter-cellular communications during Alzheimer's Disease pathogenesis reveals conserved changes in glutamatergic transmission in mice and humans
+Overall_summary: Analysis of system-wide cellular communication changes in Alzheimer’s disease (AD) has recently been enabled by single nucleus RNA sequencing (snRNA-seq) and new computational methods. Here, we combined these to analyze data from postmortem human tissue from the entorhinal cortex of people with AD and compared our findings to those from multiomic data from the 5xFAD amyloidogenic mouse model at two different time points. Using the cellular communication inference tool CellChat we found that disease-related changes were largely related to neuronal excitability as well as synaptic communication, with specific signaling pathways including BMP, EGF, and EPHA, and relatively poor conservation of glial-related changes during disease. Further analysis using the neuron-specific NeuronChat revealed changes relating to metabotropic glutamate receptors as well as neuronal adhesion molecules including neurexins and neuroligins. Our results that cellular processes relating to excitotoxicity are the best conserved between 5xFAD mice and AD suggest that excitotoxicity is the main common feature between pathogenesis in 5xFAD mice and people with AD.
+Overall_design: Multiome-seq: the entorhinal cortex region was extracted from the brains of WT and 5xFAD mice at 2 months and 8 months of age. Single nuclei were isolated and snRNA-seq and snATAC-seq libraries were prepared using the 10x Multiome kit
+Characteristics: tissue: entorhinal cortex genotype: WT, C57BL/6J
+GSM_title: Multiome, WT mice, ENT, 2 months, ATAC
+GSM_source: entorhinal cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: From 5xFAD or wild-type mice, both on the C57BL/6 background, from 2 months or 8 months of age, animals were anesthetized under isoflurane induction and underwent cardiac perfusion with cold 1xPBS to remove blood from the brain. Brain tissue was immediately extracted, and the entorhinal cortex was freshly dissected out of each sample. Single-nucleus ATAC-seq and RNA-seq were conducted using the 10x Multiome kit. To isolate the nuclei, tissue was homogenized using Lysis Buffer and manually disrupted using pestles, followed by a 4-minute incubation period. Samples were centrifuged at 500g for 5 minutes at 4°C, and the supernatant was discarded. Subsequently, 1 ml of Nuclei Wash and Resuspension buffer (NWR) was added and incubated for 5 minutes. The pellet was carefully resuspended using a P1000 pipette and centrifuged again at 500g for 5 minutes at 4°C. This wash-resuspension-centrifugation process was repeated twice more. After the third centrifugation, the supernatant was discarded, and 200μL of NWR buffer + 20μL 7AAD (1:100) was added and passed through a 40μm filter directly into a tube used for flow cytometry sorting. Cells were sorted at the UC Irvine Institute for Immunology Flow Cytometry Facility to remove debris and distinguish viable nuclei. Following sorting, the samples underwent a permeabilization process, which began with centrifugation at 500g for 5 minutes at 4°C. Subsequently, 100μL of 0.1X Lysis buffer was added, followed by resuspension and a 2-minute incubation. Next, 1mL of Washing Buffer was added, and the sample was centrifuged again for 5 minutes under the same conditions. Then, 500μL of Diluted Nuclei Buffer was added and carefully mixed with a pipette. Finally, the resulting sample was spun down and submitted to the UC Irvine’s Genomics Research and Technology Hub for further processing.

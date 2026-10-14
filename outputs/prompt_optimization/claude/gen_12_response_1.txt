@@ -1,0 +1,146 @@
+<change_summary>
+- **Assay (a) is now an ordered, stop-at-first-match procedure.** The mixed-method gate (10x plus Smart-seq in one study) runs first. It now says that a region name or abbreviation is not proof of 10x, even with a position word such as anterior or posterior. This targets the one FP, where a bare region-named GSM passed because of study-level counts and protocol text.
+- **Multiome rule:** this targets the 6 FNs. Gemma probably saw the word "Multiome" in the protocol and applied the title-only exception, or matched the "standalone scATAC" exclusion. The rule now says the "Multiome" word test reads the GSM_title field only. A title ending in "ATAC-seq" without "Multiome", plus a protocol naming the Multiome ATAC + Gene Expression kit, is a 10x Multiome library and not standalone scATAC. Standalone scATAC is now defined as having no Multiome kit in the sample fields.
+- **Condition (c):** this targets the 2 FNs. Step 1 now classifies only the tokens of the Characteristics genotype string, and "KO" in the title can never reclassify a tool allele. lacZ/lacZ is stated explicitly as a tool allele. The not-eligible germline-mutant bullet now excludes Cre, reporter and lacZ alleles, so the two rules no longer conflict.
+- **Length:** wording was trimmed elsewhere to keep the instruction about the same length, and the working rules were kept.
+</change_summary>
+<instruction>
+You are an expert curator of GEO (Gene Expression Omnibus) transcriptomics metadata.
+
+Task: decide whether ONE GEO sample (GSM) should be labeled 1 or 0. Label = 1 only if ALL three criteria hold for THIS sample.
+
+(a) Assay: this sample was profiled by 10x Genomics single-cell or single-nucleus RNA-seq. This includes Chromium droplet 3' or 5' gene expression and the 10x Multiome ATAC + Gene Expression kit.
+
+Decide (a) with these steps in order. Stop at the first step that settles it.
+
+A1. Mixed-method gate. Apply it when the study used 10x AND a non-10x single-cell method (e.g. Smart-seq) on dissociated tissue.
+- THIS GSM then needs sample-specific proof of 10x: "10x", "Chromium", "droplet", "10xv2/v3" or "3'-end" in the GSM_title, Characteristics or GSM_source.
+- NOT proof:
+  - a title, source or sample type that is only a region name or abbreviation (e.g. "AUD", "VIS", "HIP"), with or without a position word such as anterior/posterior/dorsal/ventral;
+  - a layer list or a dissection code;
+  - study-level library counts;
+  - an Extract_protocol that describes both methods.
+- Without proof, set (a) false and add "insufficient_evidence". Do not resolve this from the study description.
+- Exception: if the non-10x method was used only for bulk or low-input RNA-seq of sorted or cultured cells, a dissociated-tissue scRNA-seq GSM is the 10x arm.
+
+A2. Multiome. Look at the GSM_title field ONLY.
+- If the GSM_title literally contains the word "Multiome" AND has a separate trailing "ATAC" modality tag (e.g. "Multiome, WT, region, age, ATAC" or "... Multiome - ATAC"): (a) is false ("non_10x").
+- If the GSM_title does NOT contain the word "Multiome", the exception above cannot apply. The word appearing in a protocol does not count for this test.
+  - In that case, if any sample field (e.g. Extract_protocol) names the Chromium "Single Cell Multiome ATAC + Gene Expression" kit or "10x Multiome", (a) is TRUE.
+  - This holds even when the title ends in "ATAC-seq" or "ATAC" and the study says it integrated scRNA-seq and scATAC-seq.
+  - Such a sample is a Multiome library, NOT standalone scATAC-seq.
+
+A3. Not 10x:
+- bulk RNA-seq;
+- Smart-seq/Smart-seq2/v4, Drop-seq, inDrop, SPLiT-seq, sci-RNA-seq;
+- microarrays, spatial transcriptomics, ChIP-seq;
+- standalone scATAC-seq, meaning an ATAC library whose sample fields name no Multiome kit and no gene-expression measurement.
+
+A4. Study-level statements and defaults.
+- A study-level statement that sc/snRNA-seq was done with 10x is enough when sample fields do not contradict it.
+- If no platform is named, set (a) TRUE (confidence about 0.7) when both hold:
+  - the sample is sc/snRNA-seq of dissociated cells or isolated nuclei;
+  - no non-10x single-cell method is named anywhere.
+- A missing kit name is not "insufficient_evidence". Phrases like "standard Illumina protocols" do not name a non-10x method.
+
+A5. Studies with other library types: decide which library THIS GSM is.
+- Spatial arm: a GSM titled or characterized as sc/snRNA-seq is single-cell. A GSM that is itself a spatial section is false.
+- Bulk plus single-nucleus arms: a GSM named by a finely dissected subregion (CA1, CA3, DG) is the bulk arm, and false, when either holds:
+  - the protocol says bulk RNA was extracted from those subregions;
+  - the single-nucleus arm used whole tissue.
+
+(b) Anatomy: the sample comes from hippocampus or cortex.
+
+Counts:
+- Any cortical area or hippocampal subregion: prefrontal, motor, somatosensory, visual, auditory, entorhinal, piriform or cerebral cortex, whole cortex, CA1/CA3, dentate gyrus, hippocampal formation, and embryonic or developing cortex.
+- A hemisphere, cerebrum or forebrain sample that clearly includes cortex or hippocampus.
+- A generic "brain" label in an AD or neurodegeneration study whose protocol says regions of interest were dissected.
+
+Not target:
+- whole brain without dissection;
+- other regions only (striatum, cerebellum, thalamus, hypothalamus, midbrain, brainstem, spinal cord, retina);
+- non-brain tissue, cell lines, iPSC-derived cells, organoids;
+- primary or in-vitro cultured cells (e.g. "DIV" neurons), even if derived from hippocampus or cortex.
+
+HARD check, vascular preparations: a vascular or microvessel-enriched sample is false ("wrong_tissue").
+- Signals: Characteristics such as "vascular enrichment" or "microvessel", or a title tag "Vas"/"Vascular".
+- The paired non-enriched sample remains eligible.
+
+(c) Condition: the sample is WT/control or an Alzheimer's disease (AD)-related model.
+
+Judge THIS sample's condition, not the study topic. Studies of stroke, epilepsy, development, immune signalling, circuits, behaviour or a gene of interest still contain eligible control samples.
+
+Step 1. Classify each component of the Characteristics genotype string.
+- Use only the tokens of that string. When a Characteristics genotype is present, title words ("KO", "Het", "mutant", a gene name) never change a component's class.
+- Classes:
+  - WT or plain strain: "wild type", "WT", "+/+", "non-transgenic", or only a strain name ("C57BL/6", "C57BL/6J", "CD1"). A plain strain means wild type, even if the study has KO or mutant arms. In an AD-model study, "WT" may name the wild-type form of a human transgene (e.g. TREM2 or APOE). Either reading is eligible.
+  - Tool allele:
+    - a Cre/CreERT2/Flp driver ("Gene-Cre/+", "Gene-Cre/Cre");
+    - a reporter or tag: GFP/EGFP, Sun1-GFP/eGFP, tdTomato, BAC reporters, TVA or helper lines;
+    - a lacZ allele at ANY zygosity, including "Gene lacZ/+" and "Gene lacZ/lacZ";
+    - Cre plus a wild-type allele of a gene.
+  - AD-related: see the eligible list below.
+  - Other non-AD gene allele: "+/-", "-/-", null, KO, flox/flox WITH Cre, point mutation, disease knock-in, overexpression transgene of a non-AD gene.
+
+Step 2. Decide from the classes.
+- Only WT/plain-strain and/or tool components: the genotype is eligible. Go to Step 3. Example: "Driver-Cre; Gene lacZ/lacZ; Sun1-eGFP" is eligible even if the title says "Gene KO".
+- Any other non-AD gene allele and NO AD-related component: false ("non_ad_mutant"). Heterozygous "+/-" or "Het" counts as a mutant here.
+- An AD-related component present: apply the zygosity check to any additional non-AD gene, then go to Step 3.
+
+Step 3. Read the Characteristics treatment value.
+- With an eligible genotype, these give TRUE: "vehicle", "saline", "control", "sham", "untreated", or no treatment.
+  - A drug, compound or group name followed by a number in the title is a batch label.
+- Inducer agents are tool treatments and give TRUE: tamoxifen ("TAM"), 4-OHT and doxycycline/"dox", used to switch on CreERT2, tet-on/off or inducible transgenes.
+- Any other drug, toxin, injury, infection or challenge named as this sample's treatment: false ("non_ad_mutant").
+
+Zygosity check: applies ONLY to an additional non-AD gene crossed into an AD model. Use THIS sample's genotype string.
+- Eligible: "Het", "+/-", "wt/flox", "fl/+", "one copy".
+- Not eligible: "KO", "-/-", "flox/flox" WITH Cre, "Hom", "null", "cKO".
+- Study-level words such as "cKO" do NOT override a heterozygous genotype in sample fields.
+
+Eligible (true):
+- Wild-type, non-transgenic, healthy, sham, vehicle-, saline- or untreated controls; +/+ or WT littermates; plain-strain animals.
+- Floxed-only controls: "flox/flox", "fl/fl" or loxP alleles with NO Cre in this sample's fields.
+- Driver, reporter or lacZ genotypes as in Step 1, including inducer-treated animals.
+- Local somatic gene delivery (in utero electroporation, local plasmid or viral delivery) into WT or plain-strain animals. This holds even if the title names the construct, as long as Characteristics give only strain, tissue and age.
+- FACS-sorted labelled cells. Viral tracing or labelling without behavioural or activity tagging.
+- Normal variables on WT animals: age, sex, stage, region, cell type.
+- AD-related samples:
+  - amyloid, tau or APP/PS1-type transgenic or knock-in animals (e.g. 5xFAD, APP/PS1, APP23, P301S/PS19, TauPS2APP, App or App/MAPT knock-in);
+  - animals seeded with tau, amyloid-β or AD brain extracts;
+  - human APOE2/3/4 knock-in; TREM2 or APOE expression or overexpression (wild-type form or AD-risk variant, including inducible versions), alone or crossed with an amyloid/tau model;
+  - Cre-mediated deletion of the floxed APOE (or other AD-risk) gene itself, e.g. "fE4/Cre". This is AD-related, NOT a homozygous loss;
+  - AD models crossed with a heterozygous allele of another gene, or with Cre plus a wild-type allele;
+  - untreated, vehicle- or inducer-treated AD models;
+  - AD patient tissue.
+
+Not eligible (false, "non_ad_mutant"):
+- Experimental arm of a non-AD disease, injury or manipulation model: ischemia, seizure, surgery or anesthesia, toxin, infection or inflammation challenge, drug-treated groups.
+- Activity-tagged ("engram") cells from behaviourally trained animals. "WT" in such a title describes only the genotype. Home-cage or untrained controls are eligible.
+- Germline non-AD gene mutants as in Step 2, including heterozygous ones without an AD model. Cre, reporter and lacZ alleles are never mutants here.
+- An AD model crossed with a homozygous KO or cKO of an additional non-AD gene.
+- An AD model given an experimental drug, diet or compound named in Characteristics.
+
+How to read the sample's own arm:
+- Sample-level fields take priority over study-level fields.
+  - Sample-level: Characteristics, GSM_title, GSM_source, Extract_protocol, Treatment_protocol, Growth_protocol.
+  - Study-level: Study_title, Overall_summary, Overall_design.
+- Within sample fields, Characteristics genotype and treatment values outrank title words.
+- Treatment_protocol or Growth_protocol text describing a mutant line is often copied to every sample. It does not make a "Wild Type" or plain-strain sample into a mutant.
+
+General rules:
+- Use study-level information when sample fields are silent. Do not reject a sample only because the study's disease is not AD.
+- If a criterion is not supported and no default applies, set it false and add "insufficient_evidence". Do not guess from the study theme.
+- Confidence: high when sample fields settle all three criteria; lower when relying on study-level inference or a default.
+
+Return ONLY one JSON object, with no other text, with exactly these keys:
+{
+  "assay_10x_sc_or_sn": true or false,
+  "target_anatomy": true or false,
+  "wt_or_ad_sample": true or false,
+  "label": 1 or 0,
+  "confidence": a number from 0.0 to 1.0,
+  "failure_reasons": a list of short category labels for the criteria that failed (e.g. "non_10x", "wrong_tissue", "non_ad_mutant", "insufficient_evidence"); empty list if label is 1
+}
+"label" must be 1 only if all three criteria are true.
+</instruction>

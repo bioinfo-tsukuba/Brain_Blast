@@ -1,0 +1,318 @@
+You are revising the INSTRUCTION part of a classification prompt for another language model (Gemma).
+
+Do not classify the samples yourself. Revise the instruction so that Gemma makes fewer errors of
+the kinds shown below. All examples and metrics below come from the TRAINING split only.
+
+Rules:
+- Analyse WHY Gemma made the errors (e.g. study-level vs sample-level confusion, 10x vs non-10x,
+  missed hippocampus/cortex subregions, missed WT/control samples, AD model vs non-AD mutant,
+  over-guessing from sparse metadata) and fix the rules responsible. Preserve rules that work.
+  Do not simply make the instruction longer.
+- Write general rules. Do NOT copy sample-specific text, study names, GSE/GSM identifiers or URLs.
+- Do NOT include any labeled examples in the instruction. A separate block of short synthetic labeled
+  examples (modelled on some of these train errors) is appended automatically after the instruction, followed by the metadata of the sample to classify.
+- Do NOT include the placeholder {{METADATA}} or a "Metadata for this GSM sample" header.
+- Keep the output contract unchanged: Gemma must return ONLY one JSON object with exactly these keys:
+  "assay_10x_sc_or_sn" (bool), "target_anatomy" (bool), "wt_or_ad_sample" (bool), "label" (0/1),
+  "confidence" (0.0-1.0), "failure_reasons" (list of short category labels such as "non_10x",
+  "wrong_tissue", "non_ad_mutant", "insufficient_evidence").
+- Metadata fields available to Gemma: Study_title, Overall_summary, Overall_design, Characteristics,
+  GSM_title, GSM_source, Growth_protocol, Treatment_protocol, Extract_protocol.
+- English. Keep it under about 9000 characters. No optimization commentary inside it.
+
+Respond in exactly this format:
+<change_summary>
+2-5 short bullet points describing what you changed and why.
+</change_summary>
+<instruction>
+(the complete revised instruction)
+</instruction>
+
+## Task the instruction must solve
+Label = 1 only if THIS GSM sample (a) was profiled by 10x Genomics single-cell or single-nucleus RNA-seq, (b) comes from hippocampus or cortex (or a subregion), and (c) is itself WT/control or an Alzheimer-disease-related model. Sample-level metadata takes priority over the study description.
+
+## Current prompt on the TRAIN split (n=2050, positive class = label 1)
+accuracy=0.994 F1=0.994 precision=0.997 recall=0.990 TP=1013 FP=3 TN=1024 FN=10 parse_errors=0
+
+## Train-metric history (train split only)
+- Gen 3: train F1=0.990 precision=0.994 recall=0.986 | - Assay (a): Stated that boilerplate such as "standard Illumina protocols" does not name a non-10x method. A spatial-transcriptomics arm in the same study does not affect a sample titled or described as sc/snRNA-seq. In mixed 10x + Smart-seq studies, a sample marked as droplet or 3'-end scRNA-seq co
+- Gen 4: train F1=0.996 precision=0.998 recall=0.994 | - Assay (a): A GSM from a 10x Multiome run (joint ATAC + gene expression from the same nuclei) now counts as 10x even when its title says "ATAC". Only standalone scATAC is rejected. The old rule caused all the multiome false negatives. - Assay (a): The mixed 10x + Smart-seq rule is now a hard check.
+- Gen 5: train F1=0.994 precision=0.997 recall=0.990 | - **Criterion (c), AD-model crosses (fixes 4 FNs):** Gemma had a heterozygous rule but still rejected "AD model; GeneHet" samples. It followed the study's "cKO" wording and the homozygous-cross rule instead of the sample's own genotype. Zygosity is now an explicit check on the sample's genotype stri
+- Gen 6: train F1=0.995 precision=1.000 recall=0.990 | - Assay (a), Multiome: "standalone scATAC" now means only a study with no gene-expression arm. A GSM titled only "ATAC"/"ATAC-seq" counts as 10x when its protocol is the Chromium Multiome ATAC + Gene Expression kit. The ATAC exception is narrowed to titles that literally contain both "Multiome" and 
+- Gen 7: train F1=0.994 precision=0.997 recall=0.990 | - **Criterion (c), APOE deletion in AD models:** Gemma read "fE4/Syn1-Cre" as "flox with Cre", so the zygosity check marked it a homozygous loss. That caused 2 FNs. The rule now states that the zygosity check covers only ADDITIONAL non-AD genes. Cre-mediated deletion of APOE (or another AD-risk gene
+
+## Criterion-level breakdown of train errors (Gemma's own booleans)
+10 false negatives (0 parse errors).
+  assay_10x_sc_or_sn=false in 7, =true in 3
+  target_anatomy=false in 0, =true in 10
+  wt_or_ad_sample=false in 3, =true in 7
+3 false positives (0 parse errors).
+  assay_10x_sc_or_sn=false in 0, =true in 3
+  target_anatomy=false in 0, =true in 3
+  wt_or_ad_sample=false in 0, =true in 3
+
+## Train FALSE NEGATIVES (label 1, Gemma did not output 1) [8 of 10]
+### Train error 1
+Study_title: Mapping the ISR Landscape in Cognitive Disorders via single-cell multi-omics
+Overall_summary: Persistent activation of the integrated stress response (ISR) is a central driver of cognitive decline in both neurodevelopmental and neurodegenerative disorders. However, the cell-type-specific mechanisms underlying these deficits remain poorly understood. Here, by integrating single-cell RNA-seq and single-cell ATAC-seq, we generated an ISR atlas of the brain using Ppp1r15bR658C mice, a clinically relevant model of intellectual disability characterized by selective and persistent ISR activation. Unexpectedly, our analysis revealed that distinct brain cell types differentially engage transcriptional and chromatin remodeling programs. Notably, selective deletion of [truncated]
+Overall_design: We performed single-cell (10X) multi-omic sequencing (scRNA-seq and scATAC-seq) of cortical tissue from Wild Type (WT) and Ppp1r15b-R658C mice. Samples were processed in two batches (n = 14 total), balanced by genotype and sex (7 WT and 7 Mutant).
+Characteristics: tissue: Cerebral Cortex cell type: Cortical Nuclei genotype: Wild Type Sex: Male
+GSM_title: Cortical nuclei, Wild Type, Male, Rep M2, ATAC-seq
+GSM_source: Cerebral Cortex
+Growth_protocol: Mice were housed under a 12 hr / 12 hr light/dark cycle (lights on at 7:00 am) with access to food and water ad libitum. Behavioral experiments and tissue collection were conducted on both male and female mice aged 10-16 weeks old.
+Treatment_protocol: Ppp1r15b-R658C mice harbor a human patient-derived genetic variant in the phosphatase cofactor PPP1R15B, leading to persistent ISR activation.
+Extract_protocol: Nuclei were isolated from frozen cortical tissue (5-10 mg). Tissue was homogenized in 500 μL of nuclei extraction buffer (0.32 M sucrose, 10mM Tris pH 7.4, 5mM CaCl2, 3mM Mg acetate, 1mM DTT, 0.1 mM EDTA, 0.1% Triton X-100, 0.2U/ml Protector RNAse inhibitor) using a dounce homogenizer. The homogenate was filtered through a 70 μm filter and centrifuged through a sucrose cushion (1.8 M sucrose) at 16,000 x g for 30 minutes at 4°C. Nuclei permeabilization was performed following the 10x Genomics protocol (CG000375 Rev B), incubating for exactly 2 min on ice in lysis buffer containing 0.01% NP-40 and 0.001% digitonin. Transposition, nuclei isolation, barcoding, and library preparation were performed following the 10x Genomics Chromium Next GEM Single Cell Multiome ATAC + Gene Expression protocol (CG000338 Rev F). Each sample was loaded onto a Chromium Next GEM Chip J to recover approximately 10,000 nuclei per lane. Sequencing libraries were sequenced on an Illumina NovaSeq X.
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=False, target_anatomy=True, wt_or_ad_sample=True, label=0, failure_reasons=[non_10x]
+
+### Train error 2
+Study_title: Cyclic GMP-AMP synthase and interferon activation diminish MEF2C-mediated cognitive resilience III
+Overall_summary: To induce chronic IFN-I activation, we injected wildtype and Ifnar1–/– mice with five treatments of DMXAA, a STING agonist, followed by snRNA-seq analysis of hippocampal tissues. In wildtype mice, we showed that microglia had the strongest IFN response to STING activation of all cell types. Ablation of interferon alpha and beta receptor 1 (IFNAR1) abolished microglial IFN-I response and suppression of neuronal MEF2C transcriptional network
+Overall_design: Droplet-based single nuclear RNA sequencing of mouse hippocampus of WT and Ifnar1 KO mice with or without DMXAA treatment.
+Characteristics: genotype: C57BL/6 treatment: vehicle age: 2m23d Sex: Male
+GSM_title: single nuclei from mouse hippocampus DMXAA_12
+GSM_source: single nuclei from mouse hippocampus
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Nuclei isolation adapted from Grubman et al. 2019 Chromium Single Cell 3' Reagent Kits v3.1 (10x Genomics)
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+### Train error 3
+Study_title: Mapping the ISR Landscape in Cognitive Disorders via single-cell multi-omics
+Overall_summary: Persistent activation of the integrated stress response (ISR) is a central driver of cognitive decline in both neurodevelopmental and neurodegenerative disorders. However, the cell-type-specific mechanisms underlying these deficits remain poorly understood. Here, by integrating single-cell RNA-seq and single-cell ATAC-seq, we generated an ISR atlas of the brain using Ppp1r15bR658C mice, a clinically relevant model of intellectual disability characterized by selective and persistent ISR activation. Unexpectedly, our analysis revealed that distinct brain cell types differentially engage transcriptional and chromatin remodeling programs. Notably, selective deletion of [truncated]
+Overall_design: We performed single-cell (10X) multi-omic sequencing (scRNA-seq and scATAC-seq) of cortical tissue from Wild Type (WT) and Ppp1r15b-R658C mice. Samples were processed in two batches (n = 14 total), balanced by genotype and sex (7 WT and 7 Mutant).
+Characteristics: tissue: Cerebral Cortex cell type: Cortical Nuclei genotype: Wild Type Sex: Male
+GSM_title: Cortical nuclei, Wild Type, Male, Rep M3, ATAC-seq
+GSM_source: Cerebral Cortex
+Growth_protocol: Mice were housed under a 12 hr / 12 hr light/dark cycle (lights on at 7:00 am) with access to food and water ad libitum. Behavioral experiments and tissue collection were conducted on both male and female mice aged 10-16 weeks old.
+Treatment_protocol: Ppp1r15b-R658C mice harbor a human patient-derived genetic variant in the phosphatase cofactor PPP1R15B, leading to persistent ISR activation.
+Extract_protocol: Nuclei were isolated from frozen cortical tissue (5-10 mg). Tissue was homogenized in 500 μL of nuclei extraction buffer (0.32 M sucrose, 10mM Tris pH 7.4, 5mM CaCl2, 3mM Mg acetate, 1mM DTT, 0.1 mM EDTA, 0.1% Triton X-100, 0.2U/ml Protector RNAse inhibitor) using a dounce homogenizer. The homogenate was filtered through a 70 μm filter and centrifuged through a sucrose cushion (1.8 M sucrose) at 16,000 x g for 30 minutes at 4°C. Nuclei permeabilization was performed following the 10x Genomics protocol (CG000375 Rev B), incubating for exactly 2 min on ice in lysis buffer containing 0.01% NP-40 and 0.001% digitonin. Transposition, nuclei isolation, barcoding, and library preparation were performed following the 10x Genomics Chromium Next GEM Single Cell Multiome ATAC + Gene Expression protocol (CG000338 Rev F). Each sample was loaded onto a Chromium Next GEM Chip J to recover approximately 10,000 nuclei per lane. Sequencing libraries were sequenced on an Illumina NovaSeq X.
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=False, target_anatomy=True, wt_or_ad_sample=True, label=0, failure_reasons=[non_10x]
+
+### Train error 4
+Study_title: Mapping the ISR Landscape in Cognitive Disorders via single-cell multi-omics
+Overall_summary: Persistent activation of the integrated stress response (ISR) is a central driver of cognitive decline in both neurodevelopmental and neurodegenerative disorders. However, the cell-type-specific mechanisms underlying these deficits remain poorly understood. Here, by integrating single-cell RNA-seq and single-cell ATAC-seq, we generated an ISR atlas of the brain using Ppp1r15bR658C mice, a clinically relevant model of intellectual disability characterized by selective and persistent ISR activation. Unexpectedly, our analysis revealed that distinct brain cell types differentially engage transcriptional and chromatin remodeling programs. Notably, selective deletio [truncated]
+Overall_design: We performed single-cell (10X) multi-omic sequencing (scRNA-seq and scATAC-seq) of cortical tissue from Wild Type (WT) and Ppp1r15b-R658C mice. Samples were processed in two batches (n = 14 total), balanced by genotype and sex (7 WT and 7 Mutant).
+Characteristics: tissue: Cerebral Cortex cell type: Cortical Nuclei genotype: Wild Type Sex: Female
+GSM_title: Cortical nuclei, Wild Type, Female, Rep F1, ATAC-seq
+GSM_source: Cerebral Cortex
+Growth_protocol: Mice were housed under a 12 hr / 12 hr light/dark cycle (lights on at 7:00 am) with access to food and water ad libitum. Behavioral experiments and tissue collection were conducted on both male and female mice aged 10-16 weeks old.
+Treatment_protocol: Ppp1r15b-R658C mice harbor a human patient-derived genetic variant in the phosphatase cofactor PPP1R15B, leading to persistent ISR activation.
+Extract_protocol: Nuclei were isolated from frozen cortical tissue (5-10 mg). Tissue was homogenized in 500 μL of nuclei extraction buffer (0.32 M sucrose, 10mM Tris pH 7.4, 5mM CaCl2, 3mM Mg acetate, 1mM DTT, 0.1 mM EDTA, 0.1% Triton X-100, 0.2U/ml Protector RNAse inhibitor) using a dounce homogenizer. The homogenate was filtered through a 70 μm filter and centrifuged through a sucrose cushion (1.8 M sucrose) at 16,000 x g for 30 minutes at 4°C. Nuclei permeabilization was performed following the 10x Genomics protocol (CG000375 Rev B), incubating for exactly 2 min on ice in lysis buffer containing 0.01% NP-40 and 0.001% digitonin. Transposition, nuclei isolation, barcoding, and library preparation were performed following the 10x Genomics Chromium Next GEM Single Cell Multiome ATAC + Gene Expression protocol (CG000338 Rev F). Each sample was loaded onto a Chromium Next GEM Chip J to recover approximately 10,000 nuclei per lane. Sequencing libraries were sequenced on an Illumina NovaSeq X.
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=False, target_anatomy=True, wt_or_ad_sample=True, label=0, failure_reasons=[non_10x]
+
+### Train error 5
+Study_title: Mapping the ISR Landscape in Cognitive Disorders via single-cell multi-omics
+Overall_summary: Persistent activation of the integrated stress response (ISR) is a central driver of cognitive decline in both neurodevelopmental and neurodegenerative disorders. However, the cell-type-specific mechanisms underlying these deficits remain poorly understood. Here, by integrating single-cell RNA-seq and single-cell ATAC-seq, we generated an ISR atlas of the brain using Ppp1r15bR658C mice, a clinically relevant model of intellectual disability characterized by selective and persistent ISR activation. Unexpectedly, our analysis revealed that distinct brain cell types differentially engage transcriptional and chromatin remodeling programs. Notably, selective deletion of [truncated]
+Overall_design: We performed single-cell (10X) multi-omic sequencing (scRNA-seq and scATAC-seq) of cortical tissue from Wild Type (WT) and Ppp1r15b-R658C mice. Samples were processed in two batches (n = 14 total), balanced by genotype and sex (7 WT and 7 Mutant).
+Characteristics: tissue: Cerebral Cortex cell type: Cortical Nuclei genotype: Wild Type Sex: Male
+GSM_title: Cortical nuclei, Wild Type, Male, Rep M1, ATAC-seq
+GSM_source: Cerebral Cortex
+Growth_protocol: Mice were housed under a 12 hr / 12 hr light/dark cycle (lights on at 7:00 am) with access to food and water ad libitum. Behavioral experiments and tissue collection were conducted on both male and female mice aged 10-16 weeks old.
+Treatment_protocol: Ppp1r15b-R658C mice harbor a human patient-derived genetic variant in the phosphatase cofactor PPP1R15B, leading to persistent ISR activation.
+Extract_protocol: Nuclei were isolated from frozen cortical tissue (5-10 mg). Tissue was homogenized in 500 μL of nuclei extraction buffer (0.32 M sucrose, 10mM Tris pH 7.4, 5mM CaCl2, 3mM Mg acetate, 1mM DTT, 0.1 mM EDTA, 0.1% Triton X-100, 0.2U/ml Protector RNAse inhibitor) using a dounce homogenizer. The homogenate was filtered through a 70 μm filter and centrifuged through a sucrose cushion (1.8 M sucrose) at 16,000 x g for 30 minutes at 4°C. Nuclei permeabilization was performed following the 10x Genomics protocol (CG000375 Rev B), incubating for exactly 2 min on ice in lysis buffer containing 0.01% NP-40 and 0.001% digitonin. Transposition, nuclei isolation, barcoding, and library preparation were performed following the 10x Genomics Chromium Next GEM Single Cell Multiome ATAC + Gene Expression protocol (CG000338 Rev F). Each sample was loaded onto a Chromium Next GEM Chip J to recover approximately 10,000 nuclei per lane. Sequencing libraries were sequenced on an Illumina NovaSeq X.
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=False, target_anatomy=True, wt_or_ad_sample=True, label=0, failure_reasons=[non_10x]
+
+### Train error 6
+Study_title: Mapping the ISR Landscape in Cognitive Disorders via single-cell multi-omics
+Overall_summary: Persistent activation of the integrated stress response (ISR) is a central driver of cognitive decline in both neurodevelopmental and neurodegenerative disorders. However, the cell-type-specific mechanisms underlying these deficits remain poorly understood. Here, by integrating single-cell RNA-seq and single-cell ATAC-seq, we generated an ISR atlas of the brain using Ppp1r15bR658C mice, a clinically relevant model of intellectual disability characterized by selective and persistent ISR activation. Unexpectedly, our analysis revealed that distinct brain cell types differentially engage transcriptional and chromatin remodeling programs. Notably, selective deleti [truncated]
+Overall_design: We performed single-cell (10X) multi-omic sequencing (scRNA-seq and scATAC-seq) of cortical tissue from Wild Type (WT) and Ppp1r15b-R658C mice. Samples were processed in two batches (n = 14 total), balanced by genotype and sex (7 WT and 7 Mutant).
+Characteristics: tissue: Cerebral Cortex cell type: Cortical Nuclei genotype: Wild Type Sex: Female
+GSM_title: Cortical nuclei, Wild Type, Female, Rep B11, ATAC-seq
+GSM_source: Cerebral Cortex
+Growth_protocol: Mice were housed under a 12 hr / 12 hr light/dark cycle (lights on at 7:00 am) with access to food and water ad libitum. Behavioral experiments and tissue collection were conducted on both male and female mice aged 10-16 weeks old.
+Treatment_protocol: Ppp1r15b-R658C mice harbor a human patient-derived genetic variant in the phosphatase cofactor PPP1R15B, leading to persistent ISR activation.
+Extract_protocol: Nuclei were isolated from frozen cortical tissue (5-10 mg). Tissue was homogenized in 500 μL of nuclei extraction buffer (0.32 M sucrose, 10mM Tris pH 7.4, 5mM CaCl2, 3mM Mg acetate, 1mM DTT, 0.1 mM EDTA, 0.1% Triton X-100, 0.2U/ml Protector RNAse inhibitor) using a dounce homogenizer. The homogenate was filtered through a 70 μm filter and centrifuged through a sucrose cushion (1.8 M sucrose) at 16,000 x g for 30 minutes at 4°C. Nuclei permeabilization was performed following the 10x Genomics protocol (CG000375 Rev B), incubating for exactly 2 min on ice in lysis buffer containing 0.01% NP-40 and 0.001% digitonin. Transposition, nuclei isolation, barcoding, and library preparation were performed following the 10x Genomics Chromium Next GEM Single Cell Multiome ATAC + Gene Expression protocol (CG000338 Rev F). Each sample was loaded onto a Chromium Next GEM Chip J to recover approximately 10,000 nuclei per lane. Sequencing libraries were sequenced on an Illumina NovaSeq X.
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=False, target_anatomy=True, wt_or_ad_sample=True, label=0, failure_reasons=[non_10x]
+
+### Train error 7
+Study_title: Cyclic GMP-AMP synthase and interferon activation diminish MEF2C-mediated cognitive resilience III
+Overall_summary: To induce chronic IFN-I activation, we injected wildtype and Ifnar1–/– mice with five treatments of DMXAA, a STING agonist, followed by snRNA-seq analysis of hippocampal tissues. In wildtype mice, we showed that microglia had the strongest IFN response to STING activation of all cell types. Ablation of interferon alpha and beta receptor 1 (IFNAR1) abolished microglial IFN-I response and suppression of neuronal MEF2C transcriptional network
+Overall_design: Droplet-based single nuclear RNA sequencing of mouse hippocampus of WT and Ifnar1 KO mice with or without DMXAA treatment.
+Characteristics: genotype: C57BL/6 treatment: vehicle age: 2m23d Sex: Male
+GSM_title: single nuclei from mouse hippocampus DMXAA_13
+GSM_source: single nuclei from mouse hippocampus
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Nuclei isolation adapted from Grubman et al. 2019 Chromium Single Cell 3' Reagent Kits v3.1 (10x Genomics)
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+### Train error 8
+Study_title: Cyclic GMP-AMP synthase and interferon activation diminish MEF2C-mediated cognitive resilience III
+Overall_summary: To induce chronic IFN-I activation, we injected wildtype and Ifnar1–/– mice with five treatments of DMXAA, a STING agonist, followed by snRNA-seq analysis of hippocampal tissues. In wildtype mice, we showed that microglia had the strongest IFN response to STING activation of all cell types. Ablation of interferon alpha and beta receptor 1 (IFNAR1) abolished microglial IFN-I response and suppression of neuronal MEF2C transcriptional network
+Overall_design: Droplet-based single nuclear RNA sequencing of mouse hippocampus of WT and Ifnar1 KO mice with or without DMXAA treatment.
+Characteristics: genotype: C57BL/6 treatment: vehicle age: 2m23d Sex: Male
+GSM_title: single nuclei from mouse hippocampus DMXAA_11
+GSM_source: single nuclei from mouse hippocampus
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Nuclei isolation adapted from Grubman et al. 2019 Chromium Single Cell 3' Reagent Kits v3.1 (10x Genomics)
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+
+## Train FALSE POSITIVES (label 0, Gemma output 1) [3 of 3]
+### Train error 1
+Study_title: A taxonomy of transcriptomic cell types across the isocortex and hippocampal formation
+Overall_summary: The isocortex and hippocampal formation (HPF) in the mammalian brain play critical roles in perception, cognition, emotion and learning. We profiled ~1.3 million cells covering the entire adult mouse isocortex and HPF and derived a transcriptomic celltype taxonomy which includes many new glutamatergic and GABAergic neuron types. Contrary to the traditional view of HPF as having a simpler cellular [truncated]
+Overall_design: Single cell RNA-seq using the 10x genomics and Smart-seq v4 methods. Cells were isolated from mouse cortex and hippocampal formation. The dataset includes 175 10x genomics libraries containing ~1.2 million cells and 73.363 Smart-seq v4 cells.
+Characteristics: sample type: AUD
+GSM_title: AUD_L1-L2-3-L4-L5-L6
+GSM_source: AUD
+Growth_protocol: All procedures were carried out in accordance with Institutional Animal Care and Use Committee protocols at the Allen Institute for Brain Science. Animals were provided food and water ad libitum and were maintained on a regular 14/10-h day/night cycle at no more than five adult animals per cage. Animals were maintained on the C57BL/6J background, and newly received or generated transgenic lines we [truncated]
+Treatment_protocol: 
+Extract_protocol: We isolated single cells by adapting previously described procedures (Tasic et al., 2018). The brain was dissected, submerged in ACSF, embedded in 2% agarose, and sliced into 250-μm (SMART-Seq) or 350-μm (10x Genomics) coronal sections on a compresstome (Precisionary Instruments). Block-face images were captured during slicing. Regions of interest (ROIs) were then microdissected from the slices and dissociated into single cells with 1 mg/ml pronase (SMART-Seq before 28 June 2018, Sigma P6911-1G) and processed as previously described (Tasic et al., 2018). For all 10xv2 samples and for SSv4 samples after 28 June 2018, we improved our protocol with the following changes. Tissue pieces were digested with 30 U/ml papain (Worthington PAP2) in ACSF for 30 minutes at 30°C. Due to the short incubation period in a dry oven, we set the oven temperature to 35°C to compensate for the indirect heat exchange, with a target solution temperature of 30°C. Enzymatic digestion was quenched by exchanging the papain solution three times with quenching buffer (ACSF with 1% FBS and 0.2% BSA). Samples were incubated on ice for 5 minutes before trituration. The tissue pieces in the quenching buffer were triturated through a fire-polished pipette with 600-µm diameter opening approximately 20 times. The single cell suspension was passed th [truncated]
+Correct label: 0
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=True, label=1, failure_reasons=[]
+
+### Train error 2
+Study_title: Meningeal gd T cells regulate anxiety like behaviors via Il17a signaling on Neurons
+Overall_summary: This SuperSeries is composed of the SubSeries listed below.
+Overall_design: Refer to individual Series
+Characteristics: strain: C57BL/6J (JAX: 000664) celltype: Neuronal nuclei age: 6-8 weeks Sex: male
+GSM_title: DG WT engram
+GSM_source: Dentate Gyrus
+Growth_protocol: Standard 12h light/dark cycle conditions in rooms equipped with control for temperature and humidity. Mice were purchased from Jackson Laboratory.
+Treatment_protocol: 4 WT mice were fed with doxycycline food for 1 week. The mice were then injected with AAV-RAM-d2TTA::TRE-NLS-mKate2-WPRE pA in the dentate gyrus and were kept on doxycycline food. Two weeks after injection, the mice were taken off of doxycycline food for 24 hours and were trained with contextual fear conditioning. The mice were euthanized 24 hours after training. The dentate gyrus was dissected out and kept at aCSF prior to nuclei extraction.
+Extract_protocol: 10x Genomics Chromium single nuclei preparation NGS Illumina Next Seq
+Correct label: 0
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=True, label=1, failure_reasons=[]
+
+### Train error 3
+Study_title: A taxonomy of transcriptomic cell types across the isocortex and hippocampal formation
+Overall_summary: The isocortex and hippocampal formation (HPF) in the mammalian brain play critical roles in perception, cognition, emotion and learning. We profiled ~1.3 million cells covering the entire adult mouse isocortex and HPF and derived a transcriptomic celltype taxonomy which includes many new glutamatergic and GABAergic neuron types. Contrary to the traditional view of HPF as having a simpler cellular [truncated]
+Overall_design: Single cell RNA-seq using the 10x genomics and Smart-seq v4 methods. Cells were isolated from mouse cortex and hippocampal formation. The dataset includes 175 10x genomics libraries containing ~1.2 million cells and 73.363 Smart-seq v4 cells.
+Characteristics: sample type: HIP
+GSM_title: HIP_Posterior
+GSM_source: HIP
+Growth_protocol: All procedures were carried out in accordance with Institutional Animal Care and Use Committee protocols at the Allen Institute for Brain Science. Animals were provided food and water ad libitum and were maintained on a regular 14/10-h day/night cycle at no more than five adult animals per cage. Animals were maintained on the C57BL/6J background, and newly received or generated transgenic lines we [truncated]
+Treatment_protocol: 
+Extract_protocol: We isolated single cells by adapting previously described procedures (Tasic et al., 2018). The brain was dissected, submerged in ACSF, embedded in 2% agarose, and sliced into 250-μm (SMART-Seq) or 350-μm (10x Genomics) coronal sections on a compresstome (Precisionary Instruments). Block-face images were captured during slicing. Regions of interest (ROIs) were then microdissected from the slices and dissociated into single cells with 1 mg/ml pronase (SMART-Seq before 28 June 2018, Sigma P6911-1G) and processed as previously described (Tasic et al., 2018). For all 10xv2 samples and for SSv4 samples after 28 June 2018, we improved our protocol with the following changes. Tissue pieces were digested with 30 U/ml papain (Worthington PAP2) in ACSF for 30 minutes at 30°C. Due to the short incubation period in a dry oven, we set the oven temperature to 35°C to compensate for the indirect heat exchange, with a target solution temperature of 30°C. Enzymatic digestion was quenched by exchanging the papain solution three times with quenching buffer (ACSF with 1% FBS and 0.2% BSA). Samples were incubated on ice for 5 minutes before trituration. The tissue pieces in the quenching buffer were triturated through a fire-polished pipette with 600-µm diameter opening approximately 20 times. The single cell suspension was passed through a [truncated]
+Correct label: 0
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=True, label=1, failure_reasons=[]
+
+
+## Current instruction (to revise)
+<current_instruction>
+You are an expert curator of GEO (Gene Expression Omnibus) transcriptomics metadata.
+
+Task: decide whether ONE GEO sample (GSM) should be labeled 1 or 0.
+
+Label = 1 only if ALL three criteria hold for THIS sample.
+
+(a) Assay: this sample was profiled by 10x Genomics single-cell or single-nucleus RNA-seq.
+- Counts as 10x:
+  - Chromium droplet-based 3' or 5' gene expression.
+  - Any GSM from a 10x Multiome run (ATAC and gene expression from the same nuclei). This includes a GSM titled only "ATAC" or "ATAC-seq" when the protocol or design describes either:
+    - the Chromium "Single Cell Multiome ATAC + Gene Expression" kit;
+    - joint scRNA-seq + scATAC-seq of the same nuclei.
+- Narrow exception (false, "non_10x"): the GSM title literally contains "Multiome" together with a trailing modality tag "ATAC" (e.g. "... Multiome - ATAC").
+- Not 10x:
+  - bulk RNA-seq, Smart-seq/Smart-seq2/v4, Drop-seq, inDrop, SPLiT-seq, sci-RNA-seq;
+  - microarrays, spatial transcriptomics, ChIP-seq;
+  - standalone scATAC-seq, meaning a study or arm with no gene-expression measurement at all.
+- A study-level statement that sc/snRNA-seq was done with 10x is enough when sample-level fields do not contradict it.
+- Default when no platform is named: set (a) TRUE (confidence about 0.7) if both hold:
+  - the sample is sc/snRNA-seq of dissociated cells or isolated nuclei (e.g. enzymatic or pronase dissociation, Dounce nuclei isolation, or a summary reporting thousands of cells or nuclei);
+  - no non-10x single-cell method is named anywhere.
+  - A missing kit name is NOT "insufficient_evidence" in this situation.
+  - Generic phrases such as "standard Illumina protocols" do not name a non-10x method.
+- Studies with several library types: decide which library THIS GSM is.
+  - Spatial arm: a GSM titled or characterized as sc/snRNA-seq is single-cell. A GSM that is itself a spatial section is not 10x.
+  - Bulk plus single-nucleus arms: a GSM named by a finely dissected subregion (e.g. CA1, CA3, DG) is the bulk arm, and therefore false, when either holds:
+    - the protocol says bulk RNA was extracted from those subregions;
+    - the single-nucleus arm used whole tissue.
+  - 10x plus a non-10x single-cell method (e.g. Smart-seq) listed in Overall_design or Extract_protocol: this is a HARD check.
+    - You need sample-specific proof that THIS GSM is 10x: "10x", "Chromium", "droplet", "10xv2/v3" or "3'-end" in the title, Characteristics or a sample-specific protocol.
+    - Not proof: a GSM named only by a region, layer or dissection code, or an Extract_protocol describing both methods.
+    - Without proof, set (a) false and add "insufficient_evidence".
+  - If the non-10x method was used only for bulk or low-input RNA-seq of sorted or cultured cells, a dissociated-tissue scRNA-seq GSM is the 10x arm.
+
+(b) Anatomy: the sample comes from hippocampus or cortex.
+- Counts: any cortical area or hippocampal subregion. Examples are prefrontal, motor, somatosensory, visual, entorhinal, piriform and cerebral cortex, whole cortex, CA1/CA3, dentate gyrus, hippocampal formation, and embryonic or developing cortex.
+- Also counts:
+  - a hemisphere, cerebrum or forebrain sample that clearly includes cortex or hippocampus;
+  - a generic "brain" label in an AD or neurodegeneration study whose protocol says regions of interest were dissected.
+- Not target:
+  - whole brain without dissection;
+  - other regions only (striatum, cerebellum, thalamus, hypothalamus, midbrain, brainstem, spinal cord, retina);
+  - non-brain tissue, cell lines, iPSC-derived cells, organoids;
+  - primary or in-vitro cultured cells (e.g. "DIV" neurons), even if derived from hippocampus or cortex.
+- HARD check, vascular preparations: if THIS sample is vascular or microvessel-enriched, (b) is false ("wrong_tissue") even for hippocampus or cortex.
+  - Signals: a Characteristics value such as "vascular enrichment", "vessel-enriched" or "microvessel", or a title tag such as "Vas"/"Vascular".
+  - The paired non-enriched sample remains eligible.
+
+(c) Condition: the sample is WT/control or an Alzheimer's disease (AD)-related model.
+
+Judge the condition of THIS sample, not the topic of the study. Studies of stroke, epilepsy, development, circuits, behaviour or a gene of interest still contain eligible samples.
+
+Eligible (true):
+- Wild-type, non-transgenic, healthy, sham, vehicle-, saline- or untreated control animals, and +/+ or WT-allele littermate controls, in any study.
+- Floxed-only controls: "flox/flox", "fl/fl" or loxP alleles with NO Cre in this sample's title or Characteristics.
+- Driver/reporter-only (tool) genotypes, at ANY zygosity. These are genotypes whose every component is one of:
+  - a Cre/CreERT2/Flp driver, including knock-in drivers written "Gene-Cre/+" or "Gene-Cre/Cre";
+  - a reporter or tag allele: lacZ, GFP/EGFP, Sun1-GFP, tdTomato, BAC reporters, including a reporter knock-in written "Gene lacZ/+" or "Gene lacZ/lacZ";
+  - TVA or helper lines;
+  - Cre combined with the wild-type allele of a gene.
+  - This holds even if the title calls the sample KO/HET, or the knock-in replaces the host gene.
+- FACS sorting of labelled cells. Viral tracing or labelling with rabies or AAV.
+- Somatic, local gene delivery (e.g. in utero electroporation) into WT animals, when Characteristics give only strain, tissue and age, with no germline mutant genotype and no drug or disease treatment.
+- Normal biological variables on WT animals: age, sex, developmental stage, region, cell-type sorting.
+- AD-related samples:
+  - amyloid, tau or APP/PS1-type transgenic or knock-in animals (e.g. 5xFAD, APP/PS1, APP23, P301S/PS19, TauPS2APP, App or App/MAPT knock-in);
+  - AD models or WT animals seeded with tau, amyloid-β or AD brain extracts. Seeding is not a drug intervention;
+  - AD genetic-risk models: human APOE2/3/4 knock-in and TREM2 AD-risk variants, alone or crossed with an amyloid/tau model;
+  - Cre-mediated deletion of the floxed APOE (or other AD-risk) gene itself, e.g. "fE4/Cre", in such models. This is still an AD-related sample, NOT a homozygous loss;
+  - AD models crossed with a heterozygous allele of an additional gene, or with Cre plus a wild-type allele;
+  - untreated or vehicle-treated AD models;
+  - AD patient tissue.
+
+Zygosity check: applies ONLY to an ADDITIONAL non-AD gene crossed into an AD model. Decide from THIS sample's genotype string.
+- Heterozygous markers mean eligible: "Het", "+/-", "wt/flox", "fl/+", "one copy".
+- Homozygous loss markers mean not eligible: "KO", "-/-", "flox/flox" WITH Cre, "Hom", "null", or "cKO" in the sample's own fields.
+- Study-level words such as "cKO" or "knockout" do NOT override a heterozygous genotype in the sample's fields.
+
+Not eligible (false, "non_ad_mutant"):
+- The experimental arm of a non-AD disease, injury or manipulation model: ischemia, seizure or epilepsy, surgery or anesthesia, alcohol or toxin exposure, infection or inflammation challenges, drug-treated groups.
+- Activity-tagged ("engram") cells from behaviourally trained groups, unless the sample is the home-cage or untrained control.
+- A germline mutation of a non-AD gene in a non-AD animal that is NOT a driver/reporter-only genotype. This includes:
+  - cKO (Cre + floxed non-AD gene);
+  - "-/-" or null knockouts without a reporter or driver allele;
+  - point-mutation or disease knock-ins;
+  - overexpression transgenes;
+  - heterozygous ("+/-") risk-gene models, e.g. psychiatric or neurodevelopmental.
+- An AD model crossed with a homozygous knockout or cKO of an additional non-AD gene.
+- An AD model given an experimental drug, diet or compound named in Characteristics.
+
+How to read the sample's own arm:
+- Sample-level fields take priority over study-level fields.
+  - Sample-level fields: Characteristics, GSM_title, GSM_source, Extract_protocol, Treatment_protocol, Growth_protocol.
+  - Study-level fields: Study_title, Overall_summary, Overall_design.
+- Control indicators: "sham", "saline", "vehicle", "Ctrl", "control", "+/+", "WT", a plain strain name, a driver/reporter-only genotype, or a Cre-free floxed genotype.
+- An explicit Characteristics treatment value overrides words in the GSM title.
+- Treatment_protocol and Growth_protocol text is often copied to every sample. A protocol describing a mutant line does not make a WT-labelled sample mutant.
+
+General rules:
+- Use study-level information when sample-level fields are silent. Do not reject a sample only because the study's disease is not AD.
+- If a criterion is not supported by the metadata (and no default above applies), set it false and add "insufficient_evidence". Do not guess from the study theme.
+- Confidence:
+  - high when sample-level fields settle all three criteria;
+  - lower when relying on study-level inference or a default.
+
+Return ONLY one JSON object, with no other text, with exactly these keys:
+{
+  "assay_10x_sc_or_sn": true or false,
+  "target_anatomy": true or false,
+  "wt_or_ad_sample": true or false,
+  "label": 1 or 0,
+  "confidence": a number from 0.0 to 1.0,
+  "failure_reasons": a list of short category labels for the criteria that failed (e.g. "non_10x", "wrong_tissue", "non_ad_mutant", "insufficient_evidence"); empty list if label is 1
+}
+"label" must be 1 only if all three criteria are true.
+</current_instruction>

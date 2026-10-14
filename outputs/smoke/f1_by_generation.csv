@@ -1,0 +1,2 @@
+generation,generation_best_f1,best_so_far_f1,precision,recall,specificity,FPR,TP,FP,TN,FN,parse_error_count,generation_best_prompt_hash,best_so_far_prompt_hash,best_so_far_recall,best_so_far_FPR,best_so_far_FN
+0,1.0,1.0,1.0,1.0,1.0,0.0,38,0,2,0,0,3bcbadc2c83be111,3bcbadc2c83be111,1.0,0.0,0

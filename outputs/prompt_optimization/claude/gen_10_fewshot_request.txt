@@ -1,0 +1,91 @@
+You are writing SYNTHETIC few-shot examples for a classification prompt executed by another model.
+
+Each source record below is a real GEO sample (GSM) metadata record that the classifier got wrong.
+For EACH source record write ONE synthetic, analogous, SHORT metadata record that:
+- keeps the same ground-truth label (given; do not change it) and the same classification-relevant
+  evidence pattern: the same assay cues, the same anatomy cues, the same genotype/condition cues, the
+  same ambiguity, and the same split between sample-level and study-level fields (if a cue is only
+  in the study description, or only in one field, keep it there; if a field is empty, leave it empty);
+- has the same difficulty: do NOT add cues that are absent from the source to make the answer easier,
+  and do NOT remove the misleading cues that made it hard;
+- changes every incidental detail: rephrase all text in your own words, invent different sample
+  names, study topic details, labs, numbers, ages and replicate IDs; never copy phrases of more than
+  a few words from the source;
+- contains no GSE/GSM/SRA/accession identifiers, no URLs, no author names;
+- is short: about 600-1200 characters in total over all fields.
+
+Fields (all must be present as strings, possibly empty): Study_title, Overall_summary, Overall_design, Characteristics, GSM_title, GSM_source, Growth_protocol, Treatment_protocol, Extract_protocol
+
+Respond with ONLY a JSON array, one object per source in the same order, each of the form
+{"source": <source number>, "fields": {<field>: <string>, ...}}
+
+## Task definition
+Label = 1 only if THIS GSM sample (a) was profiled by 10x Genomics single-cell or single-nucleus RNA-seq, (b) comes from hippocampus or cortex (or a subregion), and (c) is itself WT/control or an Alzheimer-disease-related model. Sample-level metadata takes priority over the study description.
+
+## Source records (training split)
+
+### Source 1 (ground-truth label 1; classifier wrongly gave label 0)
+Study_title: Mapping the ISR Landscape in Cognitive Disorders via single-cell multi-omics
+Overall_summary: Persistent activation of the integrated stress response (ISR) is a central driver of cognitive decline in both neurodevelopmental and neurodegenerative disorders. However, the cell-type-specific mechanisms underlying these deficits remain poorly understood. Here, by integrating single-cell RNA-seq and single-cell ATAC-seq, we generated an ISR atlas of the brain using Ppp1r15bR658C mice, a clinically relevant model of intellectual disability characterized by selective and persistent ISR activation. Unexpectedly, our analysis revealed that distinct brain cell types differentially engage transcriptional and chromatin remodeling programs. Notably, selective deletion of the major ISR downstream effector ATF4 in GABAergic neurons—but not in glutamatergic neurons—impacts ISR-mediated cognitive decline in Ppp1r15bR658C mice, demonstrating that different neuronal subtypes have different dependencies for ISR effectors. Finally, we defined a molecular single-cell signature of persistent ISR activation that serves as a metric of ISR-mediated cellular vulnerability, and as a biomarker for cognitive dysfunction across human cogntive disorders. These findings dissect the cell-type-specific architecture of the ISR in the brain, providing new insights into the biological mechanisms driving ISR-dependent cognitive decline.
+Overall_design: We performed single-cell (10X) multi-omic sequencing (scRNA-seq and scATAC-seq) of cortical tissue from Wild Type (WT) and Ppp1r15b-R658C mice. Samples were processed in two batches (n = 14 total), balanced by genotype and sex (7 WT and 7 Mutant).
+Characteristics: tissue: Cerebral Cortex cell type: Cortical Nuclei genotype: Wild Type Sex: Male
+GSM_title: Cortical nuclei, Wild Type, Male, Rep M2, ATAC-seq
+GSM_source: Cerebral Cortex
+Growth_protocol: Mice were housed under a 12 hr / 12 hr light/dark cycle (lights on at 7:00 am) with access to food and water ad libitum. Behavioral experiments and tissue collection were conducted on both male and female mice aged 10-16 weeks old.
+Treatment_protocol: Ppp1r15b-R658C mice harbor a human patient-derived genetic variant in the phosphatase cofactor PPP1R15B, leading to persistent ISR activation.
+Extract_protocol: Nuclei were isolated from frozen cortical tissue (5-10 mg). Tissue was homogenized in 500 μL of nuclei extraction buffer (0.32 M sucrose, 10mM Tris pH 7.4, 5mM CaCl2, 3mM Mg acetate, 1mM DTT, 0.1 mM EDTA, 0.1% Triton X-100, 0.2U/ml Protector RNAse inhibitor) using a dounce homogenizer. The homogenate was filtered through a 70 μm filter and centrifuged through a sucrose cushion (1.8 M sucrose) at 16,000 x g for 30 minutes at 4°C. Nuclei permeabilization was performed following the 10x Genomics protocol (CG000375 Rev B), incubating for exactly 2 min on ice in lysis buffer containing 0.01% NP-40 and 0.001% digitonin. Transposition, nuclei isolation, barcoding, and library preparation were performed following the 10x Genomics Chromium Next GEM Single Cell Multiome ATAC + Gene Expression protocol (CG000338 Rev F). Each sample was loaded onto a Chromium Next GEM Chip J to recover approximately 10,000 nuclei per lane. Sequencing libraries were sequenced on an Illumina NovaSeq X.
+
+### Source 2 (ground-truth label 1; classifier wrongly gave label 0)
+Study_title: Cyclic GMP-AMP synthase and interferon activation diminish MEF2C-mediated cognitive resilience III
+Overall_summary: To induce chronic IFN-I activation, we injected wildtype and Ifnar1–/– mice with five treatments of DMXAA, a STING agonist, followed by snRNA-seq analysis of hippocampal tissues. In wildtype mice, we showed that microglia had the strongest IFN response to STING activation of all cell types. Ablation of interferon alpha and beta receptor 1 (IFNAR1) abolished microglial IFN-I response and suppression of neuronal MEF2C transcriptional network
+Overall_design: Droplet-based single nuclear RNA sequencing of mouse hippocampus of WT and Ifnar1 KO mice with or without DMXAA treatment.
+Characteristics: genotype: C57BL/6 treatment: vehicle age: 2m23d Sex: Male
+GSM_title: single nuclei from mouse hippocampus DMXAA_11
+GSM_source: single nuclei from mouse hippocampus
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Nuclei isolation adapted from Grubman et al. 2019 Chromium Single Cell 3' Reagent Kits v3.1 (10x Genomics)
+
+### Source 3 (ground-truth label 1; classifier wrongly gave label 0)
+Study_title: Mapping the ISR Landscape in Cognitive Disorders via single-cell multi-omics
+Overall_summary: Persistent activation of the integrated stress response (ISR) is a central driver of cognitive decline in both neurodevelopmental and neurodegenerative disorders. However, the cell-type-specific mechanisms underlying these deficits remain poorly understood. Here, by integrating single-cell RNA-seq and single-cell ATAC-seq, we generated an ISR atlas of the brain using Ppp1r15bR658C mice, a clinically relevant model of intellectual disability characterized by selective and persistent ISR activation. Unexpectedly, our analysis revealed that distinct brain cell types differentially engage transcriptional and chromatin remodeling programs. Notably, selective deletion of the major ISR downstream effector ATF4 in GABAergic neurons—but not in glutamatergic neurons—impacts ISR-mediated cognitive decline in Ppp1r15bR658C mice, demonstrating that different neuronal subtypes have different dependencies for ISR effectors. Finally, we defined a molecular single-cell signature of persistent ISR activation that serves as a metric of ISR-mediated cellular vulnerability, and as a biomarker for cognitive dysfunction across human cogntive disorders. These findings dissect the cell-type-specific architecture of the ISR in the brain, providing new insights into the biological mechanisms driving ISR-dependent cognitive decline.
+Overall_design: We performed single-cell (10X) multi-omic sequencing (scRNA-seq and scATAC-seq) of cortical tissue from Wild Type (WT) and Ppp1r15b-R658C mice. Samples were processed in two batches (n = 14 total), balanced by genotype and sex (7 WT and 7 Mutant).
+Characteristics: tissue: Cerebral Cortex cell type: Cortical Nuclei genotype: Wild Type Sex: Female
+GSM_title: Cortical nuclei, Wild Type, Female, Rep F1, ATAC-seq
+GSM_source: Cerebral Cortex
+Growth_protocol: Mice were housed under a 12 hr / 12 hr light/dark cycle (lights on at 7:00 am) with access to food and water ad libitum. Behavioral experiments and tissue collection were conducted on both male and female mice aged 10-16 weeks old.
+Treatment_protocol: Ppp1r15b-R658C mice harbor a human patient-derived genetic variant in the phosphatase cofactor PPP1R15B, leading to persistent ISR activation.
+Extract_protocol: Nuclei were isolated from frozen cortical tissue (5-10 mg). Tissue was homogenized in 500 μL of nuclei extraction buffer (0.32 M sucrose, 10mM Tris pH 7.4, 5mM CaCl2, 3mM Mg acetate, 1mM DTT, 0.1 mM EDTA, 0.1% Triton X-100, 0.2U/ml Protector RNAse inhibitor) using a dounce homogenizer. The homogenate was filtered through a 70 μm filter and centrifuged through a sucrose cushion (1.8 M sucrose) at 16,000 x g for 30 minutes at 4°C. Nuclei permeabilization was performed following the 10x Genomics protocol (CG000375 Rev B), incubating for exactly 2 min on ice in lysis buffer containing 0.01% NP-40 and 0.001% digitonin. Transposition, nuclei isolation, barcoding, and library preparation were performed following the 10x Genomics Chromium Next GEM Single Cell Multiome ATAC + Gene Expression protocol (CG000338 Rev F). Each sample was loaded onto a Chromium Next GEM Chip J to recover approximately 10,000 nuclei per lane. Sequencing libraries were sequenced on an Illumina NovaSeq X.
+
+### Source 4 (ground-truth label 1; classifier wrongly gave label 0)
+Study_title: Cyclic GMP-AMP synthase and interferon activation diminish MEF2C-mediated cognitive resilience III
+Overall_summary: To induce chronic IFN-I activation, we injected wildtype and Ifnar1–/– mice with five treatments of DMXAA, a STING agonist, followed by snRNA-seq analysis of hippocampal tissues. In wildtype mice, we showed that microglia had the strongest IFN response to STING activation of all cell types. Ablation of interferon alpha and beta receptor 1 (IFNAR1) abolished microglial IFN-I response and suppression of neuronal MEF2C transcriptional network
+Overall_design: Droplet-based single nuclear RNA sequencing of mouse hippocampus of WT and Ifnar1 KO mice with or without DMXAA treatment.
+Characteristics: genotype: C57BL/6 treatment: vehicle age: 2m23d Sex: Male
+GSM_title: single nuclei from mouse hippocampus DMXAA_13
+GSM_source: single nuclei from mouse hippocampus
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Nuclei isolation adapted from Grubman et al. 2019 Chromium Single Cell 3' Reagent Kits v3.1 (10x Genomics)
+
+### Source 5 (ground-truth label 1; classifier wrongly gave label 0)
+Study_title: Pyramidal neurons proportionately alter the identity and survival of specific cortical interneuron subtypes
+Overall_summary: The mammalian cerebral cortex comprises a complex neuronal network that maintains a delicate balance between excitatory neurons and inhibitory interneurons. Previous studies, including our own research, have shown that specific interneuron subtypes are closely associated with particular pyramidal neuron types, forming stereotyped local inhibitory microcircuits. However, the developmental processes that establish these precise networks are not well understood. Here we show that pyramidal neuron types are instrumental in maintaining the terminal differentiation and survival of specific associated interneuron subtypes. In a wild-type cortex, the relative abundance of different interneuron subtypes aligns precisely with the pyramidal neuron types with which they synaptically target. In Fezf2 mutant cortex, characterized by the absence of layer 5 pyramidal tract neurons and an expansion of layer 6 intratelencephalic neurons, we observed a corresponding decrease in associated layer 5b interneurons and an increase in layer 6 subtypes. Interestingly, these shifts in composition are achieved through mechanisms that are specific to different interneuron types. While SST interneurons adjust their abundance to the change in pyramidal neuron prevalence through the regulation of programmed cell death, parvalbumin cells alter their identity. These findings illustrate two key strategies by which the dynamic interplay between pyramidal neurons and interneurons allows local microcircuits to be sculpted precisely. These insights underscored the precise roles of extrinsic signals from pyramidal cells in the establishment of interneuron diversity and their subsequent integration into local cortical microcircuits.
+Overall_design: To directly test the influence of pyramidal neurons (PNs) on interneuron development, we used genetic strategies to selectively alter the identity of specific PN types and demonstrated that the quantity and position of particular PVALB and SST interneuron subtypes change in accordance with this shift. Importantly, these changes occur through distinct mechanisms: PNs promote the survival of their partner SST interneuron subtypes, while inducing fate changes in PVALB interneuron population towards their preferred subtypes.
+Characteristics: tissue: Whole cortex genotype: Dlx5/6-Cre;Fezf2 lacZ/lacZ;Sun1-eGFP
+GSM_title: P7 cortex interneuron Fezf2 KO
+GSM_source: Whole cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Brain samples were harvested from mice with specific genotypes and ages, and the cortex was carefully dissected in ice-cold Homogenization Buffer (HB) comprising 0.25 M sucrose, 25 mM KCl, 5 mM MgCl2, 20 mM Tricine-KOH, 1 mM DTT, 0.15 mM spermine, and 0.5 mM spermidine. The dissected brain tissue was then transferred to a 2 ml Dounce tissue grinder filled with HB supplemented with 0.15-0.25% IGEPAL-CA630 and 0.2 U/µl RNasin. Tissue homogenization was performed with 8-10 strokes of pestle A followed by 9-10 strokes of pestle B. The homogenate was filtered through a 30 μm filter into a 15 ml conical tube and centrifuged at 500 g for 5 min. at 4 °C using a swinging-bucket centrifuge. The resulting pellet was resuspended in 1X PBS containing 1% BSA + 0.2 U/µl RNasin and then passed through a 40 μm filter. DRAQ5 (BioLegend) was added to the nuclei suspension for sorting of GFP+ nuclei on a Sony MA900 cell sorter using a 70 µm nozzle. Nuclei were collected in pre-chilled 0.2 ml PCR tube and counted using a hemocytometer (INCYTO C-Chip). snRNA-seq libraries were prepared using the Chromium Single Cell 3’ Kit v3.1 (10x Genomics), following the manufacturer’s protocol. Pooled libraries were sequenced on NovaSeq 6000 instruments (Illumina). snRNA-seq
+
+### Source 6 (ground-truth label 0; classifier wrongly gave label 1)
+Study_title: Elevated PKA activity at synapses and broad molecular disturbances in the striatum of Akap11 mutant mice, a genetic model of schizophrenia and bipolar disorder [snRNA-Seq]
+Overall_summary: Loss-of-function mutations in AKAP11 (a protein kinase A (PKA)-binding protein) greatly increase the risk of bipolar disorder and schizophrenia. To determine the neurobiological functions of AKAP11 and the consequences of its absence, we conducted multi-omic analyses of Akap11 mutant mouse brains. We find that AKAP11 is a key regulator of PKA proteostasis in the brain whose loss leads to dramatically elevated PKA expression and phosphorylation, especially in synapses. Transcriptomic analysis shows extensive gene expression changes throughout the brain, including prominent decreases in synapse-related genes sets. Gene expression is especially affected in spiny projection neurons of the striatum, a brain region implicated in motivation, cognition and psychiatric disorders. In vivo, real-time measurements of PKA activity in ventral striatum of Akap11-/- mice revealed constitutively elevated kinase activity, which distorts dopamine to PKA signaling. Our work reveals the molecular basis of circuit dysfunction in a genetically valid model of psychotic disorder.
+Overall_design: Single nucleus RNA-seq analysis of prefrontal cortex (PFC) and striatum (Str) at 4 weeks and 12 weeks, and the thalamus (TH) at 12 weeks in Akap11 mutant mice.
+Characteristics: tissue: Prefrontal Cortex genotype: Akap11 +/- age: 4-week
+GSM_title: 4-week PFC Akap11 +/- snRNA-seq Sample 2
+GSM_source: Prefrontal Cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Nuclei extraction was performed within 16 hours of brain tissue dissection to avoid freeze-thaw cycles, which would result in poor quality nuclei. A gentle, detergent-based dissociation was used to extract the nuclei, according to a previously published protocol available at protocols. io (https://www.protocols.io/view/frozen-tissue-nuclei-extraction-bbseinbe). Extracted nuclei were loaded into the 10x Chromium V3.1 system (10x Genomics) and library preparation was performed according to the manufacturer’s protocol.

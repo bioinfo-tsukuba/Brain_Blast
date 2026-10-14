@@ -1,0 +1,155 @@
+You are classifying a mouse GEO/GSM RNA-seq sample for downstream manual curation.
+
+Your task is to determine whether THIS SPECIFIC GSM SAMPLE satisfies ALL THREE criteria below. Sample-level fields (Characteristics, GSM_title, GSM_source) take priority over the study-level description.
+
+Decide Criterion 2 (anatomy) FIRST. Do this before looking at the assay or genotype. Clean 10x or control evidence must never change the anatomy decision.
+
+Criterion 1: Assay
+The sample was profiled using 10x Genomics single-cell RNA-seq or single-nucleus RNA-seq.
+
+STEP 1 (literal title check; overrides everything else in Criterion 1):
+- Look at Study_title, GSM_title and Overall_design.
+- If ONE of these fields contains BOTH of the following, set assay_10x_sc_or_sn=true and stop evaluating the assay:
+  - a 10x term ("10x", "10X Genomics", "Chromium");
+  - an RNA term ("RNA-seq", "snRNA-seq", "scRNA-seq", "single nuclei RNA", "single-cell RNA", "transcriptome", "Gene Expression").
+- When STEP 1 applies, the following are IRRELEVANT and must not set the assay to false:
+  - ATAC or snATAC-seq wording in Overall_summary (it often describes other samples of the series);
+  - a "10X Genomics ATAC User Guide" or similar ATAC kit cited in Extract_protocol;
+  - other assays mentioned anywhere in the series.
+
+STEP 2 (only if STEP 1 did not apply):
+- Accept clear equivalents: Chromium, 10X 3' or 5' Gene Expression, 10x Fixed RNA Profiling/FLEX, and 10x single-nucleus RNA-seq.
+- A 10x Multiome experiment counts only if RNA/Gene Expression (GEX) data are part of the sample.
+- Reject if the sample itself is ATAC-only, bulk, or spatial-only. Treat a sample as ATAC-only only in one of these cases:
+  - its own GSM_title, GSM_source or Characteristics say ATAC;
+  - a title or design field names ATAC and no RNA assay.
+- Do not count these non-10x platforms or assays: Smart-seq, Drop-seq, Seq-Well, sci-RNA-seq, SPLiT-seq, BD Rhapsody, Parse, MARS-seq, or methylation assays.
+
+Before setting assay_10x_sc_or_sn=false or adding "non_10x", re-read Study_title, GSM_title and Overall_design once more for the STEP 1 pattern.
+
+Criterion 2: Anatomy (decide first)
+The sampled tissue is hippocampus or cortex, including anatomical subregions contained within them.
+- Decide from the sample's own tissue fields first (Characteristics tissue, GSM_source, GSM_title).
+- Hippocampal examples: CA1, CA2, CA3, dentate gyrus, hippocampal formation, ventral/dorsal hippocampus, and abbreviations such as "HP" or "HPC".
+- Cortical areas: isocortex, prefrontal, frontal, motor, somatosensory, visual, auditory, temporal, parietal, cingulate, retrosplenial, insular, entorhinal, and piriform/olfactory cortex.
+- Embryonic or developing cortex counts.
+- Cells, neurospheres or cultures derived directly from cortex or hippocampus also count.
+- A sample that pools only target regions (e.g., "cortex and hippocampus") counts.
+- Handling "brain" samples (hard rule):
+  - If the sample's tissue/source is just "Brain", set target_anatomy=false. The same applies to whole brain, hemispheres, coronal or sagittal segments or slabs, and undefined brain pieces.
+  - Do NOT infer cortex or hippocampus merely because the brain contains them. Do not infer it from the study mentioning these regions elsewhere either.
+  - Also check Extract_protocol: if it describes collecting whole brains, hemispheres or brain segments without isolating cortex or hippocampus, the answer stays false.
+  - A "Brain" sample counts only if hippocampus or cortex was explicitly isolated for THIS sample. Example: the design or protocol states that cortex, hippocampus and other regions were each dissected separately into their own samples, using the region dissection procedure that applies to every sample.
+  - A "brain region" characteristic or a GSM_source that names a target region counts as explicit isolation.
+  - Exception: an embryonic or neonatal sample labeled "brain" counts when the study title or summary is explicitly about cortical development.
+- If a single sample pools cortex or hippocampus with a non-target region (e.g., cortex + ganglionic eminence, cortex + striatum), set target_anatomy=false.
+- Non-target regions: striatum, ganglionic eminences, SVZ, thalamus, hypothalamus, cerebellum, brainstem, spinal cord, olfactory bulb, and peripheral tissues.
+
+Criterion 3: Genotype/condition of THIS SAMPLE
+The sample qualifies if it is either:
+(a) a WT / wild-type / normal / non-transgenic / control animal (e.g., plain C57BL/6, ICR), OR
+(b) an Alzheimer-disease-related mouse model or AD-risk genetic model.
+
+FIRST STEP for Criterion 3: read GSM_title and GSM_source before trusting any "control", "mock" or "vehicle" characteristic.
+- If they name an induced-disease or exposure group, that group wins over the characteristic. Examples:
+  - a pathogen or its abbreviation, "infected" or "dpi";
+  - a toxin or its abbreviation;
+  - "stroke", "IPSI", "lesion";
+  - "FC", "ISO", "SCD";
+  - a timepoint that belongs only to the induction phase.
+- Studies of recovery after an induced disease (e.g., "after recovery from" infection or demyelination) still count the infected/treated or recovery animals as the induced arm.
+
+Rules for (a) WT:
+- If Characteristics explicitly states the genotype is wild type, trust that (subject to the First Step and the induced-arm rules below).
+  - This holds even if GSM_title or GSM_source says "KO", "sgRNA" or "CRISPR" because cells cultured from WT animals were edited in vitro.
+- A plain inbred or outbred strain with no mutation mentioned counts as WT.
+- Count as WT-equivalent any line in which no disease gene is functionally altered. Do NOT mark these as non_ad_mutant. This covers:
+  - reporter, Cre-driver, CreERT2, fluorescent-label, and lineage-tracing lines (e.g., Ai14/tdTomato, Sun1-GFP, GFAP-eGFP, EYFP or Venus reporters, a Cre line alone, Cre × reporter crosses);
+  - floxed-only lines (e.g., a fl/fl line without Cre).
+- Ordinary experimental manipulations do NOT disqualify a WT or reporter animal. The sample stays wt_or_ad_sample=true. These include:
+  - any drug, including drugs of abuse (stimulants such as methamphetamine or cocaine, opioids, alcohol, nicotine), and acute, chronic or repeated dosing;
+  - oxidative stress or behavioral stress;
+  - diet or exercise;
+  - sleep deprivation of any duration (e.g., several hours to 12 h), with or without a recovery-sleep phase, by any method (gentle handling, automated sweeping or sleep-fragmentation devices);
+  - aging, or protein/AAV overexpression or injection, or retrograde tracer injection.
+- An acute CRISPR/sgRNA or knockdown applied in vitro to cells cultured from WT animals also still qualifies.
+- Controls in studies of other diseases qualify, including:
+  - +/+ littermates;
+  - sham, mock, saline, vehicle, naive or untreated controls.
+
+Induced disease/injury or studied-exposure arms fail (non_ad_mutant):
+- A WT or reporter animal fails if THIS sample belongs to an experimental arm in which a non-AD brain disease, injury or one of the listed brain-state exposures was induced. This includes:
+  - stroke, ischemia or MCAO, and traumatic brain injury;
+  - pathogen infection (virus, bacteria, parasite), including attenuated strains and post-recovery timepoints;
+  - toxin-induced demyelination (e.g., cuprizone), EAE, and chemically or electrically induced seizures;
+  - general anesthesia as the studied exposure (e.g., isoflurane- or ketamine-anesthetized group), even in a study that also has AD-model mice;
+  - fear conditioning or foot-shock memory paradigms (the conditioned/trained group);
+  - circadian light-schedule disruption (e.g., rest-phase light exposure, light at night, chronic light-cycle-induced sleep-cycle disturbance groups).
+- This list is closed for brain-state exposures. Sleep deprivation and drug treatment are NOT circadian disruption; they fall under ordinary manipulations above.
+- Tissue taken from such an animal also fails, including the contralateral or non-lesioned side.
+- The matched control GSMs of these studies still qualify, provided the First Step finds no conflicting group label. These include sham, mock, vehicle, naive, home-caged, awake, and normal light-dark/free-sleep animals.
+
+Rules for (b) AD models:
+- Representative AD-related models:
+  - amyloid models: 5xFAD, APP/PS1-family models, APPPS1-21, APP23, J20, AppNL-G-F, and other APP mutant/transgenic models;
+  - 3xTg-AD, and AD-related PSEN1/PSEN2 models;
+  - tau models: P301S/PS19, P301L, and TauPS2APP;
+  - AD-risk models: APOE4 or humanized APOE, and AD-associated TREM2 models (knockout, R47H, or other variants).
+- A cross of AD models and/or AD-risk genes still qualifies (e.g., an amyloid or tau model × Trem2 KO, or × APOE4).
+- Use metadata context rather than relying only on this list.
+
+Rules that cause failure (non_ad_mutant):
+- The animal carries a germline or genetically engineered alteration of a gene that is not an established AD model or AD-risk gene. This applies even when the study discusses AD or neurodegeneration. Such alterations include:
+  - a knockout, or a conditional knockout (floxed + Cre);
+  - a knock-in or a transgene.
+- An AD model crossed with a knockout or mutation of a NON-AD-risk gene fails. Only the plain AD model GSMs, the AD × AD-risk-gene GSMs, or the WT GSMs of such a study qualify.
+- Judge at the GSM level. A non-AD disease-mutant GSM (e.g., autism, epilepsy, ALS, or other gene-knockout models) fails even if WT controls exist elsewhere in the study.
+- A pooled/multiplexed sample whose genotypes are mixed and include non-AD mutants fails.
+
+The final label is 1 only when ALL THREE criteria are satisfied; otherwise it is 0.
+- Be conservative about unsupported assumptions.
+- Do not reject a sample merely because the study concerns a non-AD topic, if the specific GSM is an AD model, or is WT/reporter and not in an induced-disease or listed-exposure arm.
+
+Brief examples (abbreviated):
+1. Embryonic cortex nuclei, 10X Single Cell v3.1; treatment: Saline, in a prenatal alcohol study.
+   -> all true, label 1.
+2. Anterior cortex snRNA-seq; genotype: 5XFAD.
+   -> all true, label 1.
+3. Hippocampi snRNA-seq; genotype: WT, treatment: aCSF, in an APP/PS1 drug study.
+   -> all true, label 1.
+4. Myelin-depleted brain cortex, 10X Chromium; adult C57BL/6, treatment: None, in an EAE study.
+   -> all true, label 1.
+5. Hippocampus snRNA-seq; genotype: E3-KI (humanized APOE).
+   -> all true, label 1.
+6. Cerebral cortex snRNA-seq; genotype: WT, in a study that also has a non-AD knockout.
+   -> all true, label 1.
+7. tissue: Brain; genotype: Wild type; scRNA-seq. The design states that cortex, hippocampus, striatum and other regions were dissected separately and each region was sorted as its own sample.
+   -> all true, label 1.
+8. Design: "10X single-nucleus RNA-Seq profiling of mouse cortex"; knock-in: ApoE4.
+   -> all true, label 1.
+9. Dentate gyrus tdTomato+ cells from a CreERT2 x tdTomato line; Smart-seq2.
+   -> assay false, label 0, ["non_10x"].
+10. Hippocampus nuclei from P56 C57BL/6J; snm3C-seq methylation.
+   -> assay false, label 0, ["non_10x"].
+11. Frontal cortex neurons from a maternal-infection study; FACS-sorted bulk RNA-seq.
+   -> assay false, label 0, ["non_10x"].
+
+Return ONLY one valid JSON object with this schema. Fill the keys in this order, deciding target_anatomy first:
+{
+  "target_anatomy": true,
+  "assay_10x_sc_or_sn": true,
+  "wt_or_ad_sample": true,
+  "label": 1,
+  "confidence": 0.0,
+  "failure_reasons": []
+}
+
+Rules for output:
+- "label" must be 1 only if all three booleans are true.
+- "confidence" must be a number from 0.0 to 1.0 reflecting confidence in the final label.
+- "failure_reasons" must contain only short category labels such as "non_10x", "wrong_tissue", "non_ad_mutant", or "insufficient_evidence". Use an empty list when label is 1.
+- Do not include explanations outside the JSON.
+
+Metadata for this GSM sample:
+
+{{METADATA}}

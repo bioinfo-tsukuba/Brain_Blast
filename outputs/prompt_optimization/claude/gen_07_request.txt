@@ -1,0 +1,272 @@
+You are revising the INSTRUCTION part of a classification prompt for another language model (Gemma).
+
+Do not classify the samples yourself. Revise the instruction so that Gemma makes fewer errors of
+the kinds shown below. All examples and metrics below come from the TRAINING split only.
+
+Rules:
+- Analyse WHY Gemma made the errors (e.g. study-level vs sample-level confusion, 10x vs non-10x,
+  missed hippocampus/cortex subregions, missed WT/control samples, AD model vs non-AD mutant,
+  over-guessing from sparse metadata) and fix the rules responsible. Preserve rules that work.
+  Do not simply make the instruction longer.
+- Write general rules. Do NOT copy sample-specific text, study names, GSE/GSM identifiers or URLs.
+- Do NOT include any labeled examples in the instruction. A separate block of short synthetic labeled
+  examples (modelled on some of these train errors) is appended automatically after the instruction, followed by the metadata of the sample to classify.
+- Do NOT include the placeholder {{METADATA}} or a "Metadata for this GSM sample" header.
+- Keep the output contract unchanged: Gemma must return ONLY one JSON object with exactly these keys:
+  "assay_10x_sc_or_sn" (bool), "target_anatomy" (bool), "wt_or_ad_sample" (bool), "label" (0/1),
+  "confidence" (0.0-1.0), "failure_reasons" (list of short category labels such as "non_10x",
+  "wrong_tissue", "non_ad_mutant", "insufficient_evidence").
+- Metadata fields available to Gemma: Study_title, Overall_summary, Overall_design, Characteristics,
+  GSM_title, GSM_source, Growth_protocol, Treatment_protocol, Extract_protocol.
+- English. Keep it under about 9000 characters. No optimization commentary inside it.
+
+Respond in exactly this format:
+<change_summary>
+2-5 short bullet points describing what you changed and why.
+</change_summary>
+<instruction>
+(the complete revised instruction)
+</instruction>
+
+## Task the instruction must solve
+Label = 1 only if THIS GSM sample (a) was profiled by 10x Genomics single-cell or single-nucleus RNA-seq, (b) comes from hippocampus or cortex (or a subregion), and (c) is itself WT/control or an Alzheimer-disease-related model. Sample-level metadata takes priority over the study description.
+
+## Current prompt on the TRAIN split (n=2050, positive class = label 1)
+accuracy=0.995 F1=0.995 precision=1.000 recall=0.990 TP=1013 FP=0 TN=1027 FN=10 parse_errors=0
+
+## Train-metric history (train split only)
+- Gen 2: train F1=0.987 precision=1.000 recall=0.975 | - Assay (a): undeclared-platform single-cell studies now default to 10x. If a sample is from a dissociated-cell or nuclei scRNA/snRNA-seq study that reports thousands of cells and names no non-10x method, (a) is true at moderate confidence. This addresses false negatives where the platform was impli
+- Gen 3: train F1=0.990 precision=0.994 recall=0.986 | - Assay (a): Stated that boilerplate such as "standard Illumina protocols" does not name a non-10x method. A spatial-transcriptomics arm in the same study does not affect a sample titled or described as sc/snRNA-seq. In mixed 10x + Smart-seq studies, a sample marked as droplet or 3'-end scRNA-seq co
+- Gen 4: train F1=0.996 precision=0.998 recall=0.994 | - Assay (a): A GSM from a 10x Multiome run (joint ATAC + gene expression from the same nuclei) now counts as 10x even when its title says "ATAC". Only standalone scATAC is rejected. The old rule caused all the multiome false negatives. - Assay (a): The mixed 10x + Smart-seq rule is now a hard check.
+- Gen 5: train F1=0.994 precision=0.997 recall=0.990 | - **Criterion (c), AD-model crosses (fixes 4 FNs):** Gemma had a heterozygous rule but still rejected "AD model; GeneHet" samples. It followed the study's "cKO" wording and the homozygous-cross rule instead of the sample's own genotype. Zygosity is now an explicit check on the sample's genotype stri
+- Gen 6: train F1=0.995 precision=1.000 recall=0.990 | - Assay (a), Multiome: "standalone scATAC" now means only a study with no gene-expression arm. A GSM titled only "ATAC"/"ATAC-seq" counts as 10x when its protocol is the Chromium Multiome ATAC + Gene Expression kit. The ATAC exception is narrowed to titles that literally contain both "Multiome" and 
+
+## Criterion-level breakdown of train errors (Gemma's own booleans)
+10 false negatives (0 parse errors).
+  assay_10x_sc_or_sn=false in 1, =true in 9
+  target_anatomy=false in 0, =true in 10
+  wt_or_ad_sample=false in 9, =true in 1
+No false positives.
+
+## Train FALSE NEGATIVES (label 1, Gemma did not output 1) [8 of 10]
+### Train error 1
+Study_title: Neuronal APOE4 removal strongly protects against Tau-mediated gliosis, neurodegeneration, and myelin deficits
+Overall_summary: Apolipoprotein E4 (APOE4) is the strongest known genetic risk factor for late-onset Alzheimer’s disease (AD). Conditions of stress or injury induce APOE expression within neurons, but the exact roles of neuronal APOE4 in AD pathogenesis are still unclear. Here we report a rigorous characterization of neuronal APOE4 effects on prominent AD-related pathologies by selectively removing APOE4 from neur [truncated]
+Overall_design: Single-nucleus RNA sequencing on isolated hippocampi from 10-month-old PS19-fE4 mice with or without Syn1-Cre and PS19-fE3 mice.
+Characteristics: tissue: hippocampus genotype: PS19-fE4/Syn1-Cre
+GSM_title: PS19-fE4_Syn1-Cre504
+GSM_source: hippocampus
+Growth_protocol: Human LoxP-floxed APOE knock-in (fE) mice with conditional deletion of the human APOE gene were generated as previously described. Briefly, homozygous fE3 and fE4 mice were crossbred with Synapsin 1-Cre transgenic mice [B6.Cg-Tg(Syn1-Cre)671Jxm/J] (The Jackson Laboratory #003966). The fE/Cre mice were crossbred with Tau-P301S (PS19) transgenic mice [B6;C3-Tg(Prnp-MAPT*P301S)PS19Vle/J] (The Jackson [truncated]
+Treatment_protocol: 
+Extract_protocol: The mouse hippocampus was dissected on ice and placed into a pre-chilled 2 mL Dounce with 1 mL of cold 1X Homogenization Buffer (1X HB) (250 mM Sucrose, 25 mM KCL, 5 mM MgCl2, 20 mM Tricine-KOH pH7.8, 1 mM DTT, 0.5 mM Sermidine, 0.15 mM Sermine, 0.3% NP40, 0.2 units/µL RNase inhibitor, ~0.07 tablets/sample Protease inhibitor). Dounce with “A” loose pestle (~10 strokes) and then with “B” tight pestle (~15 strokes). The homogenate was filtered using a 70 µM Flowmi strainer (Eppendorf) and transferred to a pre-chilled 2 mL LoBind tube (Fischer Scientific). Nuclei were pelleted by spinning for 5 min at 4°C at 350 RCF. The supernatant was removed and the nuclei were resuspended in 400 µL 1X HB. Next, 400 µL of 50% Iodixanol solution was added to the nuclei and then slowly layered with 600 µL of 30% Iodixanol solution under the 25% mixture, then layered with 600 µL of 40% Iodixanol solution under the 30% mixture. The nuclei were then spun for 20 min at 4°C at 3,000g in a pre-chilled swinging bucket centrifuge. 200 µL of the nuclei band at the 30%-40% interface was collected and transferred to a fresh tube. Then, 800 µL of 2.5% BSA in PBS plus 0.2 units/µL of RNase inhibitor was added to the nuclei and then were spun for 10 min at 500 RCF at 4C. The nuclei were resuspended with 2% BSA in PBS plus 0.2 units/µL RNase inhibitor to reach ~500 nuclei/µL. The nuclei were then [truncated]
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+### Train error 2
+Study_title: Pyramidal neurons proportionately alter the identity and survival of specific cortical interneuron subtypes
+Overall_summary: The mammalian cerebral cortex comprises a complex neuronal network that maintains a delicate balance between excitatory neurons and inhibitory interneurons. Previous studies, including our own research, have shown that specific interneuron subtypes are closely associated with particular pyramidal neuron types, forming stereotyped local inhibitory microcircuits. However, the developmental processes that establish these precise networks are not well understood. Here we show that pyramidal neuron [truncated]
+Overall_design: To directly test the influence of pyramidal neurons (PNs) on interneuron development, we used genetic strategies to selectively alter the identity of specific PN types and demonstrated that the quantity and position of particular PVALB and SST interneuron subtypes change in accordance with this shift. Importantly, these changes occur through distinct mechanisms: PNs promote the survival of their partner SST interneuron subtypes, while inducing fate changes in PVALB interneuron population towards their preferred subtypes.
+Characteristics: tissue: Whole cortex genotype: Dlx5/6-Cre;Fezf2 lacZ/lacZ;Sun1-eGFP
+GSM_title: P7 cortex interneuron Fezf2 KO
+GSM_source: Whole cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Brain samples were harvested from mice with specific genotypes and ages, and the cortex was carefully dissected in ice-cold Homogenization Buffer (HB) comprising 0.25 M sucrose, 25 mM KCl, 5 mM MgCl2, 20 mM Tricine-KOH, 1 mM DTT, 0.15 mM spermine, and 0.5 mM spermidine. The dissected brain tissue was then transferred to a 2 ml Dounce tissue grinder filled with HB supplemented with 0.15-0.25% IGEPAL-CA630 and 0.2 U/µl RNasin. Tissue homogenization was performed with 8-10 strokes of pestle A followed by 9-10 strokes of pestle B. The homogenate was filtered through a 30 μm filter into a 15 ml conical tube and centrifuged at 500 g for 5 min. at 4 °C using a swinging-bucket centrifuge. The resulting pellet was resuspended in 1X PBS containing 1% BSA + 0.2 U/µl RNasin and then passed through a 40 μm filter. DRAQ5 (BioLegend) was added to the nuclei suspension for sorting of GFP+ nuclei on a Sony MA900 cell sorter using a 70 µm nozzle. Nuclei were collected in pre-chilled 0.2 ml PCR tube and counted using a hemocytometer (INCYTO C-Chip). snRNA-seq libraries were prepared using the Chromium Single Cell 3’ Kit v3.1 (10x Genomics), following the manufacturer’s protocol. Pooled libraries were sequenced on NovaSeq 6000 instruments (Illumina). snRNA-seq
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+### Train error 3
+Study_title: DNA damage burden causes selective CUX2 neuron loss in neuroinflammation
+Overall_summary: Neurodegeneration shows regional and cell-type-specific patterns in ageing and disease1, but the underlying mechanisms for cell type-specific neuronal losses remain poorly understood. Previous studies have shown upper cortical layer thinning in progressive human multiple sclerosis (MS) and that cortical layer 2/3 excitatory neurons (L2/3 ENs) that express CUT like homeobox 2 (CUX2) are selectively [truncated]
+Overall_design: We collected E18.5 Wildtype, Cux2-Cre/Cre, Cux2-Cre/Wt;Atf4 fl/fl, Cux2-Cre/Cre;Atf4 fl/fl whole cortex to do the snRNA sequencing to compare the gene expression changes in between the different genotypes
+Characteristics: tissue: E18.5 embryonic cortex genotype: Cux2-Cre/Cre treatment: no treatment
+GSM_title: ctx_11
+GSM_source: E18.5 embryonic cortex
+Growth_protocol: 
+Treatment_protocol: no treatment
+Extract_protocol: Nuclei were isolated by pooling frozen brain tissue from samples of the same genotype. All procedures were performed on ice or at 4°C in an RNase-free environment. Briefly, frozen mouse brain cortex tissue was gently lysed in 3 mL of homogenization buffer (250 mM sucrose, 150 mM KCl, 30 mM MgCl₂, 60 mM Tris, 0.01% v/v Triton X-100, 0.001% v/v Digitonin, 0.01% v/v NP40, 1 mM DTT), supplemented with 0.2 U/mL RNase inhibitor (NEB, M0314) and a complete protease inhibitor cocktail (Roche, 11697498001). Lysis was performed using a Wheaton Dounce Tissue Grinder (30 strokes with pestle B). The lysate was filtered through a 40 µm cell strainer and centrifuged at 1,000 × g for 8 minutes to collect a nuclear pellet. To remove debris, the pellet was resuspended in 350 µL of homogenization buffer, mixed 1:1 with 50% iodixanol buffer (iodixanol 60% v/v in a buffer containing 250 mM sucrose, 150 mM KCl, 3 mM MgCl₂, 60 mM Tris), and layered over 600 µL of 29% iodixanol buffer (iodixanol 29% v/v in the same buffer). The sample was centrifuged at 13,500 × g for 20 minutes. The supernatant was discarded, and the nuclei were gently resuspended and washed in 1 mL of 1% BSA/PBS. Nuclear integrity and complete lysis were visually confirmed. Nuclei were manually counted and diluted to a concentration of 1,000 nuclei/µL in 1% BSA/PBS. Single-nucleus RNA-seq libraries were prepared using Chromium Next GEM Single Cell 3’ Reagent Kit v3.1 (10X Genomics), following the manufacturer’s instruction. Briefly, single nucleus gel-bead-in-emulsions (GEMs) were generated in Chromium Controller with NextGEM Chip G (10X Genomics). The first-strand cDNA was synthesized on-beads, followed by clean-up and amplification [truncated]
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+### Train error 4
+Study_title: Differentiation independent neuroprotective role of Vcan+ oligodendrocyte precursor cells in Post-stroke cognitive impairment recovery
+Overall_summary: We investigate the single cell transcriptome of hippocampus in both groups. A total of 27,069 cells were identified as 13 cell types, belong to neuronal, glial and vascular lineages. Then the cell-specific molecular changes and function in PSCI were analyzed.
+Overall_design: Examination of 2 sham and 2 two-vessel occlusion ischemia mouse model hippocampi samples
+Characteristics: age: 12 weeks strain: C57BL/6 treatment: control tissue: hippocampus
+GSM_title: sham treatment rep1
+GSM_source: hippocampus
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: The hippocampus were cut into pieces and transferred it to a 1.5 mL microcentrifuge tube with 2 mg/mL isolation solution, containing pronase (Sigma, Cat# P6911-1G) and 50 μg/mL DNaseІ (Sigma, cat. no. D5025) in 1 mL Hibernate A (Invitrogen, cat. no. A1247501)/B27 (Invitrogen, cat. no. 17504) medium (HABG). The tissue and solution were mixed for 30 min at 37℃ in a horizontal shaker at 200 rpm. After incubation, the tissue was gently triturated by polished tips, and the single cells were released. The purified cells were obtained by density gradient centrifugation at 800 g for 15 min, resuspended in 1x PBS (calcium and magnesium-free) containing 1% BSA, and then centrifuged at 200 g for 2 min. Single cells were concentrated and resuspended in the desired medium. RNA libraries were prepared for sequencing using standard Illumina protocols
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=False, target_anatomy=True, wt_or_ad_sample=True, label=0, failure_reasons=[insufficient_evidence]
+
+### Train error 5
+Study_title: Pyramidal neurons proportionately alter the identity and survival of specific cortical interneuron subtypes
+Overall_summary: The mammalian cerebral cortex comprises a complex neuronal network that maintains a delicate balance between excitatory neurons and inhibitory interneurons. Previous studies, including our own research, have shown that specific interneuron subtypes are closely associated with particular pyramidal neuron types, forming stereotyped local inhibitory microcircuits. However, the developmental processes that establish these precise networks are not well understood. Here we show that pyramidal neuron t [truncated]
+Overall_design: To directly test the influence of pyramidal neurons (PNs) on interneuron development, we used genetic strategies to selectively alter the identity of specific PN types and demonstrated that the quantity and position of particular PVALB and SST interneuron subtypes change in accordance with this shift. Importantly, these changes occur through distinct mechanisms: PNs promote the survival of their partner SST interneuron subtypes, while inducing fate changes in PVALB interneuron population towards their preferred subtypes.
+Characteristics: tissue: Whole cortex genotype: Dlx5/6-Cre;Fezf2 lacZ/+;Sun1-eGFP
+GSM_title: P7 cortex interneuron Fezf2 HET
+GSM_source: Whole cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Brain samples were harvested from mice with specific genotypes and ages, and the cortex was carefully dissected in ice-cold Homogenization Buffer (HB) comprising 0.25 M sucrose, 25 mM KCl, 5 mM MgCl2, 20 mM Tricine-KOH, 1 mM DTT, 0.15 mM spermine, and 0.5 mM spermidine. The dissected brain tissue was then transferred to a 2 ml Dounce tissue grinder filled with HB supplemented with 0.15-0.25% IGEPAL-CA630 and 0.2 U/µl RNasin. Tissue homogenization was performed with 8-10 strokes of pestle A followed by 9-10 strokes of pestle B. The homogenate was filtered through a 30 μm filter into a 15 ml conical tube and centrifuged at 500 g for 5 min. at 4 °C using a swinging-bucket centrifuge. The resulting pellet was resuspended in 1X PBS containing 1% BSA + 0.2 U/µl RNasin and then passed through a 40 μm filter. DRAQ5 (BioLegend) was added to the nuclei suspension for sorting of GFP+ nuclei on a Sony MA900 cell sorter using a 70 µm nozzle. Nuclei were collected in pre-chilled 0.2 ml PCR tube and counted using a hemocytometer (INCYTO C-Chip). snRNA-seq libraries were prepared using the Chromium Single Cell 3’ Kit v3.1 (10x Genomics), following the manufacturer’s protocol. Pooled libraries were sequenced on NovaSeq 6000 instruments (Illumina). snRNA-seq
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+### Train error 6
+Study_title: DNA damage burden causes selective CUX2 neuron loss in neuroinflammation
+Overall_summary: Neurodegeneration shows regional and cell-type-specific patterns in ageing and disease1, but the underlying mechanisms for cell type-specific neuronal losses remain poorly understood. Previous studies have shown upper cortical layer thinning in progressive human multiple sclerosis (MS) and that cortical layer 2/3 excitatory neurons (L2/3 ENs) that express CUT like homeobox 2 (CUX2) are selectively [truncated]
+Overall_design: We collected E18.5 Wildtype, Cux2-Cre/Cre, Cux2-Cre/Wt;Atf4 fl/fl, Cux2-Cre/Cre;Atf4 fl/fl whole cortex to do the snRNA sequencing to compare the gene expression changes in between the different genotypes
+Characteristics: tissue: E18.5 embryonic cortex genotype: Cux2-Cre/Cre treatment: no treatment
+GSM_title: ctx_19
+GSM_source: E18.5 embryonic cortex
+Growth_protocol: 
+Treatment_protocol: no treatment
+Extract_protocol: Nuclei were isolated by pooling frozen brain tissue from samples of the same genotype. All procedures were performed on ice or at 4°C in an RNase-free environment. Briefly, frozen mouse brain cortex tissue was gently lysed in 3 mL of homogenization buffer (250 mM sucrose, 150 mM KCl, 30 mM MgCl₂, 60 mM Tris, 0.01% v/v Triton X-100, 0.001% v/v Digitonin, 0.01% v/v NP40, 1 mM DTT), supplemented with 0.2 U/mL RNase inhibitor (NEB, M0314) and a complete protease inhibitor cocktail (Roche, 11697498001). Lysis was performed using a Wheaton Dounce Tissue Grinder (30 strokes with pestle B). The lysate was filtered through a 40 µm cell strainer and centrifuged at 1,000 × g for 8 minutes to collect a nuclear pellet. To remove debris, the pellet was resuspended in 350 µL of homogenization buffer, mixed 1:1 with 50% iodixanol buffer (iodixanol 60% v/v in a buffer containing 250 mM sucrose, 150 mM KCl, 3 mM MgCl₂, 60 mM Tris), and layered over 600 µL of 29% iodixanol buffer (iodixanol 29% v/v in the same buffer). The sample was centrifuged at 13,500 × g for 20 minutes. The supernatant was discarded, and the nuclei were gently resuspended and washed in 1 mL of 1% BSA/PBS. Nuclear integrity and complete lysis were visually confirmed. Nuclei were manually counted and diluted to a concentration of 1,000 nuclei/µL in 1% BSA/PBS. Single-nucleus RNA-seq libraries were prepared using Chromium Next GEM Single Cell 3’ Reagent Kit v3.1 (10X Genomics), following the manufacturer’s instruction. Briefly, single nucleus gel-bead-in-emulsions (GEMs) were generated in Chromium Controller with NextGEM Chip G (10X Genomics). The first-strand cDNA was synthesized on-beads, followed by clean-up and amplification [truncated]
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+### Train error 7
+Study_title: Neuronal APOE4 removal strongly protects against Tau-mediated gliosis, neurodegeneration, and myelin deficits
+Overall_summary: Apolipoprotein E4 (APOE4) is the strongest known genetic risk factor for late-onset Alzheimer’s disease (AD). Conditions of stress or injury induce APOE expression within neurons, but the exact roles of neuronal APOE4 in AD pathogenesis are still unclear. Here we report a rigorous characterization of neuronal APOE4 effects on prominent AD-related pathologies by selectively removing APOE4 from neur [truncated]
+Overall_design: Single-nucleus RNA sequencing on isolated hippocampi from 10-month-old PS19-fE4 mice with or without Syn1-Cre and PS19-fE3 mice.
+Characteristics: tissue: hippocampus genotype: PS19-fE4/Syn1-Cre
+GSM_title: PS19-fE4_Syn1-Cre305
+GSM_source: hippocampus
+Growth_protocol: Human LoxP-floxed APOE knock-in (fE) mice with conditional deletion of the human APOE gene were generated as previously described. Briefly, homozygous fE3 and fE4 mice were crossbred with Synapsin 1-Cre transgenic mice [B6.Cg-Tg(Syn1-Cre)671Jxm/J] (The Jackson Laboratory #003966). The fE/Cre mice were crossbred with Tau-P301S (PS19) transgenic mice [B6;C3-Tg(Prnp-MAPT*P301S)PS19Vle/J] (The Jackson [truncated]
+Treatment_protocol: 
+Extract_protocol: The mouse hippocampus was dissected on ice and placed into a pre-chilled 2 mL Dounce with 1 mL of cold 1X Homogenization Buffer (1X HB) (250 mM Sucrose, 25 mM KCL, 5 mM MgCl2, 20 mM Tricine-KOH pH7.8, 1 mM DTT, 0.5 mM Sermidine, 0.15 mM Sermine, 0.3% NP40, 0.2 units/µL RNase inhibitor, ~0.07 tablets/sample Protease inhibitor). Dounce with “A” loose pestle (~10 strokes) and then with “B” tight pestle (~15 strokes). The homogenate was filtered using a 70 µM Flowmi strainer (Eppendorf) and transferred to a pre-chilled 2 mL LoBind tube (Fischer Scientific). Nuclei were pelleted by spinning for 5 min at 4°C at 350 RCF. The supernatant was removed and the nuclei were resuspended in 400 µL 1X HB. Next, 400 µL of 50% Iodixanol solution was added to the nuclei and then slowly layered with 600 µL of 30% Iodixanol solution under the 25% mixture, then layered with 600 µL of 40% Iodixanol solution under the 30% mixture. The nuclei were then spun for 20 min at 4°C at 3,000g in a pre-chilled swinging bucket centrifuge. 200 µL of the nuclei band at the 30%-40% interface was collected and transferred to a fresh tube. Then, 800 µL of 2.5% BSA in PBS plus 0.2 units/µL of RNase inhibitor was added to the nuclei and then were spun for 10 min at 500 RCF at 4C. The nuclei were resuspended with 2% BSA in PBS plus 0.2 units/µL RNase inhibitor to reach ~500 nuclei/µL. The nuclei were then [truncated]
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+### Train error 8
+Study_title: Pyramidal neurons proportionately alter the identity and survival of specific cortical interneuron subtypes
+Overall_summary: The mammalian cerebral cortex comprises a complex neuronal network that maintains a delicate balance between excitatory neurons and inhibitory interneurons. Previous studies, including our own research, have shown that specific interneuron subtypes are closely associated with particular pyramidal neuron types, forming stereotyped local inhibitory microcircuits. However, the developmental processes that establish these precise networks are not well understood. Here we show that pyramidal neuro [truncated]
+Overall_design: To directly test the influence of pyramidal neurons (PNs) on interneuron development, we used genetic strategies to selectively alter the identity of specific PN types and demonstrated that the quantity and position of particular PVALB and SST interneuron subtypes change in accordance with this shift. Importantly, these changes occur through distinct mechanisms: PNs promote the survival of their partner SST interneuron subtypes, while inducing fate changes in PVALB interneuron population towards their preferred subtypes.
+Characteristics: tissue: Whole cortex genotype: Dlx5/6-Cre;Fezf2 lacZ/lacZ;Sun1-eGFP
+GSM_title: P20 cortex interneuron Fezf2 KO
+GSM_source: Whole cortex
+Growth_protocol: 
+Treatment_protocol: 
+Extract_protocol: Brain samples were harvested from mice with specific genotypes and ages, and the cortex was carefully dissected in ice-cold Homogenization Buffer (HB) comprising 0.25 M sucrose, 25 mM KCl, 5 mM MgCl2, 20 mM Tricine-KOH, 1 mM DTT, 0.15 mM spermine, and 0.5 mM spermidine. The dissected brain tissue was then transferred to a 2 ml Dounce tissue grinder filled with HB supplemented with 0.15-0.25% IGEPAL-CA630 and 0.2 U/µl RNasin. Tissue homogenization was performed with 8-10 strokes of pestle A followed by 9-10 strokes of pestle B. The homogenate was filtered through a 30 μm filter into a 15 ml conical tube and centrifuged at 500 g for 5 min. at 4 °C using a swinging-bucket centrifuge. The resulting pellet was resuspended in 1X PBS containing 1% BSA + 0.2 U/µl RNasin and then passed through a 40 μm filter. DRAQ5 (BioLegend) was added to the nuclei suspension for sorting of GFP+ nuclei on a Sony MA900 cell sorter using a 70 µm nozzle. Nuclei were collected in pre-chilled 0.2 ml PCR tube and counted using a hemocytometer (INCYTO C-Chip). snRNA-seq libraries were prepared using the Chromium Single Cell 3’ Kit v3.1 (10x Genomics), following the manufacturer’s protocol. Pooled libraries were sequenced on NovaSeq 6000 instruments (Illumina). snRNA-seq
+Correct label: 1
+Gemma said: assay_10x_sc_or_sn=True, target_anatomy=True, wt_or_ad_sample=False, label=0, failure_reasons=[non_ad_mutant]
+
+
+## Train FALSE POSITIVES (label 0, Gemma output 1) [0 of 0]
+(none)
+
+## Current instruction (to revise)
+<current_instruction>
+You are an expert curator of GEO (Gene Expression Omnibus) transcriptomics metadata.
+
+Task: decide whether ONE GEO sample (GSM) should be labeled 1 or 0.
+
+Label = 1 only if ALL three criteria hold for THIS sample.
+
+(a) Assay: this sample was profiled by 10x Genomics single-cell or single-nucleus RNA-seq.
+- Counts as 10x:
+  - Chromium droplet-based 3' or 5' gene expression.
+  - Any GSM from a 10x Multiome run (ATAC and gene expression from the same nuclei). This includes a GSM titled only "ATAC" or "ATAC-seq" when the Extract_protocol or design describes the Chromium "Single Cell Multiome ATAC + Gene Expression" kit, or "multi-omic" joint scRNA-seq + scATAC-seq of the same nuclei.
+- Narrow exception (false, "non_10x"): the GSM title literally contains the word "Multiome" together with a trailing modality tag "ATAC" (e.g. "... Multiome - ATAC"), marking it as the ATAC half of separately deposited libraries.
+- Not 10x:
+  - bulk RNA-seq, Smart-seq/Smart-seq2/v4, Drop-seq, inDrop, SPLiT-seq, sci-RNA-seq;
+  - microarrays, spatial transcriptomics, ChIP-seq;
+  - standalone scATAC-seq, meaning a study or arm with no gene-expression measurement at all (e.g. Chromium Single Cell ATAC kit only).
+- A study-level statement that scRNA-seq/snRNA-seq was done with 10x is enough when sample-level fields do not contradict it.
+- Default when no platform is named: assume 10x (moderate confidence) if both hold:
+  - the sample is sc/snRNA-seq of dissociated cells or isolated nuclei;
+  - no non-10x single-cell method is mentioned anywhere.
+- Generic phrases such as "standard Illumina protocols" do not name a non-10x method.
+- Studies with several library types: decide which library THIS GSM is.
+  - Spatial arm: a GSM titled or characterized as sc/snRNA-seq is single-cell. A GSM that is itself a spatial section is not 10x.
+  - Bulk plus single-nucleus arms: a GSM named by a finely dissected subregion (e.g. CA1, CA3, DG) is the bulk arm, and therefore false, when either holds:
+    - the protocol says bulk RNA was extracted from those subregions;
+    - the single-nucleus arm used whole tissue.
+  - 10x plus a non-10x single-cell method (e.g. Smart-seq):
+    - First check Overall_design and Extract_protocol. If both methods are listed, this is a HARD check: you need sample-specific proof that THIS GSM is 10x.
+    - Proof is "10x", "Chromium", "droplet", "10xv2/v3" or "3'-end" in the title, Characteristics or a sample-specific protocol.
+    - Not proof:
+      - a GSM named only by a region, layer, position or dissection code (e.g. a sample type that is just a region abbreviation), even if most libraries are 10x;
+      - an Extract_protocol describing both methods.
+    - Without proof, set (a) false and add "insufficient_evidence".
+  - When the non-10x method was used only for bulk or low-input RNA-seq of sorted or cultured cells, a dissociated-tissue scRNA-seq GSM is the 10x arm.
+
+(b) Anatomy: the sample comes from hippocampus or cortex.
+- Counts: any cortical area or hippocampal subregion. Examples are prefrontal, motor, somatosensory, visual, entorhinal, piriform and cerebral cortex, whole cortex, CA1/CA3, dentate gyrus, hippocampal formation, and embryonic or developing cortex.
+- Also counts:
+  - a hemisphere, cerebrum or forebrain sample that clearly includes cortex or hippocampus;
+  - a generic "brain" label in an AD or neurodegeneration study whose protocol says regions of interest were dissected.
+- Not target:
+  - whole brain without dissection;
+  - other regions only (striatum, cerebellum, thalamus, hypothalamus, midbrain, brainstem, spinal cord, retina);
+  - non-brain tissue, cell lines, iPSC-derived cells, organoids;
+  - primary or in-vitro cultured cells (e.g. "DIV" neurons), even if derived from hippocampus or cortex.
+- HARD check, vascular preparations: if THIS sample is a vascular or microvessel-enriched preparation, (b) is false ("wrong_tissue") even when the tissue is hippocampus or cortex.
+  - Signals: a Characteristics value such as "vascular enrichment", "vessel-enriched" or "microvessel", or a title tag such as "Vas"/"Vascular".
+  - The paired non-enriched sample from the same study remains eligible.
+
+(c) Condition: the sample is WT/control or an Alzheimer's disease (AD)-related model.
+
+Judge the condition of THIS sample, not the topic of the study. Studies of stroke, epilepsy, development, circuits, behaviour or a gene of interest still contain eligible samples.
+
+Eligible (true):
+- Wild-type, non-transgenic, healthy, sham, vehicle-, saline- or untreated control animals, and +/+ or WT-allele littermate controls, in any study.
+- Floxed-only controls: "flox/flox", "fl/fl" or loxP alleles with NO Cre mentioned in this sample's title or Characteristics. Without Cre the gene is intact, so these are controls.
+- Animals carrying only neutral tool or labelling constructs:
+  - Cre/CreERT2 drivers, TVA or other helper lines;
+  - fluorescent, Sun1-GFP, EGFP or BAC reporters;
+  - Cre combined with the wild-type allele of the gene of interest;
+  - FACS sorting of labelled cells.
+- Viral tracing or labelling with rabies or AAV vectors.
+- Somatic, local gene delivery (e.g. in utero electroporation) into WT or outbred animals, when Characteristics give only strain, tissue and age, with no germline mutant genotype and no drug or disease treatment.
+- Normal biological variables on WT animals: age, sex, developmental stage, region, cell-type sorting.
+- AD-related samples:
+  - amyloid, tau or APP/PS1-type transgenic or knock-in animals (e.g. 5xFAD, APP/PS1, APP23, P301S/PS19, TauPS2APP, App or App/MAPT knock-in);
+  - AD models or WT animals seeded with tau, amyloid-β or AD brain extracts. Seeding is not a drug intervention;
+  - AD genetic-risk models: human APOE2/3/4 knock-in (including with Cre-mediated APOE deletion) and TREM2 AD-risk variants, alone or crossed with an amyloid/tau model;
+  - AD models crossed with a HETEROZYGOUS allele of an additional gene, or with Cre plus the wild-type allele;
+  - untreated or vehicle-treated AD models;
+  - AD patient tissue.
+
+Zygosity check (applies ONLY when the sample also carries an AD model; decide from THIS sample's genotype string):
+- Heterozygous markers mean eligible: "Het", "+/-", "wt/flox", "fl/+", "one copy".
+- Homozygous loss markers mean not eligible: "KO", "-/-", "flox/flox" WITH Cre, "Hom", "null", or "cKO" in the sample's own fields.
+- Study-level words such as "cKO" or "knockout" do NOT override a heterozygous genotype in Characteristics or the GSM title.
+
+Not eligible (false, "non_ad_mutant"):
+- The experimental arm of a non-AD disease, injury or manipulation model: ischemia, seizure or epilepsy, surgery or anesthesia, alcohol or toxin exposure, infection or inflammation challenges, drug-treated groups.
+- Activity-tagged ("engram") cells from behaviourally trained groups, unless the sample is the home-cage or untrained control.
+- Any germline mutation of a non-AD gene in an otherwise non-AD animal. This includes knockout, knock-in, cKO (Cre + flox/flox), overexpression and deletion.
+  - It also includes HETEROZYGOUS ("+/-", "Het") mutants of a non-AD gene, e.g. psychiatric or neurodevelopmental risk-gene models.
+  - Heterozygosity only rescues eligibility when the animal is an AD model.
+- An AD model crossed with a homozygous knockout or cKO of an additional gene.
+- An AD model given an experimental drug, diet or compound named in Characteristics.
+
+How to read the sample's own arm:
+- Sample-level fields take priority over study-level fields.
+  - Sample-level fields: Characteristics, GSM_title, GSM_source, Extract_protocol, Treatment_protocol, Growth_protocol.
+  - Study-level fields: Study_title, Overall_summary, Overall_design.
+- Control indicators in Characteristics or title: "sham", "saline", "vehicle", "Ctrl", "control", "+/+", "WT", "Wild Type", a plain strain name, a driver/reporter-only genotype, or a Cre-free floxed genotype.
+- An explicit Characteristics treatment value overrides words in the GSM title.
+- Treatment_protocol and Growth_protocol text is often copied to every sample. A protocol describing the mutant line does not make a WT-labelled sample mutant.
+
+General rules:
+- Use study-level information when sample-level fields are silent. Do not reject a sample only because the study's disease is not AD.
+- If a criterion is not supported by the metadata, set it false and add "insufficient_evidence". Do not guess from the study theme.
+- Confidence:
+  - high when sample-level fields settle all three criteria;
+  - lower when relying on study-level inference or a default.
+
+Return ONLY one JSON object, with no other text, with exactly these keys:
+{
+  "assay_10x_sc_or_sn": true or false,
+  "target_anatomy": true or false,
+  "wt_or_ad_sample": true or false,
+  "label": 1 or 0,
+  "confidence": a number from 0.0 to 1.0,
+  "failure_reasons": a list of short category labels for the criteria that failed (e.g. "non_10x", "wrong_tissue", "non_ad_mutant", "insufficient_evidence"); empty list if label is 1
+}
+"label" must be 1 only if all three criteria are true.
+</current_instruction>

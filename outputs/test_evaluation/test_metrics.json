@@ -1,0 +1,40 @@
+{
+  "selected_generation": 3,
+  "prompt_hash": "1ad3e9f6fb19598a",
+  "positive_class": 1,
+  "inference_config": {
+    "kv_cache_dtype": "auto",
+    "gpu_memory_utilization": 0.95,
+    "batch_cap": 32,
+    "inference_mode": "offline vllm.LLM; batch_cap prompts per generate() call (classify chunk_size)",
+    "prefix_caching": true,
+    "max_model_len": 16384,
+    "max_new_tokens": 256,
+    "temperature": 0.0,
+    "seed": 42,
+    "benchmark": null,
+    "notes": [
+      "User asked to skip the pre-run benchmark for this run (2026-10-05). Config reused from the 2026-10-05 07:39 benchmark (auto/0.95/cap32: 61.2 req/min, 32/32 agreement with baseline; fp8 engine init failed)."
+    ],
+    "frozen_at": "2026-10-05T20:31:53"
+  },
+  "evaluated_at": "2026-10-06T04:45:21",
+  "n": 676,
+  "n_positive": 340,
+  "prevalence": 0.5029585798816568,
+  "TP": 326,
+  "FP": 8,
+  "TN": 328,
+  "FN": 14,
+  "recall": 0.9588235294117647,
+  "precision": 0.9760479041916168,
+  "specificity": 0.9761904761904762,
+  "FPR": 0.023809523809523808,
+  "NPV": 0.9590643274853801,
+  "F1": 0.9673590504451038,
+  "F2": 0.9622195985832349,
+  "accuracy": 0.9674556213017751,
+  "balanced_accuracy": 0.9675070028011205,
+  "predicted_positive_rate": 0.4940828402366864,
+  "parse_error_count": 0
+}

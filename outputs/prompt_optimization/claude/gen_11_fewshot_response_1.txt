@@ -1,0 +1,59 @@
+```json
+[
+  {"source": 1, "fields": {
+    "Study_title": "Boosting PLCG2 levels in microglia modestly limits tau burden in a tauopathy mouse",
+    "Overall_summary": "PLCG2 variants alter Alzheimer's disease risk through microglial signaling. In tau P301S mice carrying an inducible human PLCG2 transgene, either the reference allele (PLCG2-WT) or the protective P522R allele, we examined phospho-tau, neuronal loss and microglial states. Single-cell transcriptomics showed the reference allele expanded reactive microglial clusters.",
+    "Overall_design": "Cortical single-cell RNA-seq of 20 animals: 10 PLCG2-WT and 10 PLCG2-P522R, each split into uninduced and tamoxifen-induced groups of 5.",
+    "Characteristics": "tissue: cerebral cortex genotype: WT treatment: TAM Sex: Female",
+    "GSM_title": "PLC-ctx-14",
+    "GSM_source": "cerebral cortex",
+    "Growth_protocol": "",
+    "Treatment_protocol": "",
+    "Extract_protocol": "After saline perfusion, cortex was minced and enzymatically dissociated with an automated tissue dissociator. Myelin debris, erythrocytes and dead cells were depleted with magnetic beads; viability exceeded 90%. About 8,000 cells per sample were loaded on a 10x Genomics Chromium controller using 3' v3 chemistry, cDNA was amplified, libraries built per the vendor protocol and sequenced on an Illumina NovaSeq at roughly 30,000 reads per cell."
+  }},
+  {"source": 2, "fields": {
+    "Study_title": "Inducible ABI3 overexpression shifts microglial states in tau transgenic mice",
+    "Overall_summary": "ABI3 is a microglia-enriched Alzheimer's disease risk gene. We bred tau P301S mice with a conditional human ABI3 transgene, either the common allele (ABI3-WT) or the S209F risk variant, and measured tau phosphorylation and neurodegeneration. Single-cell sequencing indicated that the common allele promoted disease-associated microglia while S209F favored interferon-responsive microglia.",
+    "Overall_design": "Single-cell RNA-seq of cortex from 16 mice: 8 ABI3-WT and 8 ABI3-S209F, half of each receiving tamoxifen and half vehicle.",
+    "Characteristics": "tissue: cortex genotype: WT treatment: TAM Sex: Female",
+    "GSM_title": "AB3-sc-07",
+    "GSM_source": "cortex",
+    "Growth_protocol": "",
+    "Treatment_protocol": "",
+    "Extract_protocol": "Animals were perfused with cold PBS; cortices were removed and digested with a papain-based neural dissociation kit at 37 C. Myelin removal beads, red cell lysis and dead cell depletion followed. Cells (>90% viable) were resuspended in PBS with 0.5% BSA and captured on the Chromium system (10x Genomics, Single Cell 3' v3), targeting 7,000 cells. Libraries were indexed and sequenced on Illumina HiSeq to about 40,000 reads per cell."
+  }},
+  {"source": 3, "fields": {
+    "Study_title": "Raising TREM2 dosage engages microglia and partially protects against tau-driven neuron loss",
+    "Overall_summary": "The microglial receptor TREM2 is a major Alzheimer's disease risk locus. Using tau P301S mice with tamoxifen-controlled expression of human TREM2, either the reference form (TREM2-WT) or the R62H variant, we found the reference form slightly lowered soluble phospho-tau and preserved synaptic markers. Single-cell profiling linked it to enhanced DAM programs, whereas R62H skewed toward antigen-presenting microglia.",
+    "Overall_design": "Cortex from 18 mice was profiled by scRNA-seq: 9 TREM2-WT and 9 TREM2-R62H, each divided into induced and non-induced animals.",
+    "Characteristics": "tissue: neocortex genotype: WT treatment: TAM Sex: Female",
+    "GSM_title": "TR2-sample-03",
+    "GSM_source": "neocortex",
+    "Growth_protocol": "",
+    "Treatment_protocol": "",
+    "Extract_protocol": "Following transcardial PBS perfusion, neocortex was dissected and dissociated enzymatically at 37 C. Myelin was removed with magnetic beads, then red cells and dead cells were eliminated. Suspensions with >90% viability were loaded onto a 10x Genomics Chromium chip (3' gene expression v3) at ~6,500 cells per sample; GEM-RT, cDNA amplification and library construction followed the manufacturer's guide, with sequencing on an Illumina instrument at ~35,000 reads per cell."
+  }},
+  {"source": 4, "fields": {
+    "Study_title": "Conditional CD33 expression tunes microglial responses in a tauopathy model",
+    "Overall_summary": "CD33 is an Alzheimer's disease-associated microglial receptor. We crossed tau P301S mice with an inducible human CD33 transgene, carrying either the full-length allele (CD33-WT) or a variant lacking exon 2, and evaluated phospho-tau and neurodegeneration. Single-cell RNA-seq showed the full-length allele dampened homeostatic-to-reactive transitions while the variant allowed DAM expansion.",
+    "Overall_design": "Single-cell RNA-seq on cortex from 20 mice: 10 CD33-WT and 10 CD33-dE2, each with 5 control and 5 tamoxifen-treated.",
+    "Characteristics": "tissue: brain cortex genotype: WT treatment: TAM Sex: Male",
+    "GSM_title": "CD-cx-18",
+    "GSM_source": "brain cortex",
+    "Growth_protocol": "",
+    "Treatment_protocol": "",
+    "Extract_protocol": "Mice were perfused with PBS and cortical tissue digested using an enzymatic neural dissociation kit on a heated dissociator. Myelin, erythrocytes and nonviable cells were removed by bead-based steps. Cells were suspended in Ca/Mg-free PBS with 0.5% FBS and ~8,500 cells per sample were run on a Chromium controller (10x Genomics) with 3' v3 reagents. Barcoded cDNA was amplified, fragmented and indexed, and libraries sequenced on Illumina HiSeq at 25,000-45,000 reads per cell."
+  }},
+  {"source": 5, "fields": {
+    "Study_title": "INPP5D overexpression in microglia and its effect on tau pathology",
+    "Overall_summary": "INPP5D, encoding the phosphatase SHIP1, is linked to Alzheimer's disease risk via microglia. Tau P301S mice were combined with a tamoxifen-inducible human INPP5D transgene, either the reference allele (INPP5D-WT) or a catalytically weakened variant. The reference allele mildly reduced phospho-tau, and single-cell sequencing revealed shifts in DAM versus MHCII-high microglial subsets.",
+    "Overall_design": "Cortical scRNA-seq from 24 mice: 12 INPP5D-WT and 12 INPP5D-variant, each comprising 6 uninduced and 6 tamoxifen-induced animals.",
+    "Characteristics": "tissue: cortex genotype: WT treatment: TAM Sex: Male",
+    "GSM_title": "SHP-run-11",
+    "GSM_source": "cortex",
+    "Growth_protocol": "",
+    "Treatment_protocol": "",
+    "Extract_protocol": "Cortices from PBS-perfused mice were enzymatically dissociated at 37 C, then cleared of myelin with magnetic beads, lysed of red cells and depleted of dead cells. Viability was above 90% by trypan blue. Roughly 7,500 cells per sample were partitioned on the 10x Genomics Chromium controller using 3' v3 chemistry; libraries were prepared per protocol, quality-checked on a TapeStation and sequenced on Illumina HiSeq 4000."
+  }}
+]
+```

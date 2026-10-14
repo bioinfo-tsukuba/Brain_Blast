@@ -1,0 +1,116 @@
+```json
+[
+  {
+    "source": 1,
+    "fields": {
+      "Study_title": "Cell-type atlas of chronic translational stress in a mouse model of developmental delay",
+      "Overall_summary": "Chronic eIF2 pathway signaling impairs memory in several brain disorders. We combined single-cell transcriptomes and chromatin accessibility to chart how neural cell types respond to sustained stress signaling in Eif2s3-P211L knock-in mice, which model a syndromic intellectual disability.",
+      "Overall_design": "10X single-cell multiome (gene expression plus ATAC) on cortex from control and Eif2s3-P211L mice; 12 animals, two batches, balanced for sex and genotype.",
+      "Characteristics": "tissue: Neocortex cell type: Cortical nuclei genotype: Control Sex: Male",
+      "GSM_title": "Neocortex nuclei, Control, Male, Rep K4, ATAC-seq",
+      "GSM_source": "Neocortex",
+      "Growth_protocol": "Animals kept on a 12 h light cycle with free access to chow and water; adults of both sexes aged 9-14 weeks were used.",
+      "Treatment_protocol": "Eif2s3-P211L knock-in mice carry a patient-derived substitution causing sustained eIF2 stress signaling.",
+      "Extract_protocol": "Frozen cortex (about 8 mg) was dounced in sucrose lysis buffer with RNase inhibitor, filtered and spun through a dense sucrose cushion. Nuclei were briefly permeabilized per the 10x Genomics guide, then transposed and barcoded with the Chromium Single Cell Multiome ATAC + Gene Expression kit, targeting ~9,000 nuclei per channel. Libraries were run on a NovaSeq."
+    }
+  },
+  {
+    "source": 2,
+    "fields": {
+      "Study_title": "Single-cell chromatin and RNA profiling of sustained stress signaling in the mouse brain",
+      "Overall_summary": "Persistent integrated stress signaling contributes to cognitive impairment. Using Eif2b4-G188S mutant mice, a model of a rare neurodevelopmental disorder, we jointly measured transcription and accessibility per cell to identify vulnerable cortical populations.",
+      "Overall_design": "Joint 10X multiome (snRNA-seq and snATAC-seq) of cortex from wild-type and Eif2b4-G188S mice, 16 animals total, equal numbers per sex and genotype.",
+      "Characteristics": "tissue: Cerebral Cortex cell type: Cortical Nuclei genotype: WT Sex: Female",
+      "GSM_title": "Cortex nuclei, WT, Female, Rep D7, ATAC-seq",
+      "GSM_source": "Cerebral Cortex",
+      "Growth_protocol": "Group-housed mice on a 12:12 light/dark schedule with ad libitum food; tissue collected at 11-15 weeks of age.",
+      "Treatment_protocol": "Eif2b4-G188S mice carry a human variant producing chronic stress-response activation.",
+      "Extract_protocol": "Nuclei were released from frozen cortex by douncing in Triton-containing sucrose buffer, filtered, and purified on a sucrose cushion. After short digitonin/NP-40 permeabilization, transposition and barcoding followed the 10x Genomics Chromium Next GEM Multiome ATAC + Gene Expression workflow (~10,000 nuclei loaded). Sequencing was on Illumina NovaSeq."
+    }
+  },
+  {
+    "source": 3,
+    "fields": {
+      "Study_title": "Multi-omic single-cell map of eIF2 stress signaling in a cognitive disorder model",
+      "Overall_summary": "We profiled cortical cells from mice harboring the Ppp1r15a-K412E variant, which drives lasting stress-response activity and learning deficits, to define cell-type-specific transcriptional and epigenomic responses relevant to human cognitive disorders.",
+      "Overall_design": "Single-cell 10X multiome sequencing (RNA and ATAC) on cortical tissue of WT and Ppp1r15a-K412E mice; 10 mice in two batches, balanced by sex and genotype.",
+      "Characteristics": "tissue: Cerebral Cortex cell type: Cortical Nuclei genotype: Wild Type Sex: Female",
+      "GSM_title": "Cortical nuclei, Wild Type, Female, Rep H5, ATAC-seq",
+      "GSM_source": "Cerebral Cortex",
+      "Growth_protocol": "Standard housing, 12 h light/dark, food and water ad libitum; mice aged 8-13 weeks.",
+      "Treatment_protocol": "Ppp1r15a-K412E knock-in mice show persistent stress-pathway activation.",
+      "Extract_protocol": "Cortex pieces (6 mg) were homogenized in nuclei buffer, passed through a 70 um strainer and pelleted through 1.8 M sucrose. Permeabilization, transposition and barcoding followed the 10x Genomics Chromium Single Cell Multiome ATAC + Gene Expression protocol on Chip J. Libraries were sequenced on NovaSeq X."
+    }
+  },
+  {
+    "source": 4,
+    "fields": {
+      "Study_title": "Dissecting stress-response programs across cortical cell types with single-cell multiome",
+      "Overall_summary": "Chronic stress-response signaling is linked to cognitive decline. In Atf5-R97W mice, a model of syndromic intellectual disability, we integrated per-cell RNA and accessibility data and found divergent remodeling programs among neuronal and glial populations.",
+      "Overall_design": "10X multiome (scRNA-seq plus scATAC-seq) on cortex from wild-type and Atf5-R97W mice; 12 samples, sex- and genotype-balanced.",
+      "Characteristics": "tissue: Cerebral Cortex cell type: Cortical Nuclei genotype: Wild Type Sex: Female",
+      "GSM_title": "Cortical nuclei, Wild Type, Female, Rep G3, ATAC-seq",
+      "GSM_source": "Cerebral Cortex",
+      "Growth_protocol": "Mice housed under a 12 h light/dark cycle with unrestricted food; males and females aged 12-17 weeks.",
+      "Treatment_protocol": "Atf5-R97W mice carry a patient-derived variant leading to sustained stress signaling.",
+      "Extract_protocol": "Frozen cortical tissue was dounced in sucrose/Tris buffer with detergent and RNase inhibitor, filtered and cushioned at 16,000 x g. Nuclei were permeabilized per 10x Genomics guidance and processed with the Chromium Next GEM Single Cell Multiome ATAC + Gene Expression kit, ~8,000 nuclei per lane, then sequenced on Illumina."
+    }
+  },
+  {
+    "source": 5,
+    "fields": {
+      "Study_title": "Projection neuron identity shapes the composition of cortical inhibitory subtypes",
+      "Overall_summary": "Cortical circuits depend on matched excitatory and inhibitory partners. We show that loss of a transcription factor controlling deep-layer projection neuron fate shifts the numbers and identities of their partner interneurons, via cell death for some subtypes and fate conversion for others.",
+      "Overall_design": "Genetic manipulation of projection neuron classes followed by analysis of interneuron subtype abundance, position and molecular identity.",
+      "Characteristics": "tissue: Whole cortex genotype: Gad2-Cre;Bcl11b flox/flox;Sun1-GFP",
+      "GSM_title": "P9 cortex interneurons Bcl11b cKO",
+      "GSM_source": "Whole cortex",
+      "Growth_protocol": "",
+      "Treatment_protocol": "",
+      "Extract_protocol": "Cortices were dissected in cold sucrose homogenization buffer with spermine/spermidine and dounced with IGEPAL and RNase inhibitor. The homogenate was filtered, pelleted at 500 g, resuspended in PBS/BSA and stained with DRAQ5; GFP+ nuclei were sorted on a cell sorter. Libraries were built with the Chromium Single Cell 3' v3.1 kit (10x Genomics) and sequenced on NovaSeq. snRNA-seq"
+    }
+  },
+  {
+    "source": 6,
+    "fields": {
+      "Study_title": "Transcriptomic cell type census of mouse neocortex and hippocampal formation",
+      "Overall_summary": "We sequenced over a million cells across adult mouse neocortex and hippocampal formation, defining many excitatory and inhibitory types and revealing shared organizational principles and graded variation across regions.",
+      "Overall_design": "Single-cell RNA-seq by 10x Genomics and Smart-seq v4. About 160 10x libraries and roughly 70,000 Smart-seq cells from cortex and hippocampal formation.",
+      "Characteristics": "sample type: HPF",
+      "GSM_title": "HPF_Ventral",
+      "GSM_source": "HPF",
+      "Growth_protocol": "Mice on C57BL/6J background, heterozygous for Cre/CreER driver and reporter transgenes; CreER lines received oral tamoxifen around P12, some lines at P30 for several days.",
+      "Treatment_protocol": "",
+      "Extract_protocol": "Brains were sliced coronally on a compresstome, regions microdissected and dissociated with papain, quenched, triturated and filtered. Cells were FACS sorted either into strip tubes with Smart-seq v4 lysis buffer or in bulk for loading on the 10x Chromium controller (3' v2 chemistry). Smart-seq cDNA was tagmented with Nextera XT."
+    }
+  },
+  {
+    "source": 7,
+    "fields": {
+      "Study_title": "Synaptic signaling defects in Grin2a mutant mice, a genetic model of schizophrenia [snRNA-Seq]",
+      "Overall_summary": "Loss-of-function GRIN2A variants raise schizophrenia risk. Multi-omic profiling of Grin2a mutant mouse brains showed widespread transcriptional changes, with reduced synaptic gene sets and strongest effects in striatal neurons.",
+      "Overall_design": "Single-nucleus RNA-seq of prefrontal cortex and striatum at 3 and 10 weeks, and hippocampus at 10 weeks, in Grin2a mutant mice.",
+      "Characteristics": "tissue: Prefrontal Cortex genotype: Grin2a +/- age: 3-week",
+      "GSM_title": "3-week PFC Grin2a +/- snRNA-seq Rep 3",
+      "GSM_source": "Prefrontal Cortex",
+      "Growth_protocol": "",
+      "Treatment_protocol": "",
+      "Extract_protocol": "Nuclei were isolated from frozen tissue shortly after dissection using a mild detergent-based method. Nuclei were loaded on the 10x Chromium v3.1 platform and libraries prepared per manufacturer instructions."
+    }
+  },
+  {
+    "source": 8,
+    "fields": {
+      "Study_title": "Neurovascular transcriptomic changes in early-stage APP/PS1 mouse hippocampus",
+      "Overall_summary": "Single-nucleus RNA-seq of hippocampus from young APP/PS1 mice revealed reduced synaptic genes in CA1 and dentate gyrus neurons, disrupted endothelial barrier and angiogenesis programs, and altered astrocytic immune genes.",
+      "Overall_design": "snRNA-seq of hippocampus from 4-month-old APP/PS1 and wild-type mice, with and without enrichment of blood vessels.",
+      "Characteristics": "tissue: Hippocampus genotype: APP/PS1 treatment: Vessel enrichment",
+      "GSM_title": "APPPS1.Vasc.2",
+      "GSM_source": "Hippocampus",
+      "Growth_protocol": "",
+      "Treatment_protocol": "",
+      "Extract_protocol": "Brains were removed and hippocampi dissected on ice, snap frozen and stored at -80C. Matched vessel-enriched and standard nuclei preparations were loaded on a Chromium Next GEM Chip G and processed with the Single Cell 3' v3.1 kit (10x Genomics). Five transgenic and five control mice were used, about 5,000 nuclei targeted per sample, sequenced on NovaSeq."
+    }
+  }
+]
+```

@@ -1,0 +1,28 @@
+{
+  "selected_generation": 3,
+  "prompt_hash": "1ad3e9f6fb19598a",
+  "frozen_prompt": "prompts/final_prompt.txt",
+  "rule": "max validation F1; within 0.005 -> fewest few-shot examples, shortest prompt, earliest",
+  "val_F1": 0.9806259314456036,
+  "train_F1": 0.9901864573110893,
+  "n_fewshot_pos": 5,
+  "n_fewshot_neg": 0,
+  "inference_config": {
+    "kv_cache_dtype": "auto",
+    "gpu_memory_utilization": 0.95,
+    "batch_cap": 32,
+    "inference_mode": "offline vllm.LLM; batch_cap prompts per generate() call (classify chunk_size)",
+    "prefix_caching": true,
+    "max_model_len": 16384,
+    "max_new_tokens": 256,
+    "temperature": 0.0,
+    "seed": 42,
+    "benchmark": null,
+    "notes": [
+      "User asked to skip the pre-run benchmark for this run (2026-10-05). Config reused from the 2026-10-05 07:39 benchmark (auto/0.95/cap32: 61.2 req/min, 32/32 agreement with baseline; fp8 engine init failed)."
+    ],
+    "frozen_at": "2026-10-05T20:31:53"
+  },
+  "frozen_at": "2026-10-06T04:37:30",
+  "test_evaluated": true
+}

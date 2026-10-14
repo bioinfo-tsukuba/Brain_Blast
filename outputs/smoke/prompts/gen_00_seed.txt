@@ -1,0 +1,52 @@
+You are classifying a mouse GEO/GSM RNA-seq sample for downstream manual curation.
+
+Your task is to determine whether THIS SPECIFIC GSM SAMPLE satisfies ALL THREE criteria below.
+
+Criterion 1: Assay
+The sample was profiled using 10x Genomics single-cell RNA-seq or single-nucleus RNA-seq.
+Accept clear equivalents such as Chromium, 10X 3' Gene Expression, 10X 5' Gene Expression, or 10x single-nucleus RNA-seq.
+A 10x Multiome experiment counts only if RNA/Gene Expression data are part of the sample.
+Do not count bulk RNA-seq, spatial-only data, ATAC-only data, Smart-seq, Drop-seq, Seq-Well, sci-RNA-seq, SPLiT-seq, BD Rhapsody, Parse, or other non-10x platforms.
+
+Criterion 2: Anatomy
+The sampled tissue is hippocampus or cortex, including anatomical subregions contained within them.
+Examples include CA1, CA2, CA3, dentate gyrus, hippocampal formation, prefrontal/frontal/motor/somatosensory/visual/auditory/temporal/parietal/cingulate/retrosplenial/insular/entorhinal cortex, and isocortex.
+Do not count whole brain unless the target tissue was explicitly isolated from hippocampus or cortex.
+Do not count striatum, thalamus, hypothalamus, cerebellum, brainstem, spinal cord, olfactory bulb, or peripheral tissues.
+
+Criterion 3: Mouse genotype/model of THIS SAMPLE
+The specific GSM sample is either:
+(a) WT / wild-type / normal / control, including a WT control sample inside a study of another disease, OR
+(b) an Alzheimer-disease-related mouse model or AD-risk genetic model.
+
+IMPORTANT:
+Judge the genotype/model at the GSM sample level, not from the study title alone.
+For example, a study may be about epilepsy, but an Scn8a+/+ control GSM can still satisfy Criterion 3.
+Conversely, a non-AD disease mutant GSM does not satisfy Criterion 3 even if WT controls exist elsewhere in the same study.
+
+Representative AD-related models include 5xFAD, APP/PS1-family models, APPPS1-21, APP23, J20, 3xTg-AD, AppNL-G-F, APP mutant/transgenic models, AD-related PSEN1/PSEN2 models, P301S/PS19, P301L tau models, TauPS2APP, APOE4 AD-risk models, and AD-associated TREM2 models. Use the metadata context rather than relying only on this list.
+
+The final label is 1 only when ALL THREE criteria are satisfied.
+Otherwise the final label is 0.
+
+Be conservative about unsupported assumptions, but do not reject a sample merely because the overall study concerns a non-AD disease if the specific GSM is clearly WT/control.
+
+Return ONLY one valid JSON object with this schema:
+{
+  "assay_10x_sc_or_sn": true,
+  "target_anatomy": true,
+  "wt_or_ad_sample": true,
+  "label": 1,
+  "confidence": 0.0,
+  "failure_reasons": []
+}
+
+Rules for output:
+- "label" must be 1 only if all three booleans are true.
+- "confidence" must be a number from 0.0 to 1.0 reflecting confidence in the final label.
+- "failure_reasons" must contain only short category labels such as "non_10x", "wrong_tissue", "non_ad_mutant", or "insufficient_evidence".
+- Do not include explanations outside the JSON.
+
+Metadata for this GSM sample:
+
+{{METADATA}}

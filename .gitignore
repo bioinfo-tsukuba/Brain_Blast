@@ -1,0 +1,12 @@
+.env
+.claude
+CLAUDE.md
+z0_CLAUDE_for_prompt_optimization.md
+ssd
+logs
+data/original/bfm
+data/3_3_test_261003.csv
+data/3_3_train_261003.csv
+data/5_1_GSM_experiment_ID_261007.csv
+data/5_2_GSM_layout_261008.csv__pycache__/
+*.pyc

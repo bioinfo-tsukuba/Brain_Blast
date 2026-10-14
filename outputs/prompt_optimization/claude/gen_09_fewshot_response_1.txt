@@ -1,0 +1,70 @@
+```json
+[
+{"source": 1, "fields": {
+"Study_title": "FGF8 signaling shapes the output of dorsal pallial progenitors [scRNA-seq]",
+"Overall_summary": "Aim: compare single-cell transcriptomes of E17.5 control littermate cortex with cortex overexpressing Fgf8 introduced by in utero electroporation at E14.5. Approach: cortices were dissected, digested with papain, triturated and strained into single-cell suspensions; libraries were built on the 10X Genomics Chromium droplet system and sequenced on Illumina. Outcome: about 6900 control cells and 7400 Fgf8-IUE cells were recovered.",
+"Overall_design": "scRNA-seq of single cells from E17.5 control and Fgf8-IUE mouse cortices.",
+"Characteristics": "strain: CD1 tissue: Cortex developmental stage: Embryonic day 17.5",
+"GSM_title": "Fgf8-IUE Ctx E17.5 rep1",
+"GSM_source": "Fgf8 IUE E17.5 Cortex",
+"Growth_protocol": "",
+"Treatment_protocol": "Fgf8 expression plasmid was electroporated in utero at E14.5; control and electroporated cortices were collected at E17.5 under a fluorescence dissecting scope, digested in papain for 25 min at 37°C, triturated, strained and rinsed in HBSS.",
+"Extract_protocol": "Single-cell libraries were generated with the 10X Genomics Chromium droplet platform per the vendor protocol."
+}},
+{"source": 2, "fields": {
+"Study_title": "Projection neuron identity tunes the abundance of matched cortical inhibitory subtypes",
+"Overall_summary": "Cortical circuits rely on a balance of excitatory projection neurons and inhibitory interneurons, and certain interneuron classes preferentially contact particular projection neuron types. How these pairings arise during development remains unclear. We find that in mice lacking Bcl11b, where deep-layer subcerebral neurons are reduced and callosal-like neurons expand, the interneuron subtypes associated with each population shift accordingly. SST cells adjust via altered developmental apoptosis, whereas PV cells switch subtype identity, revealing two routes by which projection neurons sculpt local inhibition.",
+"Overall_design": "Genetic manipulation of projection neuron fate combined with profiling of labeled interneuron nuclei to test how interneuron subtype composition follows projection neuron changes.",
+"Characteristics": "tissue: Whole cortex genotype: Nkx2.1-Cre;Bcl11b flox/flox;Sun1-GFP",
+"GSM_title": "P8 cortical interneurons Bcl11b cKO",
+"GSM_source": "Whole cortex",
+"Growth_protocol": "",
+"Treatment_protocol": "",
+"Extract_protocol": "Cortex was dissected in cold sucrose-based homogenization buffer and dounced with detergent and RNase inhibitor. Homogenate was filtered and pelleted at 500 g, resuspended in PBS/BSA, and GFP+ nuclei were sorted. snRNA-seq libraries were made with the Chromium Single Cell 3' v3.1 kit (10x Genomics) and sequenced on NovaSeq."
+}},
+{"source": 3, "fields": {
+"Study_title": "Wnt3a overexpression alters progenitor trajectories in developing neocortex [scRNA-seq]",
+"Overall_summary": "Goal: profile single cells from E16.5 control littermate cortex and cortex electroporated in utero with a Wnt3a construct at E13.5. Methods: dissected cortices were papain-digested, dissociated and filtered; droplet libraries were prepared on the 10X Genomics Chromium and sequenced on Illumina. Results: roughly 8100 control and 7700 Wnt3a-IUE cells passed QC.",
+"Overall_design": "scRNA-seq: single cells collected from E16.5 control and Wnt3a-IUE mouse cortex.",
+"Characteristics": "strain: CD1 tissue: Cortex developmental stage: Embryonic day 16.5",
+"GSM_title": "Wnt3a-IUE Ctx E16.5 R3",
+"GSM_source": "Wnt3a IUE E16.5 Cortex",
+"Growth_protocol": "",
+"Treatment_protocol": "Wnt3a plasmid was delivered by in utero electroporation at E13.5 and cortices harvested at E16.5; tissue was digested with papain at 37°C, gently triturated, passed through a strainer and washed in HBSS.",
+"Extract_protocol": "Libraries were prepared on the 10X Genomics Chromium droplet system following the manufacturer's guide."
+}},
+{"source": 4, "fields": {
+"Study_title": "BMP4 drives a glial switch in cortical radial glia [single-cell RNA-seq]",
+"Overall_summary": "Purpose: examine single-cell expression in E18.5 control littermate cortex versus cortex receiving Bmp4 by in utero electroporation at E15.5. Methods: cortices were dissected, dissociated with papain, strained to single cells and captured on the 10X Genomics Chromium platform, then sequenced on Illumina NovaSeq. Results: ~7200 control cells and ~6600 Bmp4-IUE cells retained.",
+"Overall_design": "scRNA-seq of individual cells from E18.5 control and Bmp4-IUE mouse cortices.",
+"Characteristics": "strain: CD1 tissue: Cortex developmental stage: Embryonic day 18.5",
+"GSM_title": "Bmp4-IUE Cortex E18.5_B2",
+"GSM_source": "Bmp4 IUE E18.5 Cortex",
+"Growth_protocol": "",
+"Treatment_protocol": "Bmp4 plasmid was electroporated at E15.5; control and Bmp4-IUE cortices were dissected at E18.5 under a fluorescence scope, papain-digested for 20 min at 37°C, triturated, filtered and washed with HBSS.",
+"Extract_protocol": "scRNA-seq libraries were generated on the 10X Genomics Chromium droplet platform per kit instructions."
+}},
+{"source": 5, "fields": {
+"Study_title": "Cell-cell signaling remodeling in amyloid pathology: shared synaptic changes between APP/PS1 mice and human AD",
+"Overall_summary": "Single-nucleus profiling plus ligand-receptor inference was used to compare intercellular communication in human Alzheimer's disease temporal cortex with an APP/PS1 mouse model at two ages. Disease-associated changes centered on neuronal excitability and synaptic adhesion signaling, while glial signaling changes were poorly conserved across species, pointing to excitotoxic mechanisms as the common feature.",
+"Overall_design": "Multiome: perirhinal cortex was dissected from WT and APP/PS1 mice at 3 and 10 months; nuclei were isolated and paired snRNA-seq and snATAC-seq libraries were produced with the 10x Multiome kit.",
+"Characteristics": "tissue: perirhinal cortex genotype: WT, C57BL/6J",
+"GSM_title": "Multiome, WT, PRh, 3 mo, ATAC",
+"GSM_source": "perirhinal cortex",
+"Growth_protocol": "",
+"Treatment_protocol": "",
+"Extract_protocol": "Mice were perfused with cold PBS and perirhinal cortex dissected. Nuclei were released with lysis buffer and pestles, washed repeatedly at 500 g, stained with 7AAD and sorted. Sorted nuclei were permeabilized, washed and resuspended in diluted nuclei buffer before 10x Multiome processing."
+}},
+{"source": 6, "fields": {
+"Study_title": "Notch ligand Dll1 restrains neurogenic differentiation in embryonic cortex [scRNA-seq]",
+"Overall_summary": "Objective: compare single-cell profiles of E15.5 control littermate cortex with cortex electroporated in utero at E12.5 with a Dll1 expression vector. Methods: cortices were dissected, digested in papain, dissociated and filtered; droplet libraries were made with the 10X Genomics Chromium and sequenced on Illumina. Results: about 7000 control and 8200 Dll1-IUE cells captured.",
+"Overall_design": "scRNA-seq: single cells sampled from E15.5 control and Dll1-IUE mouse cortex.",
+"Characteristics": "strain: CD1 tissue: Cortex developmental stage: Embryonic day 15.5",
+"GSM_title": "Dll1-IUE Ctx E15.5_S4",
+"GSM_source": "Dll1 IUE E15.5 Cortex",
+"Growth_protocol": "",
+"Treatment_protocol": "Dll1 plasmid was electroporated in utero at E12.5; cortices were collected at E15.5 under a fluorescence stereoscope, incubated in papain at 37°C, triturated, strained and rinsed in HBSS.",
+"Extract_protocol": "Single-cell libraries were constructed on the 10X Genomics Chromium droplet platform according to the manufacturer."
+}}
+]
+```
