@@ -1,0 +1,28 @@
+# to avoid export data which are typically huge
+data/original_data/**
+
+# except for summarized metadata file
+!data/original_data/1_dataset_curation/
+!data/original_data/1_dataset_curation/3_annotated_results_10X_CTX_HIP_WT_AD_250518.csv
+
+# to avoid export data which are typically huge
+data/processed_data
+
+# as pdf is not viewed in github
+*.pdf
+
+# to avoid share automated git command which may include private information
+git_auto.sh
+
+# as it is typically large
+*.rds
+
+# messy data
+report/
+
+data/261003_archive
+code/261003_archive
+
+figure/261003_archive
+# exceeds GitHub 100MB limit
+data/figure_data/1_dataset_curation/AT_LOTKA_s1_7_1_total_counts_per_cell.csv
