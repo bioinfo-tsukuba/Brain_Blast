@@ -12,4 +12,4 @@ data/5_2_GSM_layout_261008.csv
 __pycache__/
 *.pyc
 data/figure/s1_7_1_total_counts_per_cell.csv
-data/tmp_redownload/*data/tmp_redownload/
+data/tmp_redownload/
