@@ -1,6 +1,7 @@
 .env
 .claude
 CLAUDE.md
+z0_CLAUDE_*
 z0_CLAUDE_for_prompt_optimization.md
 ssd
 logs
@@ -13,3 +14,6 @@ __pycache__/
 *.pyc
 data/figure/s1_7_1_total_counts_per_cell.csv
 data/tmp_redownload/
+test/
+data/original/bfm_ddqc_doublet/
+data/processed/
