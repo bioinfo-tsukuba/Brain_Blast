@@ -8,5 +8,8 @@ data/original/bfm
 data/3_3_test_261003.csv
 data/3_3_train_261003.csv
 data/5_1_GSM_experiment_ID_261007.csv
-data/5_2_GSM_layout_261008.csv__pycache__/
+data/5_2_GSM_layout_261008.csv
+__pycache__/
 *.pyc
+data/figure/s1_7_1_total_counts_per_cell.csv
+data/tmp_redownload/*data/tmp_redownload/
