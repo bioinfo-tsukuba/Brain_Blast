@@ -1,6 +1,7 @@
 """GSM-wise initial filter -> DDQC -> Scrublet -> clustering + CellMarkerAccordion (CMA), DL_status == "Target" only.
 
-Per GSM (one sparse matrix in memory at a time; GSM-level parallelism with --workers):
+Per GSM (one sparse matrix in memory at a time; GSM-level parallelism with --workers, capped by --max-mem-gb on
+the summed per-GSM peak-memory estimate from the matrix nnz):
   0. features -> mouse gene symbols exactly as in s1_7_1 (resolve_features: non Gene Expression / spike-in / unnamed
      features dropped, Ensembl-only IDs converted with the BioMart cache); a symbol without an exact match in the
      reference gene set (DDQC mito/ribo list + CMA mouse markers) is matched case-insensitively as in s1_7_2;
@@ -67,7 +68,8 @@ import subprocess  # noqa: E402
 import time  # noqa: E402
 import traceback  # noqa: E402
 import warnings  # noqa: E402
-from concurrent.futures import ProcessPoolExecutor, as_completed  # noqa: E402
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait  # noqa: E402
+from concurrent.futures.process import BrokenProcessPool  # noqa: E402
 from importlib.metadata import version  # noqa: E402
 from pathlib import Path  # noqa: E402
 
@@ -121,6 +123,10 @@ PARAMS = {
 PKGS = ["scanpy", "anndata", "numpy", "scipy", "pandas", "scikit-learn", "leidenalg", "igraph", "scikit-image",
         "numba"]
 SEED_RULE = "int(sha256(f'{seed}:{GSM}')[:8], 16) & 0x7FFFFFFF"
+# scheduling only (not in the parameter fingerprint): estimated peak RSS of one GSM = base + bytes/nnz * nnz, nnz from
+# the matrix.mtx.gz header; calibrated on GSM8702685 (77.5M nnz, 3.69M raw barcodes -> ~46 GB peak)
+MEM_BASE_GB = 1.5
+MEM_BYTES_PER_NNZ = 650
 SCORE_EDGES = np.linspace(0, 1, 41)
 LOG_EDGES = np.linspace(0, 6, 49)
 PCT_EDGES = np.linspace(0, 100, 51)
@@ -309,8 +315,9 @@ def cma_scores(labels, scaled, present_genes, markers):
 
 @contextlib.contextmanager
 def gz_open(path):
-    """Deterministic gzip (no file name / mtime in the header) so identical results give identical files."""
-    with open(path, "wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as f:
+    """Deterministic gzip (no file name / mtime in the header) so identical results give identical files.
+    Level 6 (gzip's own default): same size as 9 here but ~4x faster to write."""
+    with open(path, "wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=6) as f:
         yield f
 
 
@@ -627,6 +634,24 @@ def safe(args):
         return process(gsm, meso, ctx)
     except Exception as e:  # e.g. the record itself could not be written
         return gsm, "failed", f"{type(e).__name__}: {e}"
+    finally:  # hand freed heap back to the OS so a reused worker does not keep the previous GSM's peak
+        import ctypes
+        import gc
+        gc.collect()
+        with contextlib.suppress(OSError, AttributeError):
+            ctypes.CDLL("libc.so.6").malloc_trim(0)
+
+
+def mem_estimate_gb(gsm):
+    """Estimated peak RSS (GB) of one GSM from the nnz in its matrix.mtx.gz header; used for scheduling only."""
+    try:
+        with gzip.open(BFM / gsm / "matrix.mtx.gz", "rt") as f:
+            for line in f:
+                if not line.startswith("%"):
+                    return MEM_BASE_GB + int(line.split()[2]) * MEM_BYTES_PER_NNZ / 1e9
+    except (OSError, ValueError, IndexError):
+        pass
+    return MEM_BASE_GB  # unreadable input: the worker fails fast and records why
 
 
 # ---------------------------------------------------------------- parent
@@ -796,7 +821,11 @@ def aggregate(targets, issues, param_fp, input_fps, run_info):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--workers", type=int, default=4, help="GSMs processed in parallel (default 4)")
+    ap.add_argument("--workers", type=int, default=4, help="max GSMs processed in parallel (default 4)")
+    ap.add_argument("--max-mem-gb", type=float,
+                    default=round(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1e9 * 0.5),
+                    help="budget for the summed estimated peak RSS of running GSMs; a GSM above the budget runs "
+                         "alone (default 50%% of physical RAM)")
     ap.add_argument("--threads", type=int, default=2, help="BLAS/OpenMP/numba threads per worker (default 2)")
     ap.add_argument("--gsm", nargs="+", help="process only these GSMs (must be DL_status == Target)")
     ap.add_argument("--force", action="store_true", help="recompute even if a valid result exists")
@@ -829,11 +858,14 @@ def main():
                 skipped += 1
                 continue
         todo.append(g)
+    est = {g: mem_estimate_gb(g) for g in todo}
     print(f"Target GSMs: {len(targets) + len(issues)} (metadata conflicts: {len(issues)}); selected {len(selected)}; "
-          f"to run {len(todo)}; skip {skipped}; workers {args.workers} x threads {args.threads}", flush=True)
+          f"to run {len(todo)}; skip {skipped}; workers <= {args.workers} x threads {args.threads}; "
+          f"memory budget {args.max_mem_gb:g} GB (estimated peak per GSM: max {max(est.values(), default=0):.1f}, "
+          f"{sum(v > args.max_mem_gb for v in est.values())} above budget run alone)", flush=True)
     if args.dry_run:
         for g in todo[:20]:
-            print(f"  would run {g} Mesoregion={targets.loc[g, 'Mesoregion']}")
+            print(f"  would run {g} Mesoregion={targets.loc[g, 'Mesoregion']} est_mem={est[g]:.1f} GB")
         if len(todo) > 20:
             print(f"  ... and {len(todo) - 20} more")
         return
@@ -847,7 +879,12 @@ def main():
                 "script": str(Path(__file__).resolve().relative_to(REPO)), "script_sha256": sha256_file(__file__),
                 "git_commit": git_commit(), "python": platform.python_version(), "package_versions": versions,
                 "argv": sys.argv[1:], "base_seed": args.seed, "seed_rule": SEED_RULE,
-                "workers": args.workers, "threads_per_worker": args.threads, "parameters": PARAMS,
+                "workers": args.workers, "threads_per_worker": args.threads,
+                "scheduling": {"max_mem_gb": args.max_mem_gb, "mem_estimate": f"{MEM_BASE_GB} GB + "
+                               f"{MEM_BYTES_PER_NNZ} B x nnz(matrix.mtx.gz header)", "order": "smallest estimate first; "
+                               "start a GSM while the summed estimates fit the budget (one GSM always runs); "
+                               "does not affect results"},
+                "parameters": PARAMS,
                 "param_fingerprint": param_fp,
                 "inputs": {"metadata": str(META.relative_to(REPO)), "metadata_sha256": sha256_file(META),
                            "metadata_filter": "DL_status == Target", "bfm": str(BFM.relative_to(REPO)),
@@ -855,20 +892,46 @@ def main():
 
     from tqdm import tqdm
     n = {"ok": 0, "failed": 0}
+    queue = sorted(todo, key=lambda g: (est[g], g))  # smallest first, so most GSMs finish early
+    running, used, broken = {}, 0.0, None
     with ProcessPoolExecutor(args.workers, mp_context=multiprocessing.get_context("spawn"),
                              initializer=init_worker, initargs=(args.threads,)) as ex:
-        futs = [ex.submit(safe, (g, targets.loc[g, "Mesoregion"], ctx)) for g in todo]
-        bar = tqdm(as_completed(futs), total=len(futs), unit="GSM", dynamic_ncols=True)
+        bar = tqdm(total=len(todo), unit="GSM", dynamic_ncols=True)
         bar.set_postfix(ok=0, failed=0, skipped=skipped)
-        for fut in bar:
-            gsm, status, msg = fut.result()
-            n["ok" if status == "ok" else "failed"] += 1
-            if status != "ok":
-                bar.write(f"FAILED {gsm}: {msg}")
-            bar.set_postfix(ok=n["ok"], failed=n["failed"], skipped=skipped)
+        while (queue or running) and broken is None:
+            i = 0
+            while i < len(queue) and len(running) < args.workers:
+                g = queue[i]
+                if running and used + est[g] > args.max_mem_gb:
+                    i += 1
+                    continue
+                running[ex.submit(safe, (g, targets.loc[g, "Mesoregion"], ctx))] = g
+                used += est[g]
+                queue.pop(i)
+            done, _ = wait(running, return_when=FIRST_COMPLETED)
+            for fut in done:
+                g = running.pop(fut)
+                used -= est[g]
+                try:
+                    gsm, status, msg = fut.result()
+                except BrokenProcessPool as e:
+                    broken = e
+                    continue
+                n["ok" if status == "ok" else "failed"] += 1
+                if status != "ok":
+                    bar.write(f"FAILED {gsm}: {msg}")
+                bar.update()
+                bar.set_postfix(ok=n["ok"], failed=n["failed"], skipped=skipped, mem_gb=round(used))
+        bar.close()
+        if broken is not None:
+            for fut in running:
+                fut.cancel()
     n_ok, n_failed, n_missing = aggregate(targets, issues, param_fp, input_fps, run_info)
     print(f"this run: ok {n['ok']}, failed {n['failed']}, skipped {skipped}; "
           f"aggregated over all Target GSMs: ok {n_ok}, failed {n_failed}, not processed {n_missing}")
+    if broken is not None:
+        raise SystemExit(f"a worker process died ({broken}); most likely out of memory. Finished GSMs are kept; "
+                         f"rerun with a lower --max-mem-gb / --workers to resume")
 
 
 if __name__ == "__main__":
