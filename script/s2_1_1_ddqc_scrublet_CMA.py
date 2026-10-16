@@ -1,4 +1,5 @@
-"""GSM-wise initial filter -> DDQC -> Scrublet -> clustering + CellMarkerAccordion (CMA), DL_status == "Target" only.
+"""GSM-wise cell calling (raw matrices) -> initial filter -> DDQC -> Scrublet -> clustering + CellMarkerAccordion (CMA),
+DL_status == "Target" only.
 
 Per GSM (one sparse matrix in memory at a time; GSM-level parallelism with --workers, capped by --max-mem-gb on
 the summed per-GSM peak-memory estimate from the matrix nnz):
@@ -6,6 +7,10 @@ the summed per-GSM peak-memory estimate from the matrix nnz):
      features dropped, Ensembl-only IDs converted with the BioMart cache); a symbol without an exact match in the
      reference gene set (DDQC mito/ribo list + CMA mouse markers) is matched case-insensitively as in s1_7_2;
      features sharing a symbol are summed (as CDP_fun.extract_gene_symbols)
+  0b. cell calling, only for raw (not cell-called) matrices = more than RAW_MIN_LOW_UMI barcodes with nUMI < 100:
+     STAR soloCellFiltering EmptyDrops_CR (CellRanger 3 defaults) on the symbol-collapsed counts of the barcodes with
+     nUMI > 0; already cell-called matrices are left untouched. No EmptyDrops test possible (fewer barcodes than the
+     ambient window) or several barcode suffixes (merged libraries) -> GSM failed
   1. initial filter as in s1_7_2: keep barcodes with nUMI (total count over the kept features) >= 100
   2. DDQC as in ../cell-io-CountDataProcessor/script/s1_srx_to_h5ad.py: normalize_total(1e4) -> log1p -> HVG(2000)
      -> scale(max 10) -> PCA(arpack) -> neighbors(10) -> leiden, then ddqc_scanpy(method="mad", threshold=2.0, all four
@@ -14,7 +19,8 @@ the summed per-GSM peak-memory estimate from the matrix nnz):
   3. Scrublet (sc.pp.scrublet, n_prin_comps=30, retried with a smaller n_prin_comps on the PCA-size error as in the
      reference) on the raw counts of DDQC-passed cells; no automatic threshold or any other error -> GSM failed
      (the reference fallback "all cells singlet" is NOT used)
-  4. singlets re-clustered with the same recipe; CMA cluster scores with the reference formula of
+  4. singlets re-clustered with the same recipe (<= MAX_CELLS_NO_PCA singlets: PCA with 50 components impossible, no
+     clustering / CMA, every barcode cluster "unclustered", cell type "Unknown"); CMA cluster scores with the reference formula of
      cma_post.perform_cellmarkeraccordion_annotation: per cluster and candidate cell type, mean over cells of the scaled
      expression of each positive marker, averaged with weight ECs_global * SPs_global
 Only the HVG / marker-gene columns are scaled (scaling is per gene, so values equal the reference's full-matrix scale).
@@ -65,6 +71,7 @@ import platform  # noqa: E402
 import re  # noqa: E402
 import shutil  # noqa: E402
 import subprocess  # noqa: E402
+import tempfile  # noqa: E402
 import time  # noqa: E402
 import traceback  # noqa: E402
 import warnings  # noqa: E402
@@ -86,16 +93,29 @@ QC_GENES = CDP / "tools/ddqc/qc_gene_list_id1.csv"
 CMA_VERSION = "1.0.0"
 CMA_DB = CDP / f"tools/cellmarkeraccordion/v{CMA_VERSION}/light_mouse_healthy.csv"
 OUT_BFM = REPO / "data/original/bfm_ddqc_doublet"
+STAR_BIN = Path("/data01/iharuto/miniconda3/envs/star2711b/bin/STAR")
+RAW_MIN_LOW_UMI = 1000  # observed: cell-called GSMs have <= 1,000 barcodes with nUMI < 100, raw ones > 100,000
+MAX_CELLS_NO_PCA = 50   # arpack PCA needs n_comps (50) < n_cells
+UNCLUSTERED = "unclustered"
 OUT_DIAG = REPO / "data/processed/s2_ddqc_scrublet_CMA"
 PER_GSM = OUT_DIAG / "1_1_per_gsm"
 TAXID = 10090
 MESOREGION_TO_UBERON = {"Cortex": ["UBERON:0000956"],        # cerebral cortex
                         "Hippocampus": ["UBERON:0002421"]}   # hippocampal formation
 UNKNOWN = "Unknown"
-STAGES = ["input", "after_gene_filter", "ddqc_pass", "ddqc_fail", "singlet", "doublet", "final"]
+STAGES = ["input", "after_cell_calling", "after_gene_filter", "ddqc_pass", "ddqc_fail", "singlet", "doublet", "final"]
 OUT_FILES = ["barcodes.tsv.gz", "features.tsv.gz", "matrix.mtx.gz", "cell_type.tsv.gz"]
 
 PARAMS = {
+    "cell_calling": {"applies_to": f"raw matrices: > {RAW_MIN_LOW_UMI} barcodes with nUMI < 100",
+                     "method": "STAR --runMode soloCellFiltering --soloCellFilter EmptyDrops_CR",
+                     "emptydrops_cr_params": "STAR hardcoded: nExpectedCells 3000, maxPercentile 0.99, maxMinRatio 10, "
+                                             "indMin 45000, indMax 90000, umiMin 500, umiMinFracMedian 0.01, "
+                                             "candMaxN 20000, FDR 0.01, simN 10000",
+                     "input": "symbol-collapsed raw counts of the barcodes with nUMI > 0",
+                     "rng_seed": "per-GSM seed (--runRNGseed)",
+                     "no_emptydrops_test": "GSM failed (STAR falls back to the OrdMag cutoff only)",
+                     "multiple_barcode_suffixes": "GSM failed (per-library cell calling not implemented)"},
     "initial_filter": {"metric": "nUMI", "keep": "nUMI >= 100", "min_total_counts": 100},
     "clustering": {"normalize_total_target_sum": 1e4, "log1p": True, "hvg_n_top_genes": 2000, "hvg_flavor": "seurat",
                    "scale_max_value": 10, "pca_n_comps": "min(50, n_genes, n_cells)", "pca_svd_solver": "arpack",
@@ -116,7 +136,8 @@ PARAMS = {
             "marker_present": "symbol with count > 0 in a barcode passing the initial filter",
             "no_marker_present": "score NA, not eligible", "zero_total_weight": "score 0.0 (reference)",
             "tie_break": "database order of CL_celltype",
-            "unknown_rule": "top1 score NA or <= 0 -> Unknown", "top_contributing_markers": 5},
+            "unknown_rule": "top1 score NA or <= 0 -> Unknown", "top_contributing_markers": 5,
+            "few_cells": f"<= {MAX_CELLS_NO_PCA} singlets: no clustering / CMA, cluster '{UNCLUSTERED}', Unknown"},
     "histogram": {"scrublet_score_edges": "linspace(0, 1, 41), clipped", "log10_1p_edges": "linspace(0, 6, 49)",
                   "pct_mt_edges": "linspace(0, 100, 51)", "pct_ribo_edges": "linspace(0, 100, 51)"},
 }
@@ -358,12 +379,56 @@ def verify_outputs(d, counts, barcodes):
     return checks
 
 
+def call_cells(counts, barcodes, n_umi, seed, tmp_root):
+    """STAR EmptyDrops_CR on genes x barcodes raw counts. Returns the called barcode indices and an audit dict."""
+    nz = np.flatnonzero(n_umi > 0)
+    d = Path(tempfile.mkdtemp(prefix="cellcall_", dir=tmp_root))
+    try:
+        (d / "raw").mkdir()
+        (d / "raw/barcodes.tsv").write_text("".join(f"{b}\n" for b in barcodes[nz]))
+        n_genes = counts.shape[0]
+        (d / "raw/features.tsv").write_text("".join(f"g{i}\tg{i}\tGene Expression\n" for i in range(n_genes)))
+        scipy.io.mmwrite(d / "raw/matrix.mtx", counts[:, nz].tocoo(), field="integer")
+        cmd = [str(STAR_BIN), "--runMode", "soloCellFiltering", "raw/", "out_", "--soloCellFilter", "EmptyDrops_CR",
+               "--runRNGseed", str(seed), "--runThreadN", "1"]
+        r = subprocess.run(cmd, cwd=d, capture_output=True, text=True)
+        log = (d / "Log.out").read_text() if (d / "Log.out").exists() else ""
+        if r.returncode != 0:
+            raise RuntimeError(f"STAR soloCellFiltering exit {r.returncode}: {(r.stderr or r.stdout)[-500:]}")
+        if "smaller than emptyCellMinIndex" in log:
+            raise RuntimeError("cell calling: too few barcodes for the EmptyDrops ambient window (STAR would use the "
+                               "OrdMag cutoff only)")
+        m_simple = re.search(r"nUMImax=(\d+); nUMImin=(\d+); nCellsSimple=(\d+)", log)
+        m_cand = re.search(r"candidate cells: minUMI=(\d+); number of candidate cells=(\d+)", log)
+        m_add = re.search(r"number of additional non-ambient cells=(\d+)", log)
+        if not (m_simple and m_add):
+            raise RuntimeError("cell calling: STAR Log.out lacks the OrdMag / EmptyDrops summary lines")
+        called = pd.read_csv(d / "out_barcodes.tsv", header=None, dtype=str, keep_default_na=False,
+                             quoting=3)[0].to_numpy()
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    pos = {b: i for i, b in zip(nz, barcodes[nz])}
+    if len(set(called)) != len(called) or any(b not in pos for b in called):
+        raise RuntimeError("cell calling: STAR returned unknown or duplicate barcodes")
+    idx = np.sort(np.array([pos[b] for b in called], dtype=np.int64))
+    info = {"n_barcodes_given": len(nz), "ordmag_nUMI_max": int(m_simple.group(1)),
+            "ordmag_nUMI_min": int(m_simple.group(2)), "n_cells_ordmag": int(m_simple.group(3)),
+            "emptydrops_candidate_min_UMI": int(m_cand.group(1)) if m_cand else None,
+            "n_emptydrops_candidates": int(m_cand.group(2)) if m_cand else None,
+            "n_cells_emptydrops": int(m_add.group(1)), "n_cells_called": len(idx),
+            "called_nUMI_min": float(n_umi[idx].min()) if len(idx) else None}
+    if info["n_cells_ordmag"] + info["n_cells_emptydrops"] != len(idx):
+        raise RuntimeError(f"cell calling: STAR log counts {info} disagree with {len(idx)} called barcodes")
+    return idx, info
+
+
 def process(gsm, meso, ctx):
     t_start = time.time()
     seed = gsm_seed(ctx["seed"], gsm)
     rec = {"GSM": gsm, "Mesoregion": meso, "status": "running", "stage": "input", "seed": seed,
            "param_fingerprint": ctx["param_fp"], "input_fingerprint": ctx["input_fp"][gsm],
-           "stage_order": ["initial_filter(nUMI>=100)", "ddqc", "scrublet", "clustering+cma"],
+           "stage_order": ["cell_calling(EmptyDrops_CR, raw matrices only)", "initial_filter(nUMI>=100)", "ddqc",
+                           "scrublet", "clustering+cma"],
            "warnings": [], "timing_sec": {}, "counts": {}, "metrics": {}, "histograms": {}}
     final_dir, tmp = OUT_BFM / gsm, OUT_BFM / f".tmp_{gsm}_{os.getpid()}"
     shutil.rmtree(tmp, ignore_errors=True)
@@ -379,7 +444,7 @@ def process(gsm, meso, ctx):
             warnings.simplefilter("always")
             warnings.filterwarnings("ignore", category=FutureWarning)
             warnings.filterwarnings("ignore", category=DeprecationWarning)
-            run(gsm, meso, seed, rec, tmp, lap)
+            run(gsm, meso, seed, rec, tmp, lap, ctx["tmp_root"])
         rec["warnings"] += sorted({f"{w.category.__name__}: {w.message}" for w in wlist})[:50]
         rec["stage"] = "commit"
         old = OUT_BFM / f".old_{gsm}_{os.getpid()}"
@@ -409,7 +474,7 @@ def process(gsm, meso, ctx):
     return gsm, rec["status"], rec.get("message")
 
 
-def run(gsm, meso, seed, rec, tmp, lap):
+def run(gsm, meso, seed, rec, tmp, lap, tmp_root):
     # ---- input
     if meso is None or not str(meso).strip():
         raise ValueError("Mesoregion missing")
@@ -484,15 +549,35 @@ def run(gsm, meso, seed, rec, tmp, lap):
                                    "pct_mt": hist(pct_mt[idx], PCT_EDGES),
                                    "pct_ribo": hist(pct_ribo[idx], PCT_EDGES)}
 
+    # ---- 0b. cell calling (raw matrices only)
+    rec["stage"] = "cell_calling"
+    all_idx = np.arange(n_bc)
+    stage("input", all_idx)
+    c = rec["counts"]
+    n_low = int((n_umi < 100).sum())
+    is_raw = n_low > RAW_MIN_LOW_UMI
+    c.update(n_input=n_bc, n_low_umi_barcodes=n_low)
+    rec["cell_calling"] = {"raw_matrix": bool(is_raw), "applied": bool(is_raw)}
+    if is_raw:
+        suffixes = {re.sub(r"^[ACGTN]+", "", b) for b in barcodes}
+        if len(suffixes) > 1:
+            raise ValueError(f"raw matrix with {len(suffixes)} barcode suffixes (merged libraries); per-library cell "
+                             "calling not implemented")
+        idx_cc, info = call_cells(counts, barcodes, n_umi, seed, tmp_root)
+        rec["cell_calling"].update(info)
+        lap("cell_calling")
+    else:
+        idx_cc = all_idx
+    c["n_after_cell_calling"] = len(idx_cc)
+    stage("after_cell_calling", idx_cc)
+    hists("after_cell_calling", idx_cc)
+
     # ---- 1. initial filter
     rec["stage"] = "initial_filter"
-    all_idx = np.arange(n_bc)
-    idx_gf = np.flatnonzero(n_umi >= PARAMS["initial_filter"]["min_total_counts"])
-    stage("input", all_idx)
+    idx_gf = idx_cc[n_umi[idx_cc] >= PARAMS["initial_filter"]["min_total_counts"]]
     stage("after_gene_filter", idx_gf)
     hists("after_gene_filter", idx_gf)
-    c = rec["counts"]
-    c.update(n_input=n_bc, n_after_gene_filter=len(idx_gf))
+    c["n_after_gene_filter"] = len(idx_gf)
     if len(idx_gf) < 3:
         raise ValueError(f"only {len(idx_gf)} barcodes pass the initial filter")
     Xgf = X[idx_gf]
@@ -584,17 +669,27 @@ def run(gsm, meso, seed, rec, tmp, lap):
                                            "doublet": hist(score[is_dbl], SCORE_EDGES),
                                            "simulated": hist(sim, SCORE_EDGES)}
     lap("scrublet")
-    if len(idx_s) < 3:
-        raise ValueError(f"only {len(idx_s)} singlets")
+    if not len(idx_s):
+        raise ValueError("no singlets")
 
     # ---- 4. clustering + CMA
     rec["stage"] = "cma_clustering"
     proc_set = set(proc_genes)
     present = [g for g in dict.fromkeys(markers["marker"]) if g in proc_set]
-    labels, n_hvg, scaled = cluster_cells(X[idx_s][:, gene_nz], proc_genes, seed, present)
-    rec["stage"] = "cma"
-    csum, scores = cma_scores(labels, scaled, present, markers)
-    del scaled
+    skipped = len(idx_s) <= MAX_CELLS_NO_PCA
+    if skipped:
+        rec["warnings"].append(f"{len(idx_s)} singlets <= {MAX_CELLS_NO_PCA}: no clustering / CMA, all Unknown")
+        labels, n_hvg = np.full(len(idx_s), UNCLUSTERED, dtype=object), None
+        csum = [{"cluster": UNCLUSTERED, "n_cells": len(idx_s), "assigned_cell_type": UNKNOWN, "assigned_CL_ID": "NA",
+                 "top1_cell_type": None, "top1_score": None, "top2_cell_type": None, "top2_score": None,
+                 "score_margin": None, "n_markers_available": None, "n_markers_matched": None,
+                 "top_contributing_markers": ""}]
+        scores = []
+    else:
+        labels, n_hvg, scaled = cluster_cells(X[idx_s][:, gene_nz], proc_genes, seed, present)
+        rec["stage"] = "cma"
+        csum, scores = cma_scores(labels, scaled, present, markers)
+        del scaled
     ct_map = {r["cluster"]: (r["assigned_cell_type"], r["assigned_CL_ID"]) for r in csum}
     cell_types = np.array([ct_map[l][0] for l in labels], dtype=object)
     cl_ids = np.array([ct_map[l][1] for l in labels], dtype=object)
@@ -610,7 +705,7 @@ def run(gsm, meso, seed, rec, tmp, lap):
                   "n_candidate_cell_types": int(markers["CL_celltype"].nunique()),
                   "n_marker_genes_db": int(markers["marker"].nunique()), "n_marker_genes_matched": len(present),
                   "marker_gene_coverage": len(present) / markers["marker"].nunique(),
-                  "n_hvg": n_hvg, "n_clusters": len(csum),
+                  "n_hvg": n_hvg, "n_clusters": 0 if skipped else len(csum), "clustering_skipped": skipped,
                   "n_celltypes": len({r["assigned_cell_type"] for r in csum} - {UNKNOWN}),
                   "n_unknown_cells": n_unknown, "unknown_fraction": n_unknown / len(idx_s)}
     rec["clusters"] = csum
@@ -622,7 +717,7 @@ def run(gsm, meso, seed, rec, tmp, lap):
     out_counts = counts[:, idx_s].tocsr()
     write_outputs(tmp, out_counts, uniq, barcodes[idx_s], labels, cell_types, cl_ids)
     rec["output_checks"] = verify_outputs(tmp, out_counts, barcodes[idx_s])
-    assert c["n_input"] >= c["n_after_gene_filter"] >= c["n_after_ddqc"] >= c["n_final"]
+    assert c["n_input"] >= c["n_after_cell_calling"] >= c["n_after_gene_filter"] >= c["n_after_ddqc"] >= c["n_final"]
     assert c["n_singlet"] + c["n_doublet"] == c["n_scrublet_input"]
     assert sum(r["n_cells"] for r in csum) == c["n_final"]
     lap("write")
@@ -689,10 +784,18 @@ def flat_summary(rec):
     c, cma, scr = rec.get("counts", {}), rec.get("cma", {}), rec.get("scrublet", {})
     row = {"GSM": rec["GSM"], "Mesoregion": rec["Mesoregion"], "status": rec["status"],
            "failed_stage": rec["stage"] if rec["status"] != "ok" else ""}
-    for k in ["n_input", "n_after_gene_filter", "n_after_ddqc", "n_singlet", "n_doublet", "n_final"]:
+    cc = rec.get("cell_calling", {})
+    row["raw_matrix"] = cc.get("raw_matrix")
+    for k in ["n_input", "n_low_umi_barcodes", "n_after_cell_calling", "n_after_gene_filter", "n_after_ddqc",
+              "n_singlet", "n_doublet", "n_final"]:
         row[k] = c.get(k)
-    row["pct_removed_gene_filter_of_input"] = rate(c.get("n_input", 0) - c.get("n_after_gene_filter", 0),
-                                                   c.get("n_input")) if "n_after_gene_filter" in c else None
+    for k in ["n_cells_ordmag", "n_cells_emptydrops", "ordmag_nUMI_min", "called_nUMI_min"]:
+        row[f"cell_calling_{k}"] = cc.get(k)
+    row["pct_removed_cell_calling_of_input"] = rate(c["n_input"] - c["n_after_cell_calling"],
+                                                    c["n_input"]) if "n_after_cell_calling" in c else None
+    row["pct_removed_gene_filter_of_after_cell_calling"] = rate(
+        c["n_after_cell_calling"] - c["n_after_gene_filter"],
+        c["n_after_cell_calling"]) if "n_after_gene_filter" in c else None
     row["pct_removed_ddqc_of_after_gene_filter"] = rate(c["n_after_gene_filter"] - c["n_after_ddqc"],
                                                         c["n_after_gene_filter"]) if "n_after_ddqc" in c else None
     row["pct_doublet_of_after_ddqc"] = rate(c["n_doublet"], c["n_after_ddqc"]) if "n_doublet" in c else None
@@ -707,7 +810,7 @@ def flat_summary(rec):
     row["scrublet_observed_doublet_rate"] = scr.get("observed_doublet_rate")
     row["scrublet_expected_doublet_rate"] = scr.get("expected_doublet_rate")
     row["scrublet_n_prin_comps_used"] = scr.get("n_prin_comps_used")
-    for k in ["uberon_ids", "n_clusters", "n_celltypes", "n_candidate_cell_types", "n_unknown_cells",
+    for k in ["uberon_ids", "clustering_skipped", "n_clusters", "n_celltypes", "n_candidate_cell_types", "n_unknown_cells",
               "unknown_fraction", "n_marker_genes_db", "n_marker_genes_matched", "marker_gene_coverage"]:
         v = cma.get(k)
         row[f"cma_{k}"] = ";".join(v) if isinstance(v, list) else v
@@ -787,9 +890,16 @@ def aggregate(targets, issues, param_fp, input_fps, run_info):
             "nGenes": "number of gene symbols (duplicates summed) with raw count > 0",
             "pct_mt": "100 * counts of DDQC mitochondrial genes / nUMI; NA if the GSM has no such gene",
             "pct_ribo": "100 * counts of DDQC ribosomal genes / nUMI; NA if the GSM has no such gene",
-            "initial_filter": "keep nUMI >= 100 (s1_7_2 definition, per user decision; not nGenes)",
-            "stage_order": ["initial_filter", "ddqc", "scrublet", "clustering+cma"],
-            "rate_denominators": {"pct_removed_gene_filter_of_input": "n_input",
+            "raw_matrix": f"more than {RAW_MIN_LOW_UMI} barcodes with nUMI < 100 (n_low_umi_barcodes); only these "
+                          "get cell calling, n_after_cell_calling = n_input otherwise",
+            "cell_calling": PARAMS["cell_calling"]["method"] + "; called = OrdMag cells + EmptyDrops cells "
+                            "(cell_calling_n_cells_ordmag + cell_calling_n_cells_emptydrops)",
+            "initial_filter": "keep nUMI >= 100 (s1_7_2 definition, per user decision; not nGenes), applied to the "
+                              "called cells",
+            "stage_order": ["cell_calling (raw matrices only)", "initial_filter", "ddqc", "scrublet",
+                            "clustering+cma"],
+            "rate_denominators": {"pct_removed_cell_calling_of_input": "n_input",
+                                  "pct_removed_gene_filter_of_after_cell_calling": "n_after_cell_calling",
                                   "pct_removed_ddqc_of_after_gene_filter": "n_after_gene_filter",
                                   "pct_doublet_of_after_ddqc": "n_after_ddqc (= Scrublet input)"},
             "singlet_doublet_metrics": "computed on the raw counts of the cells given to Scrublet",
@@ -799,7 +909,8 @@ def aggregate(targets, issues, param_fp, input_fps, run_info):
             "cma_scores_file": "all candidates of every cluster (no top_k truncation)",
             "tissue_union": "Mesoregion split on ';', stripped, each mapped by mesoregion_to_uberon, union of Uberon "
                             "IDs; markers deduplicated by (CL_celltype, marker) so a marker counts once",
-            "cluster": "leiden cluster of the singlets (post-Scrublet clustering)",
+            "cluster": f"leiden cluster of the singlets (post-Scrublet clustering); '{UNCLUSTERED}' when the GSM has "
+                       f"<= {MAX_CELLS_NO_PCA} singlets (no clustering / CMA, cell type Unknown)",
             "deviations_from_reference": [
                 "markers deduplicated by (CL_celltype, marker); reference counts duplicate database rows separately",
                 "candidates without matched markers get score NA instead of 0.0 and cannot win",
@@ -807,6 +918,8 @@ def aggregate(targets, issues, param_fp, input_fps, run_info):
                 "no 'all singlet' fallback when Scrublet fails; the GSM is failed",
                 "only HVG / marker columns are scaled (per-gene operation, values identical)",
                 "initial nUMI >= 100 filter before DDQC (not in reference)",
+                "EmptyDrops_CR cell calling of raw matrices before the initial filter (not in reference)",
+                f"<= {MAX_CELLS_NO_PCA} singlets: Unknown without clustering (reference would fail at PCA)",
                 "DDQC percent_mito_upper_bound removed (None = no cap; reference 10.0), per user decision"],
             "features_output": "one column: gene symbol after resolving and summing duplicates",
         },
@@ -831,6 +944,8 @@ def main():
     ap.add_argument("--force", action="store_true", help="recompute even if a valid result exists")
     ap.add_argument("--retry-failed", action="store_true", help="recompute GSMs recorded as failed")
     ap.add_argument("--dry-run", action="store_true", help="show what would run; write nothing")
+    ap.add_argument("--tmp-dir", default=tempfile.gettempdir(),
+                    help="scratch for the uncompressed STAR cell-calling input (default system temp)")
     ap.add_argument("--seed", type=int, default=0, help="base seed; per-GSM seed = sha256(seed:GSM)")
     args = ap.parse_args()
 
@@ -841,6 +956,9 @@ def main():
         if unknown:
             raise SystemExit(f"not DL_status == Target in metadata: {unknown}")
     versions = {p: version(p) for p in PKGS}
+    if not STAR_BIN.exists():
+        raise SystemExit(f"STAR not found: {STAR_BIN}")
+    versions["STAR"] = subprocess.run([str(STAR_BIN), "--version"], capture_output=True, text=True).stdout.strip()
     global_fp = {"cma_db": sha256_file(CMA_DB), "qc_genes": sha256_file(QC_GENES),
                  "biomart": sha256_file(BIOMART_CACHE)}
     param_fp = sha256_json({"params": PARAMS, "versions": versions, "seed": args.seed, "seed_rule": SEED_RULE,
@@ -874,7 +992,7 @@ def main():
     PER_GSM.mkdir(parents=True, exist_ok=True)
     for stale in OUT_BFM.glob(".tmp_*"):
         shutil.rmtree(stale, ignore_errors=True)
-    ctx = {"seed": args.seed, "param_fp": param_fp, "input_fp": input_fps}
+    ctx = {"seed": args.seed, "param_fp": param_fp, "input_fp": input_fps, "tmp_root": args.tmp_dir}
     run_info = {"started_at": datetime.datetime.now().isoformat(timespec="seconds"),
                 "script": str(Path(__file__).resolve().relative_to(REPO)), "script_sha256": sha256_file(__file__),
                 "git_commit": git_commit(), "python": platform.python_version(), "package_versions": versions,
@@ -886,6 +1004,8 @@ def main():
                                "does not affect results"},
                 "parameters": PARAMS,
                 "param_fingerprint": param_fp,
+                "star_bin": str(STAR_BIN), "raw_min_low_umi": RAW_MIN_LOW_UMI,
+                "max_cells_no_pca": MAX_CELLS_NO_PCA,
                 "inputs": {"metadata": str(META.relative_to(REPO)), "metadata_sha256": sha256_file(META),
                            "metadata_filter": "DL_status == Target", "bfm": str(BFM.relative_to(REPO)),
                            "cma_db": str(CMA_DB), "cma_version": CMA_VERSION, **global_fp}}
