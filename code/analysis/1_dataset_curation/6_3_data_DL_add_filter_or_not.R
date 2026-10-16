@@ -114,13 +114,13 @@ df <- df[!duplicated(df$GSM), ]
 
 table(df$DL_status)
 # Already_exists                                         Downloaded 
-# 280                                                942 
+# 280                                                941 
 # Downloaded_but_filtered                            No_count_data_available 
 # 218                                                 49 
 # scRecounter_success Unknown_correspondence_between_GSM_and_cellbarcode 
 # 412                                                 82 
 
-df <- data.frame(GSM = c(nrow(df), 412, 280 + 942, 218, 49, 82),
+df <- data.frame(GSM = c(nrow(df), 412, 280 + 941, 218, 49, 82),
                  Note = c("Total GSMs", "scRecounter success", "Raw count", "Filtered count", "No count data", "Unknown correspondence of\ncount data and GSM ID"))
 write.csv(df, paste0("data/figure_data/", sub.project, "/6_DL_status_process_261003.csv"), row.names = F)
 

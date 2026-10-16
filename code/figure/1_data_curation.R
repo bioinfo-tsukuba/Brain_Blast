@@ -252,6 +252,8 @@ setDT(df)
 df_plot <- df[total_counts > 0 & n_cells > 0,
               .(n_cells = sum(n_cells)),
               by = .(log_bin = floor(log10(total_counts) * 50) / 50)][order(log_bin)]
+# sum(df_plot$n_cells)
+# [1] 551464705 # 551,464,705
 right_min <- 3e8
 right_max <- 6e8
 df_plot[, cum_cells := cumsum(n_cells)]

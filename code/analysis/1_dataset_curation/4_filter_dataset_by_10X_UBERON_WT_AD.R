@@ -113,8 +113,8 @@ d2 <- subset(d1, Platform == "10X")
 d2_10x_gsms <- unique(d2$GSM)
 d2_10x_gses <- unique(d2$GSE)
 
-d2_10x_gsms |> length() # 5654
-d2_10x_gses |> length() # 612
+d2_10x_gsms |> length() # 5653
+d2_10x_gses |> length() # 611
 
 d1_ub <- d1 %>% group_by(GSM) %>% summarise(UBERON_ID = unique(UBERON_ID))
 uberons <- unlist(lapply(strsplit(d1_ub$UBERON_ID, ";"), unlist))
@@ -148,15 +148,15 @@ d3 <- d3[apply(d3, 1, function(x) {
 
 d3_CH_gsms <- unique(d3$GSM)
 d3_CH_gses <- unique(d3$GSE)
-d3_CH_gsms |> length() # 3965
-d3_CH_gses |> length() # 496
+d3_CH_gsms |> length() # 3964
+d3_CH_gses |> length() # 495
 
 
 d4 <- subset(d3, Model %in% c("WT", "AD"))
 d4_WA_gsms <- unique(d4$GSM)
 d4_WA_gses <- unique(d4$GSE)
-d4_WA_gsms |> length() # 1973
-d4_WA_gses |> length() # 387
+d4_WA_gsms |> length() # 1982
+d4_WA_gses |> length() # 386
 
 
 # free-text annotation correction
@@ -353,7 +353,7 @@ d4 |> group_by(GSM) %>% summarise(Sex = paste(unique(Sex), collapse = ";"), .gro
 # # A tibble: 6 × 3
 # Sex         GSMs                           n
 # <chr>       <chr>                        <int>
-# 1 Female      GSM3746421;GSM3746422;…     484
+# 1 Female      GSM3746421;GSM3746422;…     483
 # 2 Female;Male GSM000004                   1
 # 3 Male        GSM10079388;GSM10079394;…   642
 # 4 Male;Female GSM000003                   1
@@ -371,5 +371,5 @@ df <- data.frame(GSE = c(length(d0_all_gses), length(d1_mouse_gses), length(d2_1
                  Note = c("Curated", "Mouse", "10X", "CTX/HIP", "WT/AD"))
 write.csv(df, paste0("data/figure_data/", sub.project, "/", STEP, "_filter_process_261003.csv"), row.names = F)
 
-
+df <- read.csv(paste0("data/figure_data/", sub.project, "/4_filter_process_261003.csv"))
 
