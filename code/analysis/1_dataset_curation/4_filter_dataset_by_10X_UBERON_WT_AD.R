@@ -357,10 +357,9 @@ d4 |> group_by(GSM) %>% summarise(Sex = paste(unique(Sex), collapse = ";"), .gro
 # 2 Female;Male GSM000004                   1
 # 3 Male        GSM10079388;GSM10079394;…   642
 # 4 Male;Female GSM000003                   1
-# 5 Mix         GSM4557211;GSM4792185;…     163
-# 6 Unknown     GSM000005;GSM000006;…       692
+# 5 Mix         GSM4557211;GSM4792185;…     137
+# 6 Unknown     GSM000005;GSM000006;…       718
 
-# GSM000003/4 can be Mix, so # of mix is 165
 
 d4$Age[d4$Age == "unknown"] <- "Unknown"
 
