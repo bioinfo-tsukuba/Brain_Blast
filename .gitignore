@@ -20,3 +20,8 @@ data/processed/
 tools/
 _STARtmp
 reports/
+data/figure/s2_3_1_umap.csv
+data/figure/s2_3_2_celltype_per_cell.csv
+data/figure/s2_3_2_celltype_summary.csv
+data/figure/s2_3_2_lisi_all_cells.csv
+data/figure/s2_3_2_lisi_per_cell.csv
