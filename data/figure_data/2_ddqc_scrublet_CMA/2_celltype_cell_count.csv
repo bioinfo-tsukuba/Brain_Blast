@@ -18,7 +18,7 @@
 "interneuron","CL:0000099","inh",190256,582,"IN"
 "lamp5 GABAergic cortical interneuron","CL:4023011","inh",186611,968,"IN"
 "vascular leptomeningeal cell (Mmus)","CL:4023056","vascular",143993,996,"VC"
-"perivascular macrophage","CL:0000881","mg",123567,840,"MG"
+"perivascular macrophage","CL:0000881","other",123567,840,"Others"
 "L2/3 intratelencephalic projecting glutamatergic neuron","CL:4030059","exc",29816,110,"EN"
 "neural stem cell","CL:0000047","other",3937,9,"Others"
 "T cell","CL:0000084","other",737,15,"Others"

@@ -47,8 +47,8 @@ d2 <- d1[, .(n_cells = sum(n_cells)), by = class_label]
 d2[, pct := 100 * n_cells / sum(n_cells)]
 d2
 # class_label n_cells       pct
-# 1:          MG 1612605 12.905846
-# 2:      Others 2147737 17.188564
+# 1:          MG 1489038 11.916927
+# 2:      Others 2271304 18.177483
 # 3:         AST 1195437  9.567207
 # 4:          EN 3082314 24.668081
 # 5:         ODC 1000029  8.003337
@@ -73,9 +73,9 @@ d3[, .(n_samples = uniqueN(sample)), by = class_label]
 # 3:         AST      1747
 # 4:         ODC      1482
 # 5:         OPC      1628
-# 6:          MG      1682
+# 6:          MG      1630
 # 7:          VC      1515
-uniqueN(d3$sample[d3$has_all_classes]) # 942
+uniqueN(d3$sample[d3$has_all_classes]) # 933
 write.csv(d3, paste0(out_prefix, "class_umi_proportion_per_sample.csv"), row.names = F)
 
 
@@ -96,11 +96,11 @@ d4[, .(n_samples = uniqueN(sample)), by = identified_label]
 # identified_label n_samples
 # 1:               EN      1798
 # 2:              OPC      1628
-# 3:               MG      1682
-# 4:              AST      1747
-# 5:              ODC      1482
-# 6:               IN      1869
-# 7:               VC      1515
+# 3:              AST      1747
+# 4:              ODC      1482
+# 5:               IN      1869
+# 6:               VC      1515
+# 7:               MG      1630
 write.csv(d4, paste0(out_prefix, "cma_score_per_sample.csv"), row.names = F)
 
 
@@ -117,6 +117,6 @@ d5[, .(n_samples = uniqueN(sample)), by = class_label]
 # 3:         AST      1747
 # 4:         ODC      1481
 # 5:         OPC      1627
-# 6:          MG      1682
+# 6:          MG      1630
 # 7:          VC      1515
 write.csv(d5, paste0(out_prefix, "marker_expression_per_sample.csv"), row.names = F)
