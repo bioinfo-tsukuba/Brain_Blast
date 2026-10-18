@@ -494,7 +494,8 @@ for (i in seq_along(fig_rows)) {
 
 
 
-# 1. mixing score と expected の意味
+# mixing score と expected の意味
+{
 # 
 # LISIは、細胞1つごとに「近傍がいくつの値で構成されているか」を表す数です。近傍は30個程度(perplexity 30)を重み付きで数えます。
 # - 近傍が全部同じ値なら LISI = 1 です。
@@ -517,3 +518,48 @@ for (i in seq_along(fig_rows)) {
 # 例として、全細胞の scVI での Age_std は LISI 中央値 2.0、expected 2.98 で、score は約 0.5 です。
 # 
 # 読み方の注意です。sample・GSE・scsn は 1 に近いほど統合がうまくいっています。Model・Age・Sex・Mesoregion は生物学的な差なので、1 にならないのが自然です。さらにこれらは GSE とかなり重なっているので、記述的な指標として見てください。
+}
+
+
+class_map <- c(exc = "EN", inh = "IN", opc = "OPC", ast = "AST", mg = "MG", odc = "ODC", vascular = "VC", other = "Others")
+df <- read.csv("data/figure_data/2_ddqc_scrublet_CMA/AT_LOTKA_s2_3_3_umap.csv")
+set.seed(42)
+df <- df[sample(nrow(df)), ]
+df$Celltype <- class_map[df$class]
+df$Celltype <- factor(df$Celltype, class_map)
+df_lisi <- read.csv("data/figure_data/2_ddqc_scrublet_CMA/AT_LOTKA_s2_3_3_lisi_summary.csv")
+df_lisi <- df_lisi %>% filter(embedding == "scvi_class", covariate %in% c("sample", "Model"), stratum == "class_all")
+df_lisi$Celltype <- class_map[df_lisi$class]
+df_lisi$Celltype <- factor(df_lisi$Celltype, class_map)
+
+g1 <- ggplot(subset(df, Celltype %in% class_map[1:4]), 
+             aes(umap_scvi_1, umap_scvi_2, color = Model)) + geom_point(size = 0.1) + 
+  facet_wrap(~Celltype, scales = "free", nrow = 1) + theme_void(base_size = 16) +
+  theme(legend.position = "") + labs(tag = "a") + tag_theme
+g1_lg <- ggplot() + 
+  geom_point(aes(1,1:2,color = c("a", "b"))) +
+  geom_text(aes(1.15, 3, label = "Model"), size = 5) +
+  geom_text(aes(1.3, 1:2, label = c("AD", "WT"))) +
+  theme_void() + theme(legend.position = "") + xlim(0.5, 1.75) + ylim(-1,4)
+g1 <- (g1 | g1_lg) + plot_layout(widths = c(5,1))
+g2 <- ggplot(subset(df, Celltype %in% class_map[5:7]), 
+             aes(umap_scvi_1, umap_scvi_2, color = Model)) + geom_point(size = 0.1) + 
+  facet_wrap(~Celltype, scales = "free", nrow = 1) + theme_void(base_size = 16) +
+  theme(legend.position = "")
+
+g3 <- ggplot(df_lisi) +
+  geom_point(aes(as.numeric(Celltype) - 0.1, mixing_score_median, color = covariate)) +
+  geom_path(aes(as.numeric(Celltype) + 0.1, mixing_score_median, group = Celltype),
+            arrow = arrow(length = unit(0.5, "lines")), linewidth = 0.5) +
+  scale_x_continuous(breaks = 1:8, labels = class_map, name = "Celltype") +
+  scale_color_manual(values = c("#E69F00", "#0072B2"), name = NULL, labels = c("Model", "GSM")) +
+  theme_minimal(base_size = 16) + 
+  theme(panel.grid.minor.x = element_blank(), 
+        legend.box.background = element_rect(fill = "white", color = NA), legend.position = "top",
+        legend.box.spacing = unit(0, "lines")) +
+  ylab("\nMixing score") + labs(tag = "b") + tag_theme
+
+p <- (g1 / ((g2 | wrap_elements(full = g3) | plot_spacer()) + plot_layout(widths = c(1.7,0.925, 0.05))))
+
+ggsave("figure/2_ddqc_scrublet_CMA/6_mixing_score.png", p, width = 11, height = 5.5)
+# ggsave("figure/2_ddqc_scrublet_CMA/1_sex_scsn_brief_validation.pdf", p, width = 11, height = 6)
