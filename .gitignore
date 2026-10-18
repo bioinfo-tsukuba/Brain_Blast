@@ -18,3 +18,5 @@ test/
 data/original/bfm_ddqc_doublet/
 data/processed/
 tools/
+_STARtmp
+reports/

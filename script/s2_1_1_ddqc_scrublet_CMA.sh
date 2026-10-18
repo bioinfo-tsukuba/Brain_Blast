@@ -21,7 +21,16 @@ echo "python: $PYTHON" | tee "$LOG"
 case " $* " in
   *" --dry-run "*) exit 0 ;;
 esac
+# the checks reuse --workers / --threads
+CHECK_ARGS=()
+ARGS=("$@")
+for ((i = 0; i < ${#ARGS[@]}; i++)); do
+  case "${ARGS[i]}" in
+    --workers|--threads) CHECK_ARGS+=("${ARGS[i]}" "${ARGS[i+1]:-}") ;;
+    --workers=*|--threads=*) CHECK_ARGS+=("${ARGS[i]}") ;;
+  esac
+done
 echo "--- acceptance checks" | tee -a "$LOG"
-"$PYTHON" s2_1_1_ddqc_scrublet_CMA_check.py > "$LOG.check" 2>&1 || true
+"$PYTHON" s2_1_1_ddqc_scrublet_CMA_check.py "${CHECK_ARGS[@]}" > "$LOG.check" 2>&1 || true
 grep -v '^PASS' "$LOG.check" | tee -a "$LOG"
 echo "full check output: $LOG.check" | tee -a "$LOG"

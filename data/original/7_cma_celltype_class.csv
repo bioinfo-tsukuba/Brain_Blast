@@ -1,0 +1,38 @@
+CL_celltype,CL_ID,class,n_markers_Cortex,n_markers_Cortex;Hippocampus,n_markers_Hippocampus,kept_Cortex,kept_Hippocampus,kept_Cortex;Hippocampus
+astrocyte,CL:0000127,ast,139,297,194,True,True,True
+mature astrocyte,CL:0002627,ast,2,2,,False,False,False
+L2/3 intratelencephalic projecting glutamatergic neuron,CL:4030059,exc,,35,35,False,True,True
+L5/6 near-projecting glutamatergic neuron,CL:4030067,exc,7,97,90,True,True,True
+L6 corticothalamic-projecting glutamatergic cortical neuron,CL:4023042,exc,54,65,11,True,True,True
+L6 intratelencephalic projecting glutamatergic neuron,CL:4030065,exc,31,71,41,True,True,True
+L6b glutamatergic cortical neuron,CL:4023038,exc,29,47,19,True,True,True
+dentate gyrus granule cell,CL:2000089,exc,,2,2,False,False,False
+glutamatergic neuron,CL:0000679,exc,3,3,1,False,False,False
+pyramidal neuron,CL:0000598,exc,2,2,,False,False,False
+GABAergic neuron,CL:0000617,inh,1,1,,False,False,False
+L6 th sst GABAergic interneuron (Mmus),CL:4023075,inh,167,198,45,True,True,True
+VIP GABAergic cortical interneuron,CL:4023016,inh,51,98,51,True,True,True
+inhibitory interneuron,CL:0000498,inh,,2,2,False,False,False
+interneuron,CL:0000099,inh,5,9,4,True,False,True
+lamp5 GABAergic cortical interneuron,CL:4023011,inh,32,80,54,True,True,True
+pvalb GABAergic cortical interneuron,CL:4023018,inh,11,20,11,True,True,True
+sncg GABAergic cortical interneuron,CL:4023015,inh,14,36,25,True,True,True
+sst GABAergic cortical interneuron,CL:4023017,inh,,2,2,False,False,False
+sst chodl GABAergic cortical interneuron,CL:4023121,inh,8,40,33,True,True,True
+macrophage,CL:0000235,mg,,2,2,False,False,False
+microglial cell,CL:0000129,mg,27,61,46,True,True,True
+perivascular macrophage,CL:0000881,mg,67,213,179,True,True,True
+oligodendrocyte,CL:0000128,odc,69,207,169,True,True,True
+oligodendrocyte precursor cell,CL:0002453,opc,35,65,41,True,True,True
+T cell,CL:0000084,other,3,5,2,False,False,True
+epithelial cell,CL:0000066,other,1,1,,False,False,False
+neural crest cell,CL:0011012,other,1,1,,False,False,False
+neural stem cell,CL:0000047,other,4,8,4,False,False,True
+neuroblast (sensu Vertebrata),CL:0000031,other,,3,3,False,False,False
+neuron,CL:0000540,other,2,11,9,False,True,True
+progenitor cell,CL:0011026,other,,2,2,False,False,False
+radial glial cell,CL:0000681,other,1,1,,False,False,False
+endothelial cell,CL:0000115,vascular,132,223,118,True,True,True
+kidney cortex artery cell,CL:1001045,vascular,,2,2,False,False,False
+pericyte,CL:0000669,vascular,1,1,,False,False,False
+vascular leptomeningeal cell (Mmus),CL:4023056,vascular,55,152,129,True,True,True
