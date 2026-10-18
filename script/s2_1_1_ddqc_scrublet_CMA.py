@@ -42,6 +42,10 @@ the summed per-GSM peak-memory estimate from the matrix nnz):
          unknown); cluster label = the best type with the highest q75; < 10 % of the cluster's cells -> Unknown
      each CL cell type is mapped to a class (exc / inh / ast / mg / odc / opc / vascular / other) by
      data/original/7_cma_celltype_class.csv
+  class table changed only (e.g. perivascular macrophage mg -> other, 2026-10-18): --relabel-class OLD_TABLE rewrites
+     the class column of cell_type.tsv.gz and the record / summary classes of every GSM valid under OLD_TABLE (a
+     copy of the previous table) without recomputing anything (cell types, clusters and CMA scores do not depend on
+     the classes); the record keeps the change in "class_relabel"
 
 Outputs (paths relative to the repository; <sample> = GSM, or GSM_k for a split GSM):
   data/original/bfm_ddqc_doublet/<sample>/{barcodes,features,matrix}.*.gz - raw integer counts, symbols x final
@@ -1198,6 +1202,75 @@ def aggregate(targets, issues, param_fp, input_fps, run_info):
     return n_ok, len(recs) - n_ok, len(targets) - len(recs)
 
 
+def relabel_one(args):
+    """Rewrite the class column of a GSM's cell_type.tsv.gz files and its record for a changed class table (cell
+    types, clusters and CMA scores unchanged). Returns (GSM, {class change: n cells})."""
+    gsm, classes, new_input_fp, info = args
+    p = PER_GSM / f"{gsm}.json.gz"
+    rec = read_json_gz(p)
+    cls = lambda ct: UNKNOWN if ct == UNKNOWN else classes[ct]  # noqa: E731
+    changed = {}
+    for u in rec["units"]:
+        if u["status"] != "ok":
+            continue
+        d = OUT_BFM / u["sample"]
+        ct = pd.read_csv(d / "cell_type.tsv.gz", sep="\t", dtype=str, keep_default_na=False)
+        new = ct["cell_type"].map(cls)
+        for (a, b), n in pd.crosstab(ct["class"], new).stack().items():
+            if a != b and n:
+                changed[f"{a}->{b}"] = changed.get(f"{a}->{b}", 0) + int(n)
+        ct["class"] = new
+        tmp = d / ".cell_type.tsv.gz.relabel"
+        with gz_open(tmp) as f:
+            f.write(ct.to_csv(sep="\t", index=False, lineterminator="\n").encode("utf-8"))
+        os.replace(tmp, d / "cell_type.tsv.gz")
+        for r in u["clusters"]:
+            r["assigned_class"] = cls(r["assigned_cell_type"])
+        for r in u["cma_scores"]:
+            r["class"] = classes[r["candidate_cell_type"]]
+        u["cma"]["class_counts"] = {k: int((new == k).sum()) for k in CLASSES}
+        u["outputs"]["files"] = file_stats(d)
+        u["outputs"]["sha256"]["cell_type.tsv.gz"] = sha256_file(d / "cell_type.tsv.gz")
+    rec["input_fingerprint"] = new_input_fp
+    rec.setdefault("class_relabel", []).append({**info, "n_cells_changed": changed})
+
+    def w(path):
+        with gzip.open(path, "wt", encoding="utf-8") as f:
+            json.dump(rec, f, separators=(",", ":"), default=str)
+    write_atomic(p, w)
+    return gsm, changed
+
+
+def relabel_classes(old_table, targets, meta_rows, global_fp, param_fp, input_fps, workers):
+    """--relabel-class: records valid under the previous class table get the current table's classes; records valid
+    under neither table are left alone (they need a normal run)."""
+    old_fp = {**global_fp, "class_table": sha256_file(old_table)}
+    classes = load_class_table(load_cma_db())
+    info = {"at": datetime.datetime.now().isoformat(timespec="seconds"), "old_class_table_sha256": old_fp["class_table"],
+            "new_class_table_sha256": global_fp["class_table"]}
+    todo, current, stale = [], 0, []
+    for g in targets.index:
+        p = PER_GSM / f"{g}.json.gz"
+        if not p.exists():
+            continue
+        rec = read_json_gz(p)
+        if record_valid(rec, param_fp, input_fps[g]):
+            current += 1
+        elif record_valid(rec, param_fp, input_fingerprint(g, meta_rows[g], old_fp)):
+            todo.append(g)
+        else:
+            stale.append(g)
+    print(f"class relabel: {len(todo)} GSMs to relabel, {current} already current, {len(stale)} valid under neither "
+          f"table (left alone){': ' + ', '.join(stale[:10]) if stale else ''}", flush=True)
+    total = {}
+    with ProcessPoolExecutor(workers) as ex:
+        for g, ch in ex.map(relabel_one, [(g, classes, input_fps[g], info) for g in todo], chunksize=8):
+            for k, n in ch.items():
+                total[k] = total.get(k, 0) + n
+    print(f"cells whose class changed: {total or 'none'}", flush=True)
+    return {**info, "n_gsm_relabelled": len(todo), "n_cells_changed": total}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--workers", type=int, default=4, help="max GSMs processed in parallel (default 4)")
@@ -1213,6 +1286,10 @@ def main():
     ap.add_argument("--tmp-dir", default=tempfile.gettempdir(),
                     help="scratch for the uncompressed STAR cell-calling input (default system temp)")
     ap.add_argument("--seed", type=int, default=0, help="base seed; per-GSM seed = sha256(seed:GSM)")
+    ap.add_argument("--relabel-class", metavar="OLD_TABLE", type=Path,
+                    help="the class table changed: rewrite only the class labels of the GSMs whose record is valid "
+                         "under OLD_TABLE (a copy of the previous class table), then rebuild the summaries; no GSM is "
+                         "recomputed")
     args = ap.parse_args()
 
     assert BFM.resolve() not in [OUT_BFM.resolve(), *OUT_BFM.resolve().parents], "output inside input BFM"
@@ -1234,6 +1311,24 @@ def main():
                            "threads": args.threads})
     meta_rows = {g: targets.loc[g].to_dict() for g in targets.index}
     input_fps = {g: input_fingerprint(g, meta_rows[g], global_fp) for g in targets.index}
+
+    if args.relabel_class:
+        if args.dry_run or args.gsm or args.force or args.retry_failed:
+            raise SystemExit("--relabel-class runs alone (no --gsm / --force / --retry-failed / --dry-run)")
+        relabel = relabel_classes(args.relabel_class, targets, meta_rows, global_fp, param_fp, input_fps,
+                                  args.workers)
+        run_info = {"relabelled_at": relabel["at"], "script": str(Path(__file__).resolve().relative_to(REPO)),
+                    "script_sha256": sha256_file(__file__), "git_commit": git_commit(), "argv": sys.argv[1:],
+                    "class_relabel": relabel, "parameters": PARAMS, "param_fingerprint": param_fp,
+                    "inputs": {"metadata": str(META.relative_to(REPO)), "metadata_sha256": sha256_file(META),
+                               "class_table": str(CLASS_TABLE.relative_to(REPO)), **global_fp}}
+        old_manifest = OUT_DIAG / "1_1_run_manifest.json"
+        if old_manifest.exists():  # keep the provenance of the run that computed the GSMs
+            run_info["computed_by"] = json.loads(old_manifest.read_text(encoding="utf-8"))
+            run_info["computed_by"].pop("computed_by", None)
+        n_ok, n_failed, n_missing = aggregate(targets, issues, param_fp, input_fps, run_info)
+        print(f"aggregated over all Target GSMs: ok {n_ok}, failed / partial {n_failed}, not processed {n_missing}")
+        return
 
     selected = [g for g in (args.gsm or targets.index) if g in targets.index]
     todo, skipped = [], 0

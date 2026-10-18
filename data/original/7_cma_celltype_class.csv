@@ -21,7 +21,7 @@ sst GABAergic cortical interneuron,CL:4023017,inh,,2,2,False,False,False
 sst chodl GABAergic cortical interneuron,CL:4023121,inh,8,40,33,True,True,True
 macrophage,CL:0000235,mg,,2,2,False,False,False
 microglial cell,CL:0000129,mg,27,61,46,True,True,True
-perivascular macrophage,CL:0000881,mg,67,213,179,True,True,True
+perivascular macrophage,CL:0000881,other,67,213,179,True,True,True
 oligodendrocyte,CL:0000128,odc,69,207,169,True,True,True
 oligodendrocyte precursor cell,CL:0002453,opc,35,65,41,True,True,True
 T cell,CL:0000084,other,3,5,2,False,False,True
