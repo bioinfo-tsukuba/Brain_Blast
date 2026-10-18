@@ -13,7 +13,7 @@ dir.create(paste0("data/figure_data/", sub.project), showWarnings = F, recursive
 
 # Figure data for the cell-count transition and singlet vs doublet comparison
 # input: 1_1_gsm_summary.tsv (1 row = 1 sample, output of ddqc / scrublet / CMA pipeline)
-df <- fread(paste0("data/processed_data/", sub.project, "/1_1_gsm_summary.tsv"))
+df <- fread(paste0("data/processed_data/", sub.project, "/AT_LOTKA_1_1_gsm_summary.tsv"))
 meta <- read.csv("data/processed_data/1_dataset_curation/6_metadata_261003.csv")
 df <- subset(df, GSM %in% meta$GSM[meta$DL_status == "Target"])
 nrow(df)
