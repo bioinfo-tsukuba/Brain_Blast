@@ -2,7 +2,7 @@
 1,000 HVGs, to see whether the class-wise AD / WT (and other covariate) mixing of the all-class s2_3_1 scVI
 (data/figure/s2_3_2_lisi_summary.csv) changes when the model only has to describe the cells of one class. Same scVI /
 HVG / PCA-baseline / LISI rules as s2_3_1 and s2_3_2 (functions imported from those scripts); only the cells and the
-number of HVGs differ. Generalizes s2_3_3_scVI_only_MG.py (mg only).
+number of HVGs differ. Generalizes the earlier s2_3_3_scVI_only_MG.py (mg only; removed after commit c8b008b).
 
 Class of a cell = class of its CMA cell_type in data/original/7_cma_celltype_class.csv (Unknown -> Unknown), read
 from the table, not from the class column of cell_type.tsv.gz, so a class-table change (2026-10-18: perivascular
@@ -36,8 +36,8 @@ overwritten without --overwrite):
            (umap.csv of every class, at most --umap-cells random cells per class, rng = default_rng([seed, class
            index in CLASSES]), original cell order kept), kept if present unless --overwrite
 
-Output (all under data/figure/s2_3_3_scVI_only/; <run> = --run-name, default hvg<n_hvg>_latent<n_latent>_seed<seed>;
-the count cache of a class is shared by its runs):
+Output (under data/processed/s2_ddqc_scrublet_CMA/s2_3_3_scVI_only/ unless noted; <run> = --run-name, default
+hvg<n_hvg>_latent<n_latent>_seed<seed>; the count cache of a class is shared by its runs):
 <class>/counts.h5ad              - raw integer counts (float32 CSR), cells x genes, obs as 3_1_counts.h5ad
 <class>/cache_manifest.json      - cache arguments, seeds, sizes, timing
 <class>/<run>/hvg.tsv, hvg_skipped_gse.tsv           - as 3_1
@@ -90,7 +90,7 @@ s31 = _load("s2_3_1_scVI", "s2_3_1_scVI.py")
 s32 = _load("s2_3_2_lisi", "s2_3_2_lisi.py")
 
 REPO, BFM, FIG = s31.REPO, s31.BFM, s31.FIG
-ROOT = FIG / "s2_3_3_scVI_only"
+ROOT = s31.OUT / "s2_3_3_scVI_only"
 CLASS_TABLE = REPO / "data/original/7_cma_celltype_class.csv"
 CLASSES = s31.MAIN_CLASSES  # exc, inh, ast, mg, odc, opc, vascular
 UNKNOWN = "Unknown"
@@ -491,7 +491,7 @@ def main():
     p.add_argument("--patience", type=int, default=10)
     p.add_argument("--kl-warmup-frac", type=float, default=0.25)
     p.add_argument("--perplexity", type=float, default=30)
-    p.add_argument("--umap-cells", type=int, default=25000, help="summary: max cells per class in s2_3_3_umap.csv")
+    p.add_argument("--umap-cells", type=int, default=10000, help="summary: max cells per class in s2_3_3_umap.csv")
     p.add_argument("--gpu", type=int, default=0, help="nvidia-smi index (0 = A100)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--run-name", help="train / umap / lisi / plot / summary output name "
