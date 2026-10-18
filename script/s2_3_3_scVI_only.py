@@ -31,7 +31,10 @@ overwritten without --overwrite):
   plot     per class: UMAP pca vs scvi coloured by Model, scsn, Mesoregion, Sex, cell_type, Age; median mixing score
            (IQR) per covariate and embedding for both strata
   summary  every class with a lisi_summary.csv for the run: lisi_summary_<run>.csv (all classes stacked) and
-           lisi_mixing_score_<run>.png (classes x covariates, all-class vs one-class model on the overlap cells)
+           lisi_mixing_score_<run>.png (classes x covariates, all-class vs one-class model on the overlap cells);
+           also data/figure/s2_3_3_lisi_summary.csv (= lisi_summary_<run>.csv) and data/figure/s2_3_3_umap.csv
+           (umap.csv of every class, at most --umap-cells random cells per class, rng = default_rng([seed, class
+           index in CLASSES]), original cell order kept), kept if present unless --overwrite
 
 Output (all under data/figure/s2_3_3_scVI_only/; <run> = --run-name, default hvg<n_hvg>_latent<n_latent>_seed<seed>;
 the count cache of a class is shared by its runs):
@@ -45,6 +48,7 @@ the count cache of a class is shared by its runs):
 <class>/<run>/run_manifest.json                      - arguments, seeds, versions, sizes, timing, peak RAM/VRAM
 <class>/<run>/fig/*.png                              - plot stage
 lisi_summary_<run>.csv, lisi_mixing_score_<run>.png  - summary stage
+data/figure/s2_3_3_lisi_summary.csv, s2_3_3_umap.csv - summary stage, one run (recorded in s2_3_3_manifest.json)
 
 Environment: /data01/iharuto/miniconda3/envs/cell-io-venv (scvi-tools 1.5.1).
 Usage: python script/s2_3_3_scVI_only.py cache --per-sample 500 && \
@@ -437,6 +441,38 @@ def stage_summary(a):
     plt.close(fig)
     print(s[(s.stratum == "class_overlap") & (s.covariate == "Model")]
           .pivot(index="class", columns="embedding", values="mixing_score_median").reindex(have).to_string())
+    stage_figure_csv(a, s, have)
+
+
+def stage_figure_csv(a, s, have):
+    """data/figure/s2_3_3_lisi_summary.csv and s2_3_3_umap.csv (per-class random subset) of one run."""
+    out_lisi, out_umap, man = FIG / "s2_3_3_lisi_summary.csv", FIG / "s2_3_3_umap.csv", FIG / "s2_3_3_manifest.json"
+    existing = [p.name for p in [out_lisi, out_umap] if p.exists()]
+    if existing and not a.overwrite:
+        print(f"kept existing {existing} (use --overwrite to replace them with run {a.run_name})")
+        return
+    t0 = time.time()
+    s.to_csv(out_lisi, index=False, float_format="%.4f")
+    parts, n = [], {}
+    for cls in have:
+        d = pd.read_csv(ROOT / cls / a.run_name / "umap.csv", dtype=str, keep_default_na=False)
+        n_run = len(d)
+        rng = np.random.default_rng([a.seed, CLASSES.index(cls)])
+        if n_run > a.umap_cells:
+            d = d.iloc[np.sort(rng.choice(n_run, a.umap_cells, replace=False))]
+        n[cls] = {"n_cells_run": n_run, "n_cells_written": len(d)}
+        parts.append(d)
+    u = pd.concat(parts, ignore_index=True)
+    if not u.cell_id.is_unique:
+        sys.exit("cell_id not unique across classes")
+    u.to_csv(out_umap, index=False)
+    update_manifest(man, "figure_csv", {
+        "run_name": a.run_name, "seed": a.seed, "umap_cells_per_class": a.umap_cells,
+        "rule": "default_rng([seed, CLASSES.index(class)]).choice(n, umap_cells, replace=False), sorted",
+        "classes": n, "n_cells": len(u),
+        "outputs": {str(p.relative_to(REPO)): s31.sha256(p) for p in [out_lisi, out_umap]},
+        "elapsed_sec": time.time() - t0})
+    print(f"{out_lisi.relative_to(REPO)}: {len(s)} rows; {out_umap.relative_to(REPO)}: {len(u)} cells", flush=True)
 
 
 # -------------------------------------------------------------------------------------------------------- main
@@ -455,6 +491,7 @@ def main():
     p.add_argument("--patience", type=int, default=10)
     p.add_argument("--kl-warmup-frac", type=float, default=0.25)
     p.add_argument("--perplexity", type=float, default=30)
+    p.add_argument("--umap-cells", type=int, default=25000, help="summary: max cells per class in s2_3_3_umap.csv")
     p.add_argument("--gpu", type=int, default=0, help="nvidia-smi index (0 = A100)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--run-name", help="train / umap / lisi / plot / summary output name "

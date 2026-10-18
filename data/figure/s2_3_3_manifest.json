@@ -1,0 +1,81 @@
+{
+  "script": "script/s2_3_3_scVI_only.py",
+  "script_sha256": "a2efc2ece47840cb60a18136207ca39bf7889c0c3154d83a2fe67b0d82df1dd8",
+  "git_commit": "c8b008b48223257962d6d582621971d7869db8ad-dirty",
+  "versions": {
+    "python": "3.12.0",
+    "scvi": "1.5.1",
+    "torch": "2.11.0+cu128",
+    "lightning": "2.6.6",
+    "anndata": "0.12.6",
+    "scanpy": "1.11.5",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3",
+    "skmisc": "0.5.2",
+    "umap": "0.5.9.post2",
+    "pynndescent": "0.5.13",
+    "matplotlib": "3.10.8",
+    "cuda": "12.8",
+    "gpus": [
+      "NVIDIA A100 80GB PCIe",
+      "NVIDIA RTX 6000 Ada Generation"
+    ]
+  },
+  "stages": {
+    "figure_csv": {
+      "finished_at": "2026-10-19T07:42:00",
+      "argv": [
+        "script/s2_3_3_scVI_only.py",
+        "summary"
+      ],
+      "run_name": "hvg1000_latent30_seed0",
+      "seed": 0,
+      "umap_cells_per_class": 25000,
+      "rule": "default_rng([seed, CLASSES.index(class)]).choice(n, umap_cells, replace=False), sorted",
+      "classes": {
+        "exc": {
+          "n_cells_run": 749700,
+          "n_cells_written": 25000
+        },
+        "inh": {
+          "n_cells_run": 751405,
+          "n_cells_written": 25000
+        },
+        "ast": {
+          "n_cells_run": 607794,
+          "n_cells_written": 25000
+        },
+        "mg": {
+          "n_cells_run": 495054,
+          "n_cells_written": 25000
+        },
+        "odc": {
+          "n_cells_run": 501732,
+          "n_cells_written": 25000
+        },
+        "opc": {
+          "n_cells_run": 339676,
+          "n_cells_written": 25000
+        },
+        "vascular": {
+          "n_cells_run": 354277,
+          "n_cells_written": 25000
+        }
+      },
+      "n_cells": 175000,
+      "outputs": {
+        "data/figure/s2_3_3_lisi_summary.csv": "cdf99fb6635a2c12c596fb17682034a8bd5056f075d57f7c0ef95ca348d61734",
+        "data/figure/s2_3_3_umap.csv": "0843e0c616b470e00cc825e910e6f223f044817fdd922616068c6363252bff5d"
+      },
+      "elapsed_sec": 8.53042984008789,
+      "self_peak_rss_gb": 1.249156,
+      "largest_child_peak_rss_gb": 0.7038
+    }
+  },
+  "imports": {
+    "s2_3_1_scVI.py": "9a3523f70781b6a5a408db37f547dc9c15d10e4f14838cc52b98be9d138a23bf",
+    "s2_3_2_lisi.py": "308c64ae30857317fd0734482e7dc344678057c8478a589561edcb0aa403791e"
+  },
+  "class_table_sha256": "a70a4fd7f11d534d2b68933e34dbba9b3b7e28c06fceed70a562d783b50c7be7"
+}
