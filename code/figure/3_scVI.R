@@ -12,14 +12,11 @@ source("code/function/figure_function.R")
 sub.project <- "3_scVI"
 
 
-
-
-
 # UMAP (PCA / scVI) and LISI mixing score per covariate
 class_levels <- c("EN", "IN", "OPC", "AST", "MG", "ODC", "VC")
 class_colors <- setNames(c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E69F00"), class_levels)
 class_colors_other <- c(class_colors, Others = "gray95")
-abbr <- read.csv(paste0("data/original_data/", sub.project, "/2_CMA_celltype_with_abbr_name.csv"))
+abbr <- read.csv(paste0("data/original_data/2_ddqc_scrublet_CMA/2_CMA_celltype_with_abbr_name.csv"))
 region_colors <- c(CTX = "orange", HIP = "lightblue", Both = "gray50")
 scsn_colors <- c(sc = "#E69F00", sn = "#0072B2")
 age_levels <- c("Embryonic", "Postnatal", "Adolescent", "Adult", "Middle aged", "Aged")
@@ -29,7 +26,7 @@ sex_colors <- c(Female = "pink", Male = "skyblue", Mix = "lightgreen", Unknown =
 model_colors <- c(WT = "#00bfc4", AD = "#f8766d")
 class_map <- c(exc = "EN", inh = "IN", opc = "OPC", ast = "AST", mg = "MG", odc = "ODC", vascular = "VC", other = "Others")
 
-df <- read.csv("data/figure_data/2_ddqc_scrublet_CMA/AT_LOTKA_s2_3_1_umap.csv")
+df <- read.csv("data/figure_data/3_scVI/AT_LOTKA_s2_3_1_umap.csv")
 df$Mesoregion_std <- "Both"
 df$Mesoregion_std[df$Mesoregion == "Cortex"] <- "CTX"
 df$Mesoregion_std[df$Mesoregion == "Hippocampus"] <- "HIP"
@@ -126,7 +123,7 @@ plot_umap <- function(cv, emb) {
 
 # mixing score median (point) and IQR (error bar) per class and all cells, PCA vs scVI
 emb_colors <- c(PCA = "gray80", scVI = "gray30")
-df_lisi <- read.csv("data/figure_data/2_ddqc_scrublet_CMA/AT_LOTKA_s2_3_2_lisi_summary.csv") %>%
+df_lisi <- read.csv("data/figure_data/3_scVI/AT_LOTKA_s2_3_2_lisi_summary.csv") %>%
   mutate(embedding = factor(c(pca = "PCA", scvi = "scVI")[embedding], names(emb_colors)),
          stratum_label = factor(ifelse(stratum == "ALL", "All", class_map[stratum]), c(class_levels, "All")))
 plot_mixing <- function(cv) {
@@ -165,9 +162,9 @@ fig_heights <- list(c(1, 1), c(1.4, 1.05), c(1.05, 1.05), c(1.1, 1.05))
 for (i in seq_along(fig_rows)) {
   p <- wrap_plots(rows[fig_rows[[i]]], ncol = 1, heights = fig_heights[[i]]) + plot_annotation(tag_levels = "a") & tag_theme # a, b per row
   h <- 3.5 * sum(fig_heights[[i]])
-  ggsave(paste0("figure/2_ddqc_scrublet_CMA/5_umap_lisi_", i, ".png"), p, width = 11, height = h)
+  ggsave(paste0("figure/3_scVI/5_umap_lisi_", i, ".png"), p, width = 11, height = h)
   print(i)
-  # ggsave(paste0("figure/2_ddqc_scrublet_CMA/5_umap_lisi_", i, ".pdf"), p, width = 11, height = h)
+  # ggsave(paste0("figure/3_scVI/5_umap_lisi_", i, ".pdf"), p, width = 11, height = h)
 }
 
 
@@ -200,12 +197,12 @@ for (i in seq_along(fig_rows)) {
 
 
 class_map <- c(exc = "EN", inh = "IN", opc = "OPC", ast = "AST", mg = "MG", odc = "ODC", vascular = "VC", other = "Others")
-df <- read.csv("data/figure_data/2_ddqc_scrublet_CMA/AT_LOTKA_s2_3_3_umap.csv")
+df <- read.csv("data/figure_data/3_scVI/AT_LOTKA_s2_3_3_umap.csv")
 set.seed(42)
 df <- df[sample(nrow(df)), ]
 df$Celltype <- class_map[df$class]
 df$Celltype <- factor(df$Celltype, class_map)
-df_lisi <- read.csv("data/figure_data/2_ddqc_scrublet_CMA/AT_LOTKA_s2_3_3_lisi_summary.csv")
+df_lisi <- read.csv("data/figure_data/3_scVI/AT_LOTKA_s2_3_3_lisi_summary.csv")
 df_lisi <- df_lisi %>% filter(embedding == "scvi_class", covariate %in% c("sample", "Model"), stratum == "class_all")
 df_lisi$Celltype <- class_map[df_lisi$class]
 df_lisi$Celltype <- factor(df_lisi$Celltype, class_map)
@@ -254,24 +251,103 @@ g3 <- ggplot(df_lisi) +
         legend.box.spacing = unit(0, "lines")) +
   ylab("\nMedian mixing score") + labs(tag = "b") + tag_theme
 
-p <- (g1 / ((g2 | wrap_elements(full = g3) | plot_spacer()) + plot_layout(widths = c(1.7,0.925, 0.05))))
 
-ggsave("figure/2_ddqc_scrublet_CMA/6_mixing_score.png", p, width = 11, height = 5.5)
-# ggsave("figure/2_ddqc_scrublet_CMA/1_sex_scsn_brief_validation.pdf", p, width = 11, height = 6)
+# umap facet(ncol = 1) | per decile subtype proportion facet(ncol = 1) | lisi x z correlation per GSM of c(homeostatic, ad2, ad1c9, dam2) facet(ncol = 2, nrow = 2)
+# combined with above one and save as "figure/3_scVI/6_mixing_score.png", maybe height is 10 or 11?
+subtype_levels <- c("Homeostatic", "AD1.c9", "AD1.c10", "AD2", "DAM1", "DAM2",
+                    "Inflammation", "Enhanced_redox", "Stress", "Proliferating")
+subtype_colors <- setNames(c("#0072B2", "#D55E00", "#E69F00", "#CC79A7", "#56B4E9", "#009E73",
+                             "#F0E442", "#999999", "#882255", "#000000"), subtype_levels)
+rho_subtypes <- c("Homeostatic", "AD2", "AD1.c9", "DAM2")
+
+df_dom <- read.csv("data/figure_data/3_scVI/AT_LOTKA_s2_3_4_umap_dominant.csv") # 10 dominant class, MG subsampled
+set.seed(42)
+df_dom <- df_dom[sample(nrow(df_dom)), ]
+df_dom$dominant <- factor(df_dom$dominant, subtype_levels)
+df_dom$Model <- factor(df_dom$Model, c("WT", "AD"))
+
+g4 <- ggplot(df_dom, aes(umap_scvi_1, umap_scvi_2, color = dominant)) + geom_point(size = 0.1) +
+  facet_wrap(~Model, ncol = 1, strip.position = "left") + theme_void(base_size = 16) +
+  scale_color_manual(values = subtype_colors) +
+  theme(legend.position = "", strip.text.y.left = element_text(angle = 90)) + labs(tag = "c") + tag_theme
+
+# per LISI decile (1 = least mixed) proportion of dominant subtype
+df_prop <- df_dom %>% count(Model, decile, dominant) %>% group_by(Model, decile) %>% mutate(frac = n / sum(n)) %>% ungroup()
+g5 <- ggplot(df_prop, aes(factor(decile), frac, fill = dominant)) + geom_col(width = 0.9) +
+  facet_wrap(~Model, ncol = 1) +
+  scale_fill_manual(values = subtype_colors, name = "Dominant\nsubtype") +
+  scale_y_continuous(labels = scales::percent, expand = c(0, 0)) +
+  theme_minimal(base_size = 16) +
+  theme(panel.grid = element_blank(), legend.key.size = unit(0.8, "lines"), legend.text = element_text(size = 11)) +
+  xlab("LISI decile (low → high mixing)") + ylab("Proportion") + labs(tag = "d") + tag_theme
+
+# per-sample Spearman rho (LISI vs subtype z), Wilcoxon p at GSE unit from summary
+df_rho <- read.csv("data/figure_data/3_scVI/AT_LOTKA_s2_3_4_sample_rho.csv")
+df_rho <- subset(df_rho, subtype %in% rho_subtypes)
+df_rho$subtype <- factor(df_rho$subtype, rho_subtypes)
+df_rho$Model <- factor(df_rho$Model, c("WT", "AD"))
+df_rho_p <- read.csv("data/figure_data/3_scVI/AT_LOTKA_s2_3_4_sample_rho_summary.csv") %>%
+  filter(level == "Model", subtype %in% rho_subtypes) %>%
+  mutate(subtype = factor(subtype, rho_subtypes), Model = factor(Model, c("WT", "AD")),
+         label = paste0("p=", formatC(wilcoxon_p_GSE_unit, format = "e", digits = 1)))
+g6 <- ggplot(df_rho, aes(Model, rho, fill = Model)) +
+  geom_hline(yintercept = 0, linetype = "dashed", linewidth = 0.3) +
+  geom_violin(color = NA, alpha = 0.5, scale = "width") +
+  geom_boxplot(width = 0.2, outlier.shape = NA, fill = "white") +
+  geom_text(aes(Model, 1.05, label = label), df_rho_p, inherit.aes = FALSE, size = 3.5) +
+  facet_wrap(~subtype, nrow = 2) +
+  scale_fill_manual(values = model_colors) +
+  scale_y_continuous(breaks = c(-1, -0.5, 0, 0.5, 1)) +
+  coord_cartesian(ylim = c(-0.75, 0.5)) +
+  theme_minimal(base_size = 16) + theme(legend.position = "", panel.grid.minor = element_blank()) +
+  xlab(NULL) + ylab("Spearman ρ (LISI vs z) per GSM") + labs(tag = "e") + tag_theme
+
+g_row3 <- (wrap_elements(full = g4 + ggtitle("")) | g5 | g6) + plot_layout(widths = c(1, 1.1, 1.3))
+p2 <- (g1 / ((g2 | wrap_elements(full = g3) | plot_spacer()) + plot_layout(widths = c(1.7, 0.925, 0.05))) / g_row3) +
+  plot_layout(heights = c(1, 1, 1.5))
+ggsave("figure/3_scVI/2_mixing_score.png", p2, width = 11, height = 10)
 
 
-age_levels <- c("Embryonic", "Postnatal", "Adolescent", "Adult", "Middle aged", "Aged")
-age_colors <- c(setNames(viridisLite::viridis(length(age_levels), option = "H", begin = 0, end = 0.85),
-                         age_levels), Unknown = "gray80")
-age_num <- suppressWarnings(as.numeric(df$Age)) # weeks, "Unknown" -> NA
-df$Age_std <- as.character(cut(age_num, breaks = c(-Inf, 0, 4, 9, 44, 78, Inf), labels = age_levels, right = FALSE))
-df$Age_std[is.na(df$Age_std)] <- "Unknown"
-df$Age_std <- factor(df$Age_std, names(age_colors))
+# line plot ad vs wt for each subtype, facet(scale free, nrow = 2, legend top)
+df_ln <- read.csv("data/figure_data/3_scVI/AT_LOTKA_s2_3_4_decile_lines.csv")
+df_ln$subtype <- factor(df_ln$subtype, subtype_levels)
+df_ln$Model <- factor(df_ln$Model, c("WT", "AD"))
+# ribbon: range of z_mean over leave-one-GSE-out
+g7 <- ggplot(df_ln, aes(decile, z_mean, color = Model, fill = Model)) +
+  geom_hline(yintercept = 0, linetype = "dashed", linewidth = 0.3) +
+  geom_ribbon(aes(ymin = z_mean_LOO_GSE_min, ymax = z_mean_LOO_GSE_max), color = NA, alpha = 0.25) +
+  geom_line(linewidth = 0.8) + geom_point(size = 1.2) +
+  facet_wrap(~subtype, scales = "free_y", nrow = 2) +
+  scale_color_manual(values = model_colors) + scale_fill_manual(values = model_colors) +
+  scale_x_continuous(breaks = c(1, 5, 10)) +
+  theme_minimal(base_size = 16) +
+  theme(legend.position = "top", legend.title = element_blank(),
+        panel.grid.minor = element_blank(), legend.box.spacing = unit(0, "lines")) +
+  xlab("LISI decile (low → high mixing)") + ylab("Mean subtype z-score") + labs(tag = "a") + tag_theme
 
-ggplot(subset(df, Celltype == "MG"), 
-       aes(umap_scvi_1, umap_scvi_2, color = Age_std)) + geom_point(size = 1) + 
-  umap_axis_panel(df, "MG") +
-  facet_wrap(~Celltype, scales = "free", nrow = 1, labeller = as_labeller(celltype_lab)) + theme_void(base_size = 16) +
-  coord_cartesian(clip = "off") + # clip off: keep axis labels outside the data range
-  scale_color_manual(values = age_colors) +
-  theme(plot.margin = margin(0, 0, 12, 12))
+# per-sample rho by AD_group for all subtypes; y label = group + n samples
+ad_group_levels <- c("WT", "Amyloid", "Tau", "Amyloid + Tau", "Amyloid + risk modifier",
+                     "Tau + risk modifier", "Risk-factor only", "Treatment-induced")
+df_rho_all <- read.csv("data/figure_data/3_scVI/AT_LOTKA_s2_3_4_sample_rho.csv")
+n_group <- df_rho_all %>% distinct(sample, AD_group) %>% count(AD_group)
+n_group <- setNames(paste0(n_group$AD_group, ifelse(n_group$AD_group == "WT", " (GSM # = ", " ("), scales::comma(n_group$n), ")"), n_group$AD_group)
+df_rho_all$subtype <- factor(df_rho_all$subtype, subtype_levels)
+df_rho_all$Model <- factor(df_rho_all$Model, c("WT", "AD"))
+df_rho_all$AD_group <- factor(df_rho_all$AD_group, rev(ad_group_levels)) # WT on top
+df_rho_med <- df_rho_all %>% group_by(subtype, AD_group, Model) %>% summarise(rho = median(rho), .groups = "drop")
+
+g8 <- ggplot(df_rho_all, aes(rho, AD_group, color = Model)) +
+  geom_vline(xintercept = 0, linewidth = 0.3, color = "gray50") +
+  geom_jitter(height = 0.2, width = 0, size = 0.4, alpha = 0.4) +
+  geom_point(data = df_rho_med, shape = 124, size = 6, color = "black") + # median
+  facet_wrap(~subtype, nrow = 2) +
+  scale_color_manual(values = model_colors) +
+  scale_y_discrete(labels = n_group) +
+  scale_x_continuous(breaks = c(-0.5, 0, 0.5)) +
+  theme_minimal(base_size = 16) +
+  theme(legend.position = "", panel.grid.minor = element_blank(), panel.grid.major.y = element_blank(),
+        axis.text.y = element_text(size = 10, lineheight = 0.8)) +
+  xlab("Within-sample Spearman ρ (LISI vs z)") + ylab(NULL) + labs(tag = "b") + tag_theme
+
+p3 <- (wrap_elements(full = g7) / g8) + plot_layout(heights = c(1, 0.9))
+ggsave("figure/3_scVI/3_decile_subtype_z.png", p3, width = 11, height = 9)
