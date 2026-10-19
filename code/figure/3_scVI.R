@@ -281,26 +281,31 @@ g5 <- ggplot(df_prop, aes(factor(decile), frac, fill = dominant)) + geom_col(wid
   theme(panel.grid = element_blank(), legend.key.size = unit(0.8, "lines"), legend.text = element_text(size = 11)) +
   xlab("LISI decile (low → high mixing)") + ylab("Proportion") + labs(tag = "d") + tag_theme
 
-# per-sample Spearman rho (LISI vs subtype z), Wilcoxon p at GSE unit from summary
-df_rho <- read.csv("data/figure_data/3_scVI/AT_LOTKA_s2_3_4_sample_rho.csv")
-df_rho <- subset(df_rho, subtype %in% rho_subtypes)
-df_rho$subtype <- factor(df_rho$subtype, rho_subtypes)
-df_rho$Model <- factor(df_rho$Model, c("WT", "AD"))
-df_rho_p <- read.csv("data/figure_data/3_scVI/AT_LOTKA_s2_3_4_sample_rho_summary.csv") %>%
-  filter(level == "Model", subtype %in% rho_subtypes) %>%
-  mutate(subtype = factor(subtype, rho_subtypes), Model = factor(Model, c("WT", "AD")),
-         label = paste0("p=", formatC(wilcoxon_p_GSE_unit, format = "e", digits = 1)))
-g6 <- ggplot(df_rho, aes(Model, rho, fill = Model)) +
-  geom_hline(yintercept = 0, linetype = "dashed", linewidth = 0.3) +
+# per-sample proportion of dominant subtype in LISI decile 1, WT vs AD (Welch t-test)
+df_d1 <- read.csv("data/figure_data/3_scVI/AT_LOTKA_s2_3_4_dominant_composition_by_sample.csv") %>%
+  filter(decile == 1, dominant %in% rho_subtypes) %>%
+  mutate(dominant = factor(dominant, rho_subtypes), Model = factor(Model, c("WT", "AD")))
+df_d1$dominant <- factor(df_d1$dominant, c("Homeostatic", "AD2", "DAM2", "AD1.c9"))
+df_d1_p <- df_d1 %>% group_by(dominant) %>% summarise(p = t.test(proportion ~ Model)$p.value * 10, .groups = "drop") # bonferroni correction for 10 subtypes
+df_d1_p
+# # A tibble: 4 × 2
+# dominant           p
+# <fct>          <dbl>
+#   1 Homeostatic 1.91e- 3
+# 2 AD2         2.54e-10
+# 3 DAM2        2.62e-42
+# 4 AD1.c9      5.76e-20
+df_d1_p$label <- c("p=0.002", rep("p<0.001", 3))
+g6 <- ggplot(df_d1, aes(Model, proportion, fill = Model)) +
   geom_violin(color = NA, alpha = 0.5, scale = "width") +
-  geom_boxplot(width = 0.2, outlier.shape = NA, fill = "white") +
-  geom_text(aes(Model, 1.05, label = label), df_rho_p, inherit.aes = FALSE, size = 3.5) +
-  facet_wrap(~subtype, nrow = 2) +
-  scale_fill_manual(values = model_colors) +
-  scale_y_continuous(breaks = c(-1, -0.5, 0, 0.5, 1)) +
-  coord_cartesian(ylim = c(-0.75, 0.5)) +
+  geom_jitter(aes(color = Model), width = 0.15, height = 0, size = 0.3, alpha = 0.4, color = "black") +
+  geom_text(aes(1.5, 1.08, label = label), df_d1_p, inherit.aes = FALSE, size = 3.5) +
+  facet_wrap(~dominant, nrow = 2) +
+  scale_fill_manual(values = model_colors) + scale_color_manual(values = model_colors) +
+  scale_y_continuous(labels = scales::percent, breaks = c(0, 0.5, 1)) +
+  coord_cartesian(ylim = c(0, 1.12)) +
   theme_minimal(base_size = 16) + theme(legend.position = "", panel.grid.minor = element_blank()) +
-  xlab(NULL) + ylab("Spearman ρ (LISI vs z) per GSM") + labs(tag = "e") + tag_theme
+  xlab(NULL) + ylab("Proportion in decile 1 per GSM") + labs(tag = "e") + tag_theme
 
 g_row3 <- (wrap_elements(full = g4 + ggtitle("")) | g5 | g6) + plot_layout(widths = c(1, 1.1, 1.3))
 p2 <- (g1 / ((g2 | wrap_elements(full = g3) | plot_spacer()) + plot_layout(widths = c(1.7, 0.925, 0.05))) / g_row3) +
