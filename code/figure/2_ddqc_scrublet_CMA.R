@@ -135,42 +135,6 @@ g4 <- g4 + labs(tag = "b") + tag_theme
 g2 <- g2 + labs(tag = "c") + tag_theme
 g3 <- g3 + labs(tag = "d") + tag_theme
 
-p <- wrap_elements(full = (g1 | g4 | g5 | g6) + plot_layout(widths = c(2,1,1,1))) /
-  ((g2 | g3) + plot_layout(widths = c(2, 1))) + plot_layout(heights = c(1,0.6))
-
-dir.create("figure/2_ddqc_scrublet_CMA", showWarnings = FALSE, recursive = TRUE)
-ggsave("figure/2_ddqc_scrublet_CMA/1_sex_scsn_brief_validation.png", p, width = 11, height = 6)
-# ggsave("figure/2_ddqc_scrublet_CMA/1_sex_scsn_brief_validation.pdf", p, width = 11, height = 6)
-
-
-
-# within-sample QC metric shift: ddqc (fail vs pass) and scrublet (doublet vs singlet)
-df_diff <- read.csv(paste0("data/figure_data/", sub.project, "/1_ddqc_scrublet_within_sample_diff.csv")) %>% filter(!is.na(diff))
-metric_titles <- c(nGenes = "nGenes", nUMI = "nUMI", pct_mt = "mt rate (%)", pct_ribo = "ribo rate (%)")
-plot_diff <- function(step_name, metric_name, comp) {
-  d <- df_diff %>% filter(step == step_name, metric == metric_name)
-  q <- quantile(d$diff, c(0.005, 0.995))
-  d$diff <- pmin(pmax(d$diff, q[1]), q[2]) # clip to 0.5-99.5 percentile
-  med <- median(d$diff)
-  x_lab <- ifelse(d$diff_type[1] == "log2_ratio", paste0("log2(", comp, ")"), sub("/", " - ", comp))
-  ggplot(d, aes(diff)) + geom_histogram(bins = 50, fill = "gray40") +
-    geom_vline(xintercept = 0, linetype = "dashed", color = "black") +
-    geom_vline(xintercept = med, color = "red", linewidth = 1) +
-    labs(x = x_lab, y = "# of GSMs",
-         title = paste0(metric_titles[metric_name], "\n(median ", sprintf("%.2f", med), ", n=", nrow(d), ")")) +
-    theme_minimal(base_size = 16) + theme(plot.title = element_text(size = 12, hjust = 0.5))
-}
-gd <- lapply(names(metric_titles), function(m) plot_diff("ddqc", m, "fail/pass"))
-gs <- lapply(names(metric_titles), function(m) plot_diff("scrublet", m, "doublet/singlet"))
-gd[[1]] <- gd[[1]] + labs(tag = "a") + tag_theme
-gs[[1]] <- gs[[1]] + labs(tag = "b") + tag_theme
-for (i in 2:4) { gd[[i]] <- gd[[i]] + ylab(NULL); gs[[i]] <- gs[[i]] + ylab(NULL) }
-
-p2 <- wrap_plots(gd, nrow = 1) / wrap_plots(gs, nrow = 1)
-ggsave("figure/2_ddqc_scrublet_CMA/2_ddqc_scrublet_within_sample_diff.png", p2, width = 11, height = 6)
-ggsave("figure/2_ddqc_scrublet_CMA/2_ddqc_scrublet_within_sample_diff.pdf", p2, width = 11, height = 6)
-
-
 
 # CMA (CellMarkerAccordion) cell-type annotation
 # https://stackoverflow.com/questions/57153428/r-plot-color-combinations-that-are-colorblind-accessible
@@ -187,7 +151,7 @@ df_ct <- read.csv(paste0("data/figure_data/", sub.project, "/2_celltype_cell_cou
          abbr_name = ifelse(is.na(abbr_name), assigned_cell_type, abbr_name),
          class_label = factor(class_label, names(class_colors_other)),
          label = paste0(abbr_name, " (", format(n_cells, big.mark = ",", trim = TRUE), ")"))
-g1 <- ggplot(df_ct, aes(reorder(assigned_CL_ID, -n_cells), n_cells, fill = class_label)) +
+g1_bar <- ggplot(df_ct, aes(reorder(assigned_CL_ID, -n_cells), n_cells, fill = class_label)) +
   geom_col(color = "gray10", alpha = 0.75) +
   geom_text(aes(y = 3e4, label = label), angle = 90, hjust = 0, vjust = 0.5, size = 3) +
   scale_fill_manual(values = class_colors_other) +
@@ -209,7 +173,7 @@ df_cl <- read.csv(paste0("data/figure_data/", sub.project, "/2_class_cell_count.
          label = paste0(class_label, "\n", round(pct, 1), "%"))
 total_ncell <- sum(df_cl$n_cells) # 12495151
 sum(df_cl$n_cells[df_cl$class_label != "Others"]) # 10,347,414
-g2 <- ggplot(df_cl) +
+g2_circle <- ggplot(df_cl) +
   geom_col(aes(1, n_cells, fill = class_label), color = "white", alpha = 0.75) +
   annotate("text", 0, 0, label = paste0("Total cell #\n", format(total_ncell, big.mark = ",")), size = 5) +
   geom_text(aes(1.8, pos, label = label), lineheight = 0.9) +
@@ -233,7 +197,7 @@ g_umi <- ggplot(df_qc, aes(class_label, nUMI_median)) +
                 labels = c(100, 300, "1K", "3K", "10K", "30K", "100K"),
                 expand = expansion(mult = c(0, 0.1))) +
   theme_minimal(base_size = 16) + theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "none") +
-  labs(x = "Celltype", y = "Median nUMI per   \nGSM (log scale)")
+  labs(x = "Celltype", y = "Median nUMI per     \nGSM (log scale)")
 
 # proportion / composition: only samples containing all 7 classes
 df_all <- df_qc %>% filter(has_all_classes)
@@ -264,14 +228,50 @@ g_count <- ggplot(sample_order, aes(sample, n_cells_main, group = 1)) +
 
 g0 <- (g_prop | ((g_count / g_bar) + plot_layout(heights = c(1,1.75))))
 
-p <- (((wrap_elements(full = g2) | g1) + plot_layout(widths = c(1, 3))) /
-    ((wrap_elements(full = g_umi) | wrap_elements(full = g0)) + plot_layout(widths = c(1, 2.5))))  +
+
+p1 <- wrap_elements(full = (g1 | g4 | g5 | g6) + plot_layout(widths = c(2,1,1,1))) /
+  ((g2 | g3) + plot_layout(widths = c(2, 1))) + plot_layout(heights = c(1,0.6))
+
+p2 <- (((wrap_elements(full = g2_circle + labs(tag = "e") + tag_theme) | 
+           (g1_bar + labs(tag = "f") + tag_theme)) + plot_layout(widths = c(1, 3))) /
+         ((wrap_elements(full = g_umi + labs(tag = "g") + tag_theme) | 
+             wrap_elements(full = g0 + labs(tag = "h") + tag_theme)) + 
+            plot_layout(widths = c(1, 2.5))))  +
   plot_layout(heights = c(1,1.3)) +
-  plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
 
-ggsave("figure/2_ddqc_scrublet_CMA/3_CMA_result.png", p, width = 11, height = 7)
-# ggsave("figure/2_ddqc_scrublet_CMA/3_CMA_result.pdf", p, width = 11, height = 7)
+p <- (wrap_elements(full = p1) / wrap_elements(full = p2)) + plot_layout(heights = c(6, 7))
+
+ggsave("figure/2_ddqc_scrublet_CMA/3_sex_scsn_CMA_result.png", p, width = 11, height = 12)
+
+
+
+# within-sample QC metric shift: ddqc (fail vs pass) and scrublet (doublet vs singlet)
+df_diff <- read.csv(paste0("data/figure_data/", sub.project, "/1_ddqc_scrublet_within_sample_diff.csv")) %>% filter(!is.na(diff))
+metric_titles <- c(nGenes = "nGenes", nUMI = "nUMI", pct_mt = "mt rate (%)", pct_ribo = "ribo rate (%)")
+plot_diff <- function(step_name, metric_name, comp) {
+  d <- df_diff %>% filter(step == step_name, metric == metric_name)
+  q <- quantile(d$diff, c(0.005, 0.995))
+  d$diff <- pmin(pmax(d$diff, q[1]), q[2]) # clip to 0.5-99.5 percentile
+  med <- median(d$diff)
+  x_lab <- ifelse(d$diff_type[1] == "log2_ratio", paste0("log2(", comp, ")"), sub("/", " - ", comp))
+  ggplot(d, aes(diff)) + geom_histogram(bins = 50, fill = "gray40") +
+    geom_vline(xintercept = 0, linetype = "dashed", color = "black") +
+    geom_vline(xintercept = med, color = "red", linewidth = 1) +
+    labs(x = x_lab, y = "# of GSMs",
+         title = paste0(metric_titles[metric_name], "\n(median ", sprintf("%.2f", med), ", n=", nrow(d), ")")) +
+    theme_minimal(base_size = 16) + theme(plot.title = element_text(size = 12, hjust = 0.5))
+}
+gd <- lapply(names(metric_titles), function(m) plot_diff("ddqc", m, "fail/pass"))
+gs <- lapply(names(metric_titles), function(m) plot_diff("scrublet", m, "doublet/singlet"))
+gd[[1]] <- gd[[1]] + labs(tag = "a") + tag_theme
+gs[[1]] <- gs[[1]] + labs(tag = "b") + tag_theme
+for (i in 2:4) { gd[[i]] <- gd[[i]] + ylab(NULL); gs[[i]] <- gs[[i]] + ylab(NULL) }
+
+p2 <- wrap_plots(gd, nrow = 1) / wrap_plots(gs, nrow = 1)
+ggsave("figure/2_ddqc_scrublet_CMA/2_ddqc_scrublet_within_sample_diff.png", p2, width = 11, height = 6)
+ggsave("figure/2_ddqc_scrublet_CMA/2_ddqc_scrublet_within_sample_diff.pdf", p2, width = 11, height = 6)
+
 
 
 
