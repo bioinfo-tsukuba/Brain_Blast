@@ -1,0 +1,10 @@
+variable,vs,cramers_v,eta2
+Model,GSE,0.73241,
+Tissue,GSE,0.97718,
+scsn,GSE,0.98233,
+Age_std,GSE,0.84651,
+Sex,GSE,0.95118,
+log2_age,GSE,,0.86096
+log2_age,Model,,0.14232
+Model,scsn,0.051643,
+Model,Tissue,0.12512,

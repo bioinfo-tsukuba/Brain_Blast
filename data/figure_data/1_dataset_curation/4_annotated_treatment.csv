@@ -1,0 +1,56 @@
+"Var1","Freq"
+"Alcohol",34
+"Anesthesia",20
+"Behavior",14
+"Behavior + Diet/Water restriction",6
+"Behavior + Tamoxifen",2
+"Chemogenetic/Optogenetic activation",4
+"Control",55
+"Culture",13
+"Diet",51
+"Diet/Water restriction",6
+"Disease",1
+"Exercise",11
+"Fear conditioning",19
+"Gene perturbation",8
+"Genetic_perturbation",4
+"Germ-related",12
+"Growth restriction",1
+"Hyperoxia/Hypoxia",10
+"Hypothermia",3
+"Implantation",16
+"Infection",17
+"Injury",89
+"Irradiation",2
+"Learning",8
+"Learning + AAV_reporter",9
+"None",920
+"Pharmacological",232
+"Pharmacological + Culture",1
+"Pharmacological + Injury",4
+"Pharmacological + Protein_treatment",2
+"Pharmacological + Tamoxifen",5
+"Pharmscological",1
+"Pharmscological + Toxin",1
+"Postmortem",13
+"Postpartum",4
+"Pregnant",2
+"Protein_treatment",35
+"Protein_treatment + Tamoxifen",1
+"Sensory deprivation",3
+"Sleep manipulation",7
+"Social",30
+"Space flight",8
+"Stress/Stimulated",57
+"Tag",4
+"Tamoxifen",99
+"Tamoxifen + Injury",2
+"Tamoxifen + Protein treatment",2
+"Toxin",2
+"Viral_Cre",6
+"Viral_Cre + DD",2
+"Viral_Cre + Viral_reporter",1
+"Viral_perturbation",79
+"Viral_reporter",4
+"Viral_reporter + Culture",5
+"Viral_tracing",24

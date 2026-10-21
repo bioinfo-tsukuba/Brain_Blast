@@ -21,17 +21,17 @@ df1$stage <- factor(df1$stage, levels = stage_levels)
 df2$stage <- factor(df2$stage, levels = stage_levels)
 df2
 # stage   n_cells pct_of_original
-# 1     original 551461253      100.000000
-# 2 cell_calling  16030128        2.906846
-# 3         ddqc  12857149        2.331469
-# 4     scrublet  12495151        2.265826
+# 1     original 553258489      100.000000
+# 2 cell_calling  16186104        2.925595
+# 3         ddqc  12992739        2.348403
+# 4     scrublet  12628942        2.282648
 # per-sample cell # (log scale) with total cell # labeled above each box
 left_min <- 1
 left_max <- 7.5
-df2 <- df2 %>% mutate(label = paste0("Total\n", round(n_cells / 1e6, 1), "M"))
+df2 <- df2 %>% mutate(label = paste0(round(n_cells / 1e6, 1), "M"))
 g1 <- ggplot(df1, aes(stage, n_cells)) +
   geom_boxplot(outlier.size = 0.25, outlier.alpha = 0.3, width = 0.6) +
-  geom_text(aes(stage, 10^c(7.75,6.25,6.25,6.25), label = label), data = df2, size = 3.5, vjust = 1.2, lineheight = 0.85) +
+  geom_text(aes(stage, 10^c(7,5.5,5.5,5.5), label = label), data = df2, size = 3.5, lineheight = 0.85) +
   scale_x_discrete(labels = stage_labels) +
   scale_y_log10(breaks = 10^(1:7), labels = c("10", "100", "1K", "10K", "100K", "1M", "10M"),
                 limits = 10^c(left_min, left_max+0.5), expand = expansion(mult = 0)) +
@@ -50,7 +50,8 @@ sex_evidence <- list(`Sex info. in GEO` = c("GSM4557212", "GSM4624684", "GSM4874
                                             "GSM6243492", "GSM7031398", "GSM7031399", "GSM7932622", "GSM7932624", "GSM7932630", "GSM8187373", "GSM9142689",
                                             "GSM8326355", "GSM8326356", "GSM8489342", "GSM8667508", "GSM9380799", "GSM9380800"),
                      `Sex info. in paper` = c("GSM5629160_1","GSM5629160_4","GSM5629160_7","GSM5629160_10","GSM5629160_13","GSM5629160_16","GSM5629167_2",
-                                              "GSM8824187", "GSM8824188", "GSM9140864", "GSM9720180"))
+                                              "GSM8824187", "GSM8824188", "GSM9140864", "GSM9720180","GSM5629164_2","GSM5629164_4","GSM5629164_5",
+                                              "GSM5629164_6","GSM5629164_7","GSM5629164_8","GSM5629165_2","GSM5629165_3"))
 setdiff(sus_df_sex$GSM, unlist(sex_evidence))
 # character(0)
 sex_colors <- c(Female = "pink", Male = "skyblue", Mix = "lightgreen", Unknown = "gray80")
@@ -64,8 +65,8 @@ full_n <- plot_df %>% count(Sex) %>% mutate(label = paste0(Sex, "\n(", n, ")"))
 # 1 unknown sex GSM was removed as it showed neither detected count in Chr.X nor Chr.Y
 
 t.test(plot_df$Y_X_ratio_feature_count[plot_df$Sex == "Female"], plot_df$Y_X_ratio_feature_count[plot_df$Sex == "Male"])$p.value # 0
-t.test(plot_df$Y_X_ratio_feature_count[plot_df$Sex == "Mix"], plot_df$Y_X_ratio_feature_count[plot_df$Sex == "Male"])$p.value # 2.171873e-57
-t.test(plot_df$Y_X_ratio_feature_count[plot_df$Sex == "Female"], plot_df$Y_X_ratio_feature_count[plot_df$Sex == "Mix"])$p.value # 1.091056e-29
+t.test(plot_df$Y_X_ratio_feature_count[plot_df$Sex == "Mix"], plot_df$Y_X_ratio_feature_count[plot_df$Sex == "Male"])$p.value # 6.096859e-57
+t.test(plot_df$Y_X_ratio_feature_count[plot_df$Sex == "Female"], plot_df$Y_X_ratio_feature_count[plot_df$Sex == "Mix"])$p.value # 3.55889e-29
 
 g2 <- ggplot(plot_df, aes(Sex, Y_X_ratio_feature_count)) + 
   geom_violin(aes(color = Sex), scale = "width") +
@@ -89,6 +90,7 @@ sus_plot_df <- plot_df %>% filter(GSM %in% sus_df_sex$GSM) %>%
                               TRUE ~ "No evidence"))
 sus_n <- sus_plot_df %>% count(Sex) %>% mutate(label = paste0(Sex, "\n(", n, ")"))
 non_sus_plot_df <- plot_df %>% filter(Sex %in% c("Female", "Male"), !GSM %in% sus_df_sex$GSM)
+set.seed(42)
 g3 <- ggplot() +
   geom_hline(yintercept = mean_mix, linetype = "dashed", color = "gray50") +
   geom_jitter(aes(Sex, Y_X_ratio_feature_count, size = "Non-suspect"), data = non_sus_plot_df, color = "gray70", width = 0.25) +
@@ -97,9 +99,8 @@ g3 <- ggplot() +
   scale_color_manual(values = c("Sex info. in GEO" = "black", "Sex info. in paper" = "red", "No evidence" = "gray40"),
                      labels = c("Sex info. in GEO" = "in GEO", "Sex info. in paper" = "in paper", "No evidence" = "No evidence")) +
   scale_x_discrete(labels = setNames(sus_n$label, sus_n$Sex)) +
-  guides(color = guide_legend(override.aes = list(size = 2, alpha = 1)),
-         size = guide_legend(override.aes = list(color = "gray40"))) +
-  labs(x = "Sex (# of GSMs)", y = "\nChr.Y/Chr.X gene # ratio", color = "Evidence", size = "Our sex\nannotation") +
+  guides(color = guide_legend(override.aes = list(size = 2, alpha = 1)), size = "none") +
+  labs(x = "Sex (# of GSMs)", y = "\nChr.Y/Chr.X gene # ratio", color = "Annotation\nevidence") +
   theme_minimal(base_size = 16)
 
 
@@ -112,9 +113,9 @@ plot_df_scsn <- df_scsn %>% select(GSM, scsn, Malat1_mean_norm_count, Neat1_mean
 plot_df_scsn %>% group_by(Gene) %>% summarise(p = t.test(Value ~ scsn)$p.value)
 # Gene                           p
 # <chr>                      <dbl>
-#   1 Malat1_mean_norm_count 2.59e-128
-# 2 Mean_mt_percent        9.14e- 85
-# 3 Neat1_mean_norm_count  1.64e-  5
+# 1 Malat1_mean_norm_count 4.60e-132
+# 2 Mean_mt_percent        6.53e- 86
+# 3 Neat1_mean_norm_count  7.21e-  7
 
 plot_scsn <- function(gene,y,label,nudge_rate=1.05) {
   d <- plot_df_scsn %>% filter(Gene == gene)
@@ -219,14 +220,15 @@ g_bar <- ggplot(df_all, aes(sample, proportion, fill = class_label)) +
   scale_fill_manual(values = class_colors) +
   scale_y_continuous(breaks = seq(0, 1, 0.25), labels = scales::label_percent(accuracy = 1)) +
   theme_minimal(base_size = 16) + theme(axis.text.x = element_blank(), panel.grid = element_blank()) +
-  labs(x = paste0(N, " GSMs ordered by ranked cell #"), y = "Proportion", fill = "Celltype")
+  labs(x = paste0(N, " GSMs ordered by ranked cell #"), y = "Proportion", fill = "Celltype") + 
+  theme(legend.position = "right", legend.justification = "top", legend.margin = margin(t = -60))
 g_count <- ggplot(sample_order, aes(sample, n_cells_main, group = 1)) +
   geom_line(linewidth = 0.75) +
   scale_y_log10(breaks = c(1000,30000), labels = c("1K", "30K")) +
   theme_minimal(base_size = 16) + theme(axis.text.x = element_blank(), axis.title.x = element_blank(), panel.grid = element_blank()) +
   labs(y = "Cell #")
 
-g0 <- (g_prop | ((g_count / g_bar) + plot_layout(heights = c(1,1.75))))
+g0 <- ((g_prop + labs(tag = "h") + tag_theme) | ((g_count / g_bar) + plot_layout(heights = c(1,1.75))))
 
 
 p1 <- wrap_elements(full = (g1 | g4 | g5 | g6) + plot_layout(widths = c(2,1,1,1))) /
@@ -235,7 +237,7 @@ p1 <- wrap_elements(full = (g1 | g4 | g5 | g6) + plot_layout(widths = c(2,1,1,1)
 p2 <- (((wrap_elements(full = g2_circle + labs(tag = "e") + tag_theme) | 
            (g1_bar + labs(tag = "f") + tag_theme)) + plot_layout(widths = c(1, 3))) /
          ((wrap_elements(full = g_umi + labs(tag = "g") + tag_theme) | 
-             wrap_elements(full = g0 + labs(tag = "h") + tag_theme)) + 
+             wrap_elements(full = g0)) + 
             plot_layout(widths = c(1, 2.5))))  +
   plot_layout(heights = c(1,1.3)) +
   theme(plot.tag = element_text(face = 'bold', size = 20))

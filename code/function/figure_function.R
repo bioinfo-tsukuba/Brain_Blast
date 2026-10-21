@@ -1,25 +1,314 @@
 
 
+SankeyArrow2 <- function(df, gap = 0.05, size = 4,
+                         force = FALSE, trans_log = FALSE) {
+  
+  stopifnot(all(c("GSE", "GSM", "Note") %in% names(df)))
+  stopifnot(nrow(df) >= 2)
+  
+  n <- nrow(df)
+  
+  gse_values <- c(
+    df$GSE[1],
+    -diff(df$GSE),
+    df$GSE[n]
+  )
+  
+  gsm_values <- c(
+    df$GSM[1],
+    -diff(df$GSM),
+    df$GSM[n]
+  )
+  
+  gsm_text <- format(
+    gsm_values,
+    big.mark = ",",
+    scientific = FALSE,
+    trim = TRUE
+  )
+  
+  labels <- c(
+    paste0("Curated GSM\n(", gsm_text[1], ")"),
+    paste0(
+      ifelse(df$Note[2:n] == "CTX/HIP", "   Not ", 
+             ifelse(df$Note[2:n] == "Failed LLM screening", "                                    ", 
+                    ifelse(df$Note[2:n] == "count data", "No ", "Not "))), df$Note[2:n],
+      ifelse(df$Note[2:n] == "count data", "          \n(", " ("), gsm_text[2:n], ")"
+    ),
+    paste0("Remained\n(", gsm_text[n + 1], ")")
+  )
+  
+  labels <- c(labels[1], labels[n + 1], labels[n:2])
+  
+  values <- gse_values
+  if (trans_log) {
+    if (any(values <= 0)) {
+      stop("All values must be positive for log transformation.")
+    }
+    values <- log(values)
+  }
+  
+  inputs <- values[1]
+  outputs <- values[-1]
+  
+  if (!isTRUE(all.equal(inputs, sum(outputs))) && !force) {
+    stop("outputs != inputs")
+  }
+  
+  inputs <- sum(outputs)
+  values[1] <- inputs
+  
+  op <- outputs / inputs
+  op_bottom <- 1 - cumsum(op)
+  op_top <- op_bottom + op
+  
+  x_inits <- c(0, cumsum(1.5 * head(op, -1)))
+  
+  text_y <- 0.5
+  text_x <- -0.32 - gap
+  
+  g <- ggplot() +
+    geom_segment(aes(x = -0.4, y = 0,
+                     xend = -0.32, yend = 0.5)) +
+    geom_segment(aes(x = -0.4, y = 1,
+                     xend = -0.32, yend = 0.5)) +
+    geom_segment(aes(x = -0.2, y = 1,
+                     xend = -0.2, yend = 0),
+                 linetype = "dashed")
+  
+  for (i in length(op):1) {
+    
+    if (i == length(op)) {
+      
+      line1 <- data.frame(
+        x = -0.4, y = 0,
+        xend = x_inits[i], yend = 0
+      )
+      
+      line2 <- data.frame(
+        x = x_inits[i - 1], y = op_top[i],
+        xend = x_inits[i], yend = op_top[i]
+      )
+      
+      line3 <- data.frame(
+        x = x_inits[i], y = 0,
+        xend = x_inits[i] + 0.08 * op[i],
+        yend = op[i] / 2
+      )
+      
+      line4 <- data.frame(
+        x = x_inits[i], y = op_top[i],
+        xend = x_inits[i] + 0.08 * op[i],
+        yend = op[i] / 2
+      )
+      
+      g <- g +
+        geom_segment(
+          aes(x = x, y = y, xend = xend, yend = yend),
+          data = line1
+        ) +
+        geom_segment(
+          aes(x = x, y = y, xend = xend, yend = yend),
+          data = line2
+        ) +
+        geom_segment(
+          aes(x = x, y = y, xend = xend, yend = yend),
+          data = line3
+        ) +
+        geom_segment(
+          aes(x = x, y = y, xend = xend, yend = yend),
+          data = line4
+        )
+      
+      y_top <- op_top[i]
+      
+      text_y <- c(text_y, op[i] / 2)
+      text_x <- c(
+        text_x,
+        x_inits[i] + 0.08 * op[i] + gap
+      )
+      
+    } else {
+      
+      x_init <- if (i == 1) -0.4 else x_inits[i - 1]
+      
+      if (y_top < op_top[i] + op[i] / 2) {
+        y_top <- op_top[i] + op[i] / 2
+      }
+      
+      small_circle <- data.frame(
+        x = x_inits[i],
+        y = op_top[i],
+        xend = x_inits[i] + op[i] / 2,
+        yend = op_top[i] + op[i] / 2
+      )
+      
+      large_circle <- data.frame(
+        x = x_inits[i],
+        y = op_bottom[i],
+        xend = x_inits[i] + op[i] * 3 / 2,
+        yend = op_top[i] + op[i] / 2
+      )
+      
+      mid_line1 <- data.frame(
+        x = x_inits[i] + op[i] * 3 / 2,
+        y = op_top[i] + op[i] / 2,
+        xend = x_inits[i] + op[i] * 3 / 2,
+        yend = y_top
+      )
+      
+      mid_line2 <- data.frame(
+        x = x_inits[i] + op[i] / 2,
+        y = op_top[i] + op[i] / 2,
+        xend = x_inits[i] + op[i] / 2,
+        yend = y_top
+      )
+      
+      arrow_left1 <- data.frame(
+        x = x_inits[i] + op[i] / 2,
+        y = y_top,
+        xend = x_inits[i] + op[i] / 3,
+        yend = y_top
+      )
+      
+      arrow_left2 <- data.frame(
+        x = x_inits[i] + op[i] / 3,
+        y = y_top,
+        xend = x_inits[i] + op[i],
+        yend = y_top + op[i] / 2
+      )
+      
+      arrow_right1 <- data.frame(
+        x = x_inits[i] + op[i] * 3 / 2,
+        y = y_top,
+        xend = x_inits[i] + op[i] * 10 / 6,
+        yend = y_top
+      )
+      
+      arrow_right2 <- data.frame(
+        x = x_inits[i] + op[i] * 10 / 6,
+        y = y_top,
+        xend = x_inits[i] + op[i],
+        yend = y_top + op[i] / 2
+      )
+      
+      line1 <- data.frame(
+        x = x_inits[i],
+        y = op_top[i],
+        xend = x_init,
+        yend = op_top[i]
+      )
+      
+      g <- g +
+        geom_curve(
+          aes(x = x, y = y, xend = xend, yend = yend),
+          data = small_circle
+        ) +
+        geom_curve(
+          aes(x = x, y = y, xend = xend, yend = yend),
+          data = large_circle
+        ) +
+        geom_segment(
+          aes(x = x, y = y, xend = xend, yend = yend),
+          data = arrow_left1
+        ) +
+        geom_segment(
+          aes(x = x, y = y, xend = xend, yend = yend),
+          data = arrow_left2
+        ) +
+        geom_segment(
+          aes(x = x, y = y, xend = xend, yend = yend),
+          data = arrow_right1
+        ) +
+        geom_segment(
+          aes(x = x, y = y, xend = xend, yend = yend),
+          data = arrow_right2
+        ) +
+        geom_segment(
+          aes(x = x, y = y, xend = xend, yend = yend),
+          data = line1
+        ) +
+        geom_segment(
+          aes(x = x, y = y, xend = xend, yend = yend),
+          data = mid_line1
+        ) +
+        geom_segment(
+          aes(x = x, y = y, xend = xend, yend = yend),
+          data = mid_line2
+        )
+      
+      y_top <- y_top + op[i] / 2
+      
+      text_y <- c(text_y, y_top)
+      text_x <- c(text_x, x_inits[i] + op[i] + gap)
+    }
+  }
+  
+  label_df <- data.frame(
+    x = text_x,
+    y = text_y,
+    label = labels
+  )
+  
+  g <- g +
+    geom_text(
+      data = label_df[1, ],
+      aes(x = x - 0.3, y = y, label = label),
+      hjust = 0.5, size = size
+    ) +
+    geom_text(
+      data = label_df[2, ],
+      aes(x = x + 0.2, y = y, label = label),
+      hjust = 0.5, size = size
+    ) +
+    geom_text(
+      data = label_df[-c(1, 2), ],
+      aes(x = x - 0.05 + 0.3 * x,
+          y = y + 0.1,
+          label = label),
+      vjust = 1, hjust = 0.5, size = size
+    ) +
+    coord_fixed(ratio = 1) +
+    theme_void() +
+    scale_x_continuous(
+      limits = c(-0.9, label_df$x[2] + 0.4)
+    ) +
+    coord_cartesian(ylim = c(0, 1.2))
+  
+  return(g)
+}
+
 SankeyArrow <- function(df, gap = 0.05, size = 4, force = FALSE, trans_log = FALSE) {
   
   if ("GSE" %in% colnames(df)) {
-    gse_values <- c(df$GSE[1],df$GSE[-nrow(df)] - df$GSE[-1],df$GSE[nrow(df)])
-    gsm_values <- c(df$GSM[1],df$GSM[-nrow(df)] - df$GSM[-1],df$GSM[nrow(df)])
-    label <- c("Curated\nGSE # / GSM #",
-               paste0(ifelse(df$Note[2:nrow(df)] == "WT/AD", "\nNon-", "Non-"), df$Note[2:nrow(df)]),
-               "Remained")
+    gse_values <- c(df$GSE[1], df$GSE[-nrow(df)] - df$GSE[-1], df$GSE[nrow(df)])
+    gsm_values <- c(df$GSM[1], df$GSM[-nrow(df)] - df$GSM[-1], df$GSM[nrow(df)])
+    
+    label <- c(
+      "Curated\nGSE # / GSM #",
+      paste0(
+        ifelse(df$Note[2:nrow(df)] == "WT/AD", "\nNon-", "Non-"),
+        df$Note[2:nrow(df)]
+      ),
+      "Remained"
+    )
+    
     gse_text <- format(gse_values, big.mark = ",", scientific = FALSE, trim = TRUE)
     gsm_text <- format(gsm_values, big.mark = ",", scientific = FALSE, trim = TRUE)
-    labels <- paste0(label,"\n(", gse_text,"/", gsm_text, ")")
-    labels <- c(labels[1],labels[length(labels)],labels[(length(labels) - 1):2])
-    labels[3] <- "\n\nNo count data         \n(34/131)   "
+    
+    labels <- paste0(label, "\n(", gse_text, " / ", gsm_text, ")")
+    labels <- c(labels[1], labels[length(labels)], labels[(length(labels) - 1):2])
+    
     values <- gse_values
     if (trans_log) values <- log(values)
+    
   } else {
     gsm_values <- df$GSM
     gsm_text <- format(gsm_values, big.mark = ",", scientific = FALSE, trim = TRUE)
-    labels <- paste0(label," (", gsm_text, ")")
-    labels <- c(labels[1],labels[length(labels)],labels[(length(labels) - 1):2])
+    
+    labels <- paste0(df$Note, " (", gsm_text, ")")
+    labels <- c(labels[1], labels[length(labels)], labels[(length(labels) - 1):2])
+    
     values <- rep(10, nrow(df))
   }
   
@@ -2295,3 +2584,214 @@ reverse_log10_trans <- function() {
 }
 
 
+
+# UMAP axis arrows at the bottom-left corner
+umap_axis <- function(d, x, y, lab) {
+  rx <- range(d[[x]]); ry <- range(d[[y]]); len <- 0.2
+  x0 <- rx[1] - 0.02 * diff(rx); y0 <- ry[1] - 0.02 * diff(ry)
+  list(annotate("segment", x = x0, y = y0, xend = x0 + len * diff(rx), yend = y0, linewidth = 0.3,
+                arrow = arrow(length = unit(0.2, "lines"), type = "closed")),
+       annotate("segment", x = x0, y = y0, xend = x0, yend = y0 + len * diff(ry), linewidth = 0.3,
+                arrow = arrow(length = unit(0.2, "lines"), type = "closed")),
+       annotate("text", x = x0, y = y0 - 0.04 * diff(ry), label = paste0(lab, "UMAP1"), hjust = 0, vjust = 1, size = 3.5),
+       annotate("text", x = x0 - 0.04 * diff(rx), y = y0, label = paste0(lab, "UMAP2"), angle = 90, hjust = 0, vjust = 0, size = 3.5))
+}
+umap_axis_panel <- function(d, panel) {
+  d <- d[d$Celltype == panel, ]
+  rx <- range(d$umap_scvi_1); ry <- range(d$umap_scvi_2); len <- 0.2
+  x0 <- rx[1] - 0.02 * diff(rx); y0 <- ry[1] - 0.02 * diff(ry)
+  seg <- data.frame(Celltype = factor(panel, class_map), x = x0, y = y0,
+                    xend = c(x0 + len * diff(rx), x0), yend = c(y0, y0 + len * diff(ry)))
+  txt <- data.frame(Celltype = factor(panel, class_map), x = c(x0, x0 - 0.04 * diff(rx)), y = c(y0 - 0.04 * diff(ry), y0),
+                    label = c("scVI-UMAP1", "scVI-UMAP2"), angle = c(0, 90), vjust = c(1, 0))
+  list(geom_segment(aes(x, y + 1.8, xend = xend, yend = yend + 1.8), seg, inherit.aes = FALSE, linewidth = 0.3,
+                    arrow = arrow(length = unit(0.2, "lines"), type = "closed")),
+       geom_text(aes(x, y + 1.8, label = label, angle = angle, vjust = vjust), txt, inherit.aes = FALSE, hjust = 0, size = 3.5))
+}
+plot_umap <- function(cv, emb, add_guide = T) {
+  x <- paste0("umap_", emb, "_1"); y <- paste0("umap_", emb, "_2")
+  d_bg <- df[df[[cv$col]] %in% cv$bg, ]; d_fg <- df[!df[[cv$col]] %in% cv$bg, ]
+  hl <- cv$col %in% c("sample_hl", "GSE_hl") # highlighted cells are few: bigger and opaque
+  n <- length(cv$colors)
+  if (add_guide) {
+    ggplot(mapping = aes(.data[[x]], .data[[y]], color = .data[[cv$col]])) +
+      geom_point_rast(data = d_bg, size = 0.1, alpha = 0.1, raster.dpi = 300) +
+      geom_point_rast(data = d_fg, size = ifelse(hl, 0.3, 0.1), alpha = ifelse(hl, 0.8, 0.1), raster.dpi = 300) +
+      umap_axis(df, x, y, ifelse(emb == "pca", "PCA-", ifelse(emb == "scvi", "scVI-", "Kanade-"))) +
+      scale_color_manual(values = cv$colors, drop = FALSE, name = NULL) +
+      guides(color = if (hl) "none" else guide_legend(override.aes = list(size = 3, alpha = 1), ncol = min(n, 4), byrow = TRUE)) +
+      coord_fixed(clip = "off") + # clip off: keep axis labels outside the data range
+      theme_void(base_size = 16) +
+      theme(legend.position = "top", legend.margin = margin(0, 0, 0, 0),
+            plot.margin = margin(0, 0, 12, 12), # only room for the axis labels (bottom, left)
+            legend.text = element_text(size = ifelse(n > 8, 10, 12)), legend.key.size = unit(ifelse(n > 8, 0.6, 0.8), "lines"))
+  } else {
+    ggplot(mapping = aes(.data[[x]], .data[[y]], color = .data[[cv$col]])) +
+      geom_point_rast(data = d_bg, size = 0.1, alpha = 0.1, raster.dpi = 300) +
+      geom_point_rast(data = d_fg, size = ifelse(hl, 0.3, 0.1), alpha = ifelse(hl, 0.8, 0.1), raster.dpi = 300) +
+      scale_color_manual(values = cv$colors, drop = FALSE, name = NULL) +
+      guides(color = if (hl) "none" else guide_legend(override.aes = list(size = 3, alpha = 1), ncol = min(n, 4))) +
+      theme_void(base_size = 16) +
+      coord_fixed(clip = "off") +
+      theme(legend.margin = margin(0, 0, 0, 0),
+            plot.margin = margin(0, 0, 12, 12), # only room for the axis labels (bottom, left)
+            legend.text = element_text(size = ifelse(n > 8, 10, 12)), legend.key.size = unit(ifelse(n > 8, 0.6, 0.8), "lines"))
+  }
+}
+plot_umap2 <- function(cv, emb, add_guide = T) {
+  x <- paste0("umap_", emb, "_1"); y <- paste0("umap_", emb, "_2")
+  d_bg <- df[df[[cv$col]] %in% cv$bg, ]; d_fg <- df[!df[[cv$col]] %in% cv$bg, ]
+  hl <- cv$col %in% c("sample_hl", "GSE_hl") # highlighted cells are few: bigger and opaque
+  n <- length(cv$colors)
+  if (add_guide) {
+    ggplot(mapping = aes(.data[[x]], .data[[y]], color = .data[[cv$col]])) +
+      geom_point_rast(data = d_bg, size = 0.1, alpha = 0.1, raster.dpi = 300) +
+      geom_point_rast(data = d_fg, size = ifelse(hl, 0.3, 0.1), alpha = ifelse(hl, 0.8, 0.1), raster.dpi = 300) +
+      umap_axis(df, x, y, ifelse(emb == "pca", "PCA-", ifelse(emb == "scvi", "scVI-", "Kanade-"))) +
+      scale_color_manual(values = cv$colors, drop = FALSE, name = NULL) +
+      guides(color = if (hl) "none" else guide_legend(override.aes = list(size = 3, alpha = 1))) +
+      coord_fixed(clip = "off") + # clip off: keep axis labels outside the data range
+      theme_void(base_size = 16) +
+      theme(legend.margin = margin(0, 0, 0, 0),
+            plot.margin = margin(0, 0, 12, 12), # only room for the axis labels (bottom, left)
+            legend.text = element_text(size = ifelse(n > 8, 10, 12)), legend.key.size = unit(ifelse(n > 8, 0.6, 0.8), "lines"))
+  } else {
+    ggplot(mapping = aes(.data[[x]], .data[[y]], color = .data[[cv$col]])) +
+      geom_point_rast(data = d_bg, size = 0.1, alpha = 0.1, raster.dpi = 300) +
+      geom_point_rast(data = d_fg, size = ifelse(hl, 0.3, 0.1), alpha = ifelse(hl, 0.8, 0.1), raster.dpi = 300) +
+      scale_color_manual(values = cv$colors, drop = FALSE, name = NULL) +
+      guides(color = if (hl) "none" else guide_legend(override.aes = list(size = 3, alpha = 1))) +
+      theme_void(base_size = 16) +
+      coord_fixed(clip = "off") +
+      theme(legend.margin = margin(0, 0, 0, 0),
+            plot.margin = margin(0, 0, 12, 12), # only room for the axis labels (bottom, left)
+            legend.text = element_text(size = ifelse(n > 8, 10, 12)), legend.key.size = unit(ifelse(n > 8, 0.6, 0.8), "lines"))
+  }
+}
+
+plot_mixing <- function(cv) {
+  # cell type in OPC/AST/ODC has only one value, but neighbours are searched in all labelled cells so LISI is slightly > 1
+  d <- df_lisi %>% filter(covariate == cv$lisi)
+  dodge <- position_dodge(width = 0.6)
+  ggplot(d, aes(stratum_label, mixing_score_median, color = embedding)) +
+    geom_hline(yintercept = 1, linetype = "dashed", color = "gray50", linewidth = 0.3) +
+    geom_errorbar(aes(ymin = mixing_score_q25, ymax = mixing_score_q75), position = dodge, width = 0.1) +
+    geom_point(position = dodge, size = 2) +
+    scale_color_manual(values = emb_colors, name = NULL) +
+    scale_x_discrete(drop = FALSE) +
+    scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.05))) +
+    labs(x = NULL, y = "Mixing score") +
+    theme_classic(base_size = 16) +
+    theme(legend.position = "top", legend.margin = margin(0, 0, 0, 0), axis.text.x = element_text(angle = 45, hjust = 1)) +
+    # cell type differs from other covariates in how neighbours are searched (title is drawn above the legend)
+    (if (cv$lisi == "CL_ID") list(labs(title = "\nNeighbours searched in all\nlabelled cells (other covariates:\nwithin class)\nLower = cell types kept separate\n"),
+                                  theme(plot.title = element_text(size = 12, lineheight = 0.9, vjust = 0.5))))
+}
+plot_row <- function(cv, target) {
+  title <- wrap_elements(full = grid::textGrob(cv$title, rot = 90, gp = grid::gpar(fontsize = 18, fontface = "bold")))
+  # UMAP legend is collected above the two UMAPs
+  umaps <- (plot_umap(cv, "pca") | plot_spacer() | plot_umap(cv, target)) +
+    plot_layout(widths = c(1, 0.1, 1), guides = "collect") & theme(legend.position = "top")
+  wrap_elements(full = (title | umaps | wrap_elements(full = plot_mixing(cv))) + plot_layout(widths = c(0.15, 2, 1)))
+}
+plot_row2 <- function(cv, target, add_guide = F, add_tag = NULL) {
+  title <- wrap_elements(full = grid::textGrob(cv$title, rot = 90, gp = grid::gpar(fontsize = 18, fontface = "bold")))
+  if (!is.null(add_tag)) title <- title + labs(tag = add_tag) + tag_theme
+  # UMAP legend is collected above the two UMAPs
+  umaps <- (plot_umap2(cv, "pca", add_guide) / (plot_umap2(cv, target, add_guide) + theme(legend.position = ""))) 
+  (title | umaps)
+}
+
+
+# 指定node以下に含まれる全leaf IDを再帰的に取得
+get_leaves <- function(node) {
+  i <- match(node, df_tree$node)
+  
+  if (is.na(i)) return(node)
+  
+  c(
+    get_leaves(df_tree$child_1[i]),
+    get_leaves(df_tree$child_2[i])
+  )
+}
+
+# Kクラスタに切ったときのroot nodeを取得
+get_roots <- function(k) {
+  merged <- head(df_tree, nrow(df_tree) - k + 1)
+  
+  leaves <- setdiff(
+    unique(c(df_tree$child_1, df_tree$child_2)),
+    df_tree$node
+  )
+  
+  roots <- setdiff(
+    c(leaves, merged$node),
+    c(merged$child_1, merged$child_2)
+  )
+  
+  roots[order(df_tree$height[match(roots, df_tree$node)],
+              decreasing = TRUE, na.last = TRUE)]
+}
+
+get_nodes_at_k <- function(df_tree, k) {
+  # K個になるまでのmerge
+  merges <- df_tree[df_tree$K_after_merge >= k, ]
+  
+  # Leaf node
+  leaves <- setdiff(
+    unique(c(df_tree$child_1, df_tree$child_2)),
+    df_tree$node
+  )
+  
+  # その時点で残っているnode
+  nodes <- setdiff(
+    c(leaves, merges$node),
+    c(merges$child_1, merges$child_2)
+  )
+  
+  idx <- match(nodes, df_tree$node)
+  
+  result <- data.frame(
+    K = k,
+    node = nodes,
+    height = ifelse(is.na(idx), 0, df_tree$height[idx]),
+    n_leaves = ifelse(is.na(idx), 1, df_tree$n_leaves[idx])
+  )
+  
+  result[order(result$height, decreasing = TRUE), ]
+}
+
+get_tree_summary <- function(roots, nodes) {
+  data.frame(
+    cluster = names(nodes),
+    root_node = roots,
+    height = df_tree$height[match(roots, df_tree$node)],
+    n_leaves = lengths(nodes)
+  )
+}
+
+pca_axis <- function(d, x, y, lab) {
+  rx <- range(d[[x]]); ry <- range(d[[y]]); len <- 0.2
+  x0 <- rx[1] - 0.12 * diff(rx); y0 <- ry[1] - 0.02 * diff(ry)
+  list(annotate("segment", x = x0, y = y0, xend = x0 + len * diff(rx), yend = y0, linewidth = 0.3,
+                arrow = arrow(length = unit(0.2, "lines"), type = "closed")),
+       annotate("segment", x = x0, y = y0, xend = x0, yend = y0 + len * diff(ry), linewidth = 0.3,
+                arrow = arrow(length = unit(0.2, "lines"), type = "closed")),
+       annotate("text", x = x0, y = y0 - 0.04 * diff(ry), label = paste0(lab, "PC1"), hjust = 0, vjust = 1, size = 3.5),
+       annotate("text", x = x0 - 0.04 * diff(rx), y = y0, label = paste0(lab, "PC2"), angle = 90, hjust = 0, vjust = 0, size = 3.5))
+}
+
+
+# child ID → hclust形式
+# leaf: 負数、内部ノード: 結合行番号（正数）
+to_hclust_id <- function(x) {
+  ifelse(x < n, -(x + 1L), match(x, df_tree$node))
+}
+
+# 左から右へのleaf順序を再構築
+get_order <- function(id) {
+  if (id < n) return(id + 1L)
+  i <- match(id, df_tree$node)
+  c(get_order(df_tree$child_1[i]),
+    get_order(df_tree$child_2[i]))
+}

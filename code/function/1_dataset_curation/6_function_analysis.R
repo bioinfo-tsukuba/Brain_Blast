@@ -960,7 +960,7 @@ GSE185862_process <- function(gse, out_path, df, chunk_size = 2000L) {
   stopifnot(gse == "GSE185862", chunk_size >= 1L)
   
   tryCatch({
-    gsms <- unique(na.omit(as.character(df$GSM[df$GSE == gse])))
+    gsms <- unique(na.omit(as.character(df$GSM[df$GSE == gse & (df$DL_status %in% c("Failed", ""))])))
     if (!length(gsms)) stop("No GSMs found in df")
     
     # Skip entire GSE when all GSM outputs exist
@@ -1025,11 +1025,11 @@ GSE185862_process <- function(gse, out_path, df, chunk_size = 2000L) {
       by = "sample"
     )
     
-    .gse_prepare(
-      gse, out_path,
-      "GSE185862_expression_matrix_10x.hdf5",
-      "expression_matrix_10x\\.hdf5$"
-    )
+    # .gse_prepare(
+    #   gse, out_path,
+    #   "GSE185862_expression_matrix_10x.hdf5",
+    #   "expression_matrix_10x\\.hdf5$"
+    # )
     
     h5 <- file.path(dest_dir, "GSE185862_expression_matrix_10x.hdf5")
     genes <- rhdf5::h5read(h5, "/data/gene")

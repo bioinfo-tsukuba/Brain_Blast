@@ -17,9 +17,9 @@ df <- fread(paste0("data/processed_data/", sub.project, "/AT_LOTKA_1_1_gsm_summa
 meta <- read.csv("data/processed_data/1_dataset_curation/6_metadata_261003.csv")
 df <- subset(df, GSM %in% meta$GSM[meta$DL_status == "Target"])
 nrow(df)
-# 1985
+# 2006
 length(unique(df$GSM))
-# 1851
+# 1863
 
 
 ## 1. cell-count transition: original -> cell calling -> ddqc -> scrublet
@@ -44,10 +44,10 @@ d2 <- d1[, .(n_cells = sum(n_cells)), by = stage]
 d2[, pct_of_original := 100 * n_cells / n_cells[stage == "original"]]
 d2
 # stage   n_cells pct_of_original
-# 1:     original 551461253      100.000000
-# 2: cell_calling  16030128        2.906846
-# 3:         ddqc  12857149        2.331469
-# 4:     scrublet  12495151        2.265826
+# 1:     original 553258489      100.000000
+# 2: cell_calling  16186104        2.925595
+# 3:         ddqc  12992739        2.348403
+# 4:     scrublet  12628942        2.282648
 write.csv(d2, paste0("data/figure_data/", sub.project, "/", STEP, "_cell_count_total.csv"), row.names = F)
 
 
@@ -80,12 +80,12 @@ d3[, metric := factor(metric, levels = metrics)]
 # all samples are kept; diff = NA when there is no doublet / no mt or ribo gene in features
 d3[, .(n = .N, n_non_na = sum(!is.na(diff)), median_diff = median(diff, na.rm = T)), by = .(step, metric)]
 # step   metric    n n_non_na median_diff
-# 1:     ddqc   nGenes 1985     1985 -0.37902452
-# 2:     ddqc     nUMI 1985     1985 -0.57208201
-# 3:     ddqc   pct_mt 1985     1962  0.64412120
-# 4:     ddqc pct_ribo 1985     1978  0.19476993
-# 5: scrublet   nGenes 1985     1707  0.54334955
-# 6: scrublet     nUMI 1985     1707  0.77420025
-# 7: scrublet   pct_mt 1985     1686  0.00000000
-# 8: scrublet pct_ribo 1985     1700 -0.01559583
+# 1:     ddqc   nGenes 2006     2006  -0.3789482
+# 2:     ddqc     nUMI 2006     2006  -0.5713419
+# 3:     ddqc   pct_mt 2006     1983   0.6537016
+# 4:     ddqc pct_ribo 2006     1999   0.1958802
+# 5: scrublet   nGenes 2006     1718   0.5425689
+# 6: scrublet     nUMI 2006     1718   0.7726435
+# 7: scrublet   pct_mt 2006     1697   0.0000000
+# 8: scrublet pct_ribo 2006     1711  -0.0157600
 write.csv(d3, paste0("data/figure_data/", sub.project, "/", STEP, "_ddqc_scrublet_within_sample_diff.csv"), row.names = F)

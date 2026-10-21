@@ -172,6 +172,9 @@ df <- split_table_by_gsm(df, out_path, f, function(x) cells_to_gsm(x, key, sampl
 # NP40.Batch* (6 IDs, e.g. NP40.Batch1_Wt-Hip-S2-R) cannot be linked to the 5 GSM titles below
 df <- unknown_correspondence_gsm(c("GSM4276891", "GSM4276892", "GSM4276901", "GSM4276902", "GSM4276903"), df)
 
+# GSE312361: GEX_mBC_oBC_matrices.tar.gz
+gsms <- df$GSM[df$GSE == "GSE312361"]
+df <- unknown_correspondence_gsm(gsms, df)
 
 # GSE150284: Y1 / Y2 / O1 / O2 in Converted_counttable (Native = GSM4544743-46 are scRecounter_success)
 gse <- "GSE150284"
@@ -644,8 +647,11 @@ rm(m)
 # *.Vas.* (vascular enrichment) are not targets
 gse <- "GSE295077"
 m <- object_counts(read_rds_object(get_gse_file(gse, out_path, "GSE295077_mouse.5xFAD.Jan2023.counts.rds")))
-key <- c(sample1 = "GSM8941775", sample2 = "GSM8941776", sample5 = "GSM8941779", sample6 = "GSM8941780",
-         sample9 = "GSM8941783", sample10 = "GSM8941784", sample11 = "GSM8941785", sample12 = "GSM8941786")
+key <- c(sample1 = "GSM8941775", sample2 = "GSM8941776", sample3 = "GSM8941777", sample4 = "GSM8941778", 
+         sample5 = "GSM8941779", sample6 = "GSM8941780", sample7 = "GSM8941781", sample8 = "GSM8941782",
+         sample9 = "GSM8941783", sample10 = "GSM8941784", sample11 = "GSM8941785", sample12 = "GSM8941786",
+         sample13 = "GSM8941787", sample14 = "GSM8941788", sample15 = "GSM8941789", sample16 = "GSM8941790")
+key <- key[key %in% df$GSM[df$GSE == gse & df$DL_status %in% c("", "Failed")]]
 df <- split_counts_by_gsm(df, out_path, m, cells_to_gsm(colnames(m), key, function(y) sub("_.*$", "", y)))
 rm(m)
 

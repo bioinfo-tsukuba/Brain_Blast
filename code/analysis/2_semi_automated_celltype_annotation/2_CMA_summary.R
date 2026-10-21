@@ -33,7 +33,7 @@ sco[, cluster := as.character(cluster)] # cluster_summary also has "unclustered"
 qc <- fread(paste0(in_dir, "AT_LOTKA_2_2_class_qc.tsv"))[GSM %in% target_gsm]
 vote <- fread(cmd = paste0("zcat ", in_dir, "AT_LOTKA_2_2_marker_expression_vote.tsv.gz"))[GSM %in% target_gsm]
 uniqueN(clu$sample)
-# 1985
+# 2006
 
 
 ## 1. total cell # per assigned cell type (with other / Unknown) and per cell class
@@ -47,14 +47,14 @@ d2 <- d1[, .(n_cells = sum(n_cells)), by = class_label]
 d2[, pct := 100 * n_cells / sum(n_cells)]
 d2
 # class_label n_cells       pct
-# 1:          MG 1489038 11.916927
-# 2:      Others 2271304 18.177483
-# 3:         AST 1195437  9.567207
-# 4:          EN 3082314 24.668081
-# 5:         ODC 1000029  8.003337
-# 6:          IN 2429627 19.444559
-# 7:         OPC  457243  3.659364
-# 8:          VC  570159  4.563042
+# 1:          MG 1492091 11.814854
+# 2:      Others 2301236 18.221922
+# 3:         AST 1209837  9.579876
+# 4:          EN 3123423 24.732262
+# 5:         ODC 1005690  7.963375
+# 6:          IN 2456620 19.452302
+# 7:         OPC  459616  3.639386
+# 8:          VC  580429  4.596022
 write.csv(d2, paste0(out_prefix, "class_cell_count.csv"), row.names = F)
 
 
@@ -68,14 +68,14 @@ d3[, proportion := n_cells / n_cells_main]
 d3[, has_all_classes := uniqueN(cell_class) == length(main_classes), by = sample]
 d3[, .(n_samples = uniqueN(sample)), by = class_label]
 # class_label n_samples
-# 1:          EN      1798
-# 2:          IN      1869
-# 3:         AST      1747
-# 4:         ODC      1482
-# 5:         OPC      1628
-# 6:          MG      1630
-# 7:          VC      1515
-uniqueN(d3$sample[d3$has_all_classes]) # 933
+# 1:          EN      1818
+# 2:          IN      1889
+# 3:         AST      1761
+# 4:         ODC      1493
+# 5:         OPC      1647
+# 6:          MG      1638
+# 7:          VC      1533
+uniqueN(d3$sample[d3$has_all_classes]) # 939
 write.csv(d3, paste0(out_prefix, "class_umi_proportion_per_sample.csv"), row.names = F)
 
 
@@ -94,13 +94,13 @@ d4[, identified_label := class_labels[identified_class]]
 d4[, target_label := class_labels[target_class]]
 d4[, .(n_samples = uniqueN(sample)), by = identified_label]
 # identified_label n_samples
-# 1:               EN      1798
-# 2:              OPC      1628
-# 3:              AST      1747
-# 4:              ODC      1482
-# 5:               IN      1869
-# 6:               VC      1515
-# 7:               MG      1630
+# 1:               EN      1818
+# 2:              OPC      1647
+# 3:              AST      1761
+# 4:              ODC      1493
+# 5:               IN      1889
+# 6:               VC      1533
+# 7:               MG      1638
 write.csv(d4, paste0(out_prefix, "cma_score_per_sample.csv"), row.names = F)
 
 
@@ -112,11 +112,11 @@ d5[, class_label := class_labels[cell_class]]
 d5[, marker_label := class_labels[marker_class]]
 d5[, .(n_samples = uniqueN(sample)), by = class_label]
 # class_label n_samples
-# 1:          EN      1798
-# 2:          IN      1868
-# 3:         AST      1747
-# 4:         ODC      1481
-# 5:         OPC      1627
-# 6:          MG      1630
-# 7:          VC      1515
+# 1:          EN      1818
+# 2:          IN      1888
+# 3:         AST      1761
+# 4:         ODC      1492
+# 5:         OPC      1646
+# 6:          MG      1638
+# 7:          VC      1533
 write.csv(d5, paste0(out_prefix, "marker_expression_per_sample.csv"), row.names = F)

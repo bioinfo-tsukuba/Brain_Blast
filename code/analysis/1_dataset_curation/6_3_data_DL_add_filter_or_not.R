@@ -27,26 +27,18 @@ source(paste0("code/function/", sub.project, "/3_function_analysis.R"))
 # (if both exist, raw is used in 6_2_data_DL_other.R)
 df <- read.csv(paste0("data/original_data/", sub.project, "/curated_GSE_GSM/single_paired_info_with_status.csv"))
 
-.gse_suppl_url <- function(gse) {
-  paste0("https://ftp.ncbi.nlm.nih.gov/geo/series/", sub("[0-9]{1,3}$", "nnn", gse), "/", gse, "/suppl/")
-}
-
-# file names inside GSE_RAW.tar (GSM-level)
+.gse_suppl_url <- function(gse) paste0("https://ftp.ncbi.nlm.nih.gov/geo/series/", sub("[0-9]{1,3}$", "nnn", gse), "/", gse, "/suppl/")
 .gsm_level_files <- function(gse) {
-  x <- tryCatch(suppressWarnings(readLines(paste0(.gse_suppl_url(gse), "filelist.txt"))),
-                error = function(e) character(0))
+  x <- tryCatch(suppressWarnings(readLines(paste0(.gse_suppl_url(gse), "filelist.txt"))), error = function(e) character(0))
   x <- strsplit(x[grepl("^File\t", x)], "\t")
   vapply(x, `[`, character(1), 2)
 }
-
-# GSE-level supplementary file names
 .gse_level_files <- function(gse) {
   x <- tryCatch(suppressWarnings(readLines(.gse_suppl_url(gse))), error = function(e) character(0))
   f <- unlist(regmatches(x, gregexpr('href="[^"/:]+"', x)))
   f <- gsub('^href="|"$', "", f)
   f[!grepl("_RAW\\.tar$|^filelist\\.txt$", f)]
 }
-
 .is_filtered <- function(fnames) {
   any(grepl("filtered", fnames, ignore.case = TRUE) & !grepl("unfiltered", fnames, ignore.case = TRUE)) &&
     !any(grepl("raw|unfiltered", fnames, ignore.case = TRUE))
@@ -79,6 +71,10 @@ df$DL_status[df$GSM == "GSM8884136"] <- "No_count_data_available" # because the 
 
 df <- read.csv(paste0("data/original_data/", sub.project, "/curated_GSE_GSM/single_paired_info_with_status_and_filtered.csv"))
 table(df$DL_status)
+# Already_exists                                         Downloaded                            Downloaded_but_filtered 
+# 280                                              13596                                                218 
+# No_count_data_available                                scRecounter_success Unknown_correspondence_between_GSM_and_cellbarcode 
+# 49                                                412                                                 82 
 
 colns <- c("GSE", "GSM", "GSE_link", "Study_link", "Study_title", "Region", "UBERON_ID", 
            "Sex", "Age", "scsn" , "Platform", "Strain", "Genotype", "Allele",
@@ -113,14 +109,12 @@ df$GSM[df$GSM %in% artificial_gsm_7$GSM[artificial_gsm_7$group == 8]] <- "GSM000
 df <- df[!duplicated(df$GSM), ]
 
 table(df$DL_status)
-# Already_exists                                         Downloaded 
-# 280                                                941 
-# Downloaded_but_filtered                            No_count_data_available 
-# 218                                                 49 
-# scRecounter_success Unknown_correspondence_between_GSM_and_cellbarcode 
-# 412                                                 82 
+# Already_exists                                         Downloaded                            Downloaded_but_filtered 
+# 280                                                951                                                218 
+# No_count_data_available                                scRecounter_success Unknown_correspondence_between_GSM_and_cellbarcode 
+# 49                                                414                                                 93 
 
-df <- data.frame(GSM = c(nrow(df), 412, 280 + 941, 218, 49, 82),
+df <- data.frame(GSM = c(nrow(df), 414, 280 + 951, 218, 49, 93),
                  Note = c("Total GSMs", "scRecounter success", "Raw count", "Filtered count", "No count data", "Unknown correspondence of\ncount data and GSM ID"))
 write.csv(df, paste0("data/figure_data/", sub.project, "/6_DL_status_process_261003.csv"), row.names = F)
 
@@ -172,9 +166,7 @@ write.csv(d4, paste0("data/processed_data/", sub.project, "/", STEP, "_metadata_
 
 
 
-
 df <- read.csv(paste0("data/original_data/", sub.project, "/curated_GSE_GSM/single_paired_info_with_status_and_filtered.csv"))
-table(df$DL_status)
 
 colns <- c("GSE", "GSM", "GSE_link", "Study_link", "Study_title", "Region", "UBERON_ID", 
            "Sex", "Age", "scsn" , "Platform", "Strain", "Genotype", "Allele",
@@ -216,11 +208,20 @@ df_gsm <- unique(df$GSM[df$DL_status %in% c("Downloaded_but_filtered", "Download
 df_gse <- unique(df$GSE[df$DL_status %in% c("Downloaded_but_filtered", "Downloaded",
                                             "Already_exists", "scRecounter_success")])
 unique(df$GSM[!(df$DL_status %in% c("Downloaded_but_filtered", "Downloaded",
-                                    "Already_exists", "scRecounter_success"))]) |> length() # 131
+                                    "Already_exists", "scRecounter_success"))]) |> length() # 142
 unique(df$GSE[!(df$DL_status %in% c("Downloaded_but_filtered", "Downloaded",
-                                    "Already_exists", "scRecounter_success"))]) |> length() # 34
+                                    "Already_exists", "scRecounter_success"))]) |> length() # 35
 d4 <- rbind(d4, data.frame(GSE = length(df_gse), GSM = length(df_gsm), Note = "Count"))
 write.csv(d4, paste0("data/figure_data/", sub.project, "/6_filter_process_261003.csv"), row.names = F)
+d4
+# GSE    GSM    Note
+# 1 2249 171609 Curated
+# 2 2103 160225   Mouse
+# 3 1734  94538     LLM
+# 4  611   5653     10X
+# 5  496   3976 CTX/HIP
+# 6  389   2005   WT/AD
+# 7  360   1863   Count
 
 
 d4 <- read.csv(paste0("data/processed_data/", sub.project, "/4_2_10X_CH_WA_mouse_261003.csv"))

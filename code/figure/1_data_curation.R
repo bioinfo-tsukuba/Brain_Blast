@@ -14,7 +14,9 @@ sub.project <- "1_dataset_curation"
 
 
 df <- read.csv(paste0("data/figure_data/", sub.project, "/6_filter_process_261003.csv"))
-g1 <- SankeyArrow(df, trans_log = TRUE, force = TRUE)
+df$Note[df$Note == "LLM"] <- "Failed LLM screening"
+df$Note[df$Note == "Count"] <- "count data"
+g1 <- SankeyArrow2(df, trans_log = TRUE, force = TRUE)
 
 
 node_edge_df <- read.csv(paste0("data/figure_data/", sub.project, "/6_node_edge_target_UBERON_df_261005.csv"))
@@ -93,7 +95,7 @@ df_treat$Treatment <- factor(df_treat$Treatment, c(df_treat_ord$Treatment, "Tau"
 df_treat2 <- df_treat |> ungroup() |> complete(Treatment, Model, fill = list(Count = 1)) |>
   mutate(dummy = !paste(Treatment, Model) %in% paste(df_treat$Treatment, df_treat$Model), label = ifelse(dummy, "", Count))
 
-g5 <- ggplot(df_treat2, aes(Treatment, Count, fill = Model, alpha = !dummy)) +
+g5 <- ggplot(df_treat2, aes(reorder(gsub("_", " ", Treatment), -Count), Count, fill = Model, alpha = !dummy)) +
   geom_bar(stat = "identity", width = 0.75, position = position_dodge(width = 0.8)) +
   geom_text(aes(y = Count * 1.8, label = label), position = position_dodge(width = 0.9)) +
   theme_minimal(base_size = 16) + labs(x = "Treatment type", y = "GSM # (log scale)") +
@@ -108,15 +110,13 @@ g5 <- ggplot(df_treat2, aes(Treatment, Count, fill = Model, alpha = !dummy)) +
 df_gen_WT <- df %>% filter(Model == "WT") %>% group_by(Model, GSM) %>% summarise(Genotype = unique(Generalized_genotype_std)) %>% 
   group_by(Model, Genotype) %>% summarise(Count = length(GSM))
 
-g6 <- ggplot(df_gen_WT, aes(reorder(Genotype, -Count), Count)) +
+g6 <- ggplot(df_gen_WT, aes(reorder(gsub("_", " ", Genotype), -Count), Count)) +
   geom_bar(stat = "identity", width = 0.75) + scale_y_continuous(trans = "log10") +
   geom_text(aes(y = Count * 1.8, label = Count)) +
   theme_minimal(base_size = 16) + labs(x = "Genotype of WT model", y = "GSM # (log scale)") +
   scale_y_continuous(trans = "log10", expand = expansion(mult = c(0, 0.1))) + 
   theme(axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1)) +
   theme(legend.position = c(0.975,1), legend.justification = c(1,1))
-
-
 
 
 ad_group <- tribble(
@@ -240,4 +240,77 @@ p <- (g1 | g2) + plot_layout(widths = c(4,1)) +
 
 ggsave("figure/1_data_curation/2_gemma_performance.png", p, width = 11, height = 3)
 ggsave("figure/1_data_curation/2_gemma_performance.pdf", p, width = 11, height = 3)
+
+
+
+
+CNS_df <- read.csv(paste0("data/figure_data/", sub.project, "/4_annotated_all_CNS_region.csv"))
+
+sum(CNS_df$Count[CNS_df$Meso == "Cortex"]) # 2514
+sum(CNS_df$Count[CNS_df$Meso == "Hippocampus"]) # 1879
+sum(CNS_df$Count[CNS_df$Meso == "Other"]) # 1254
+# Undetermined_ub # 67
+# Peripheral_ub # 382
+g1 <- ggplot(data.frame(y = c(2514,1879,1254,382,77), x = c("CTX","HIP","Other brain region","Peripheral","Undetermined")), aes(x,y)) +
+  geom_bar(stat = "identity", fill = "gray92", color = "gray30") + theme_classic(base_size = 16) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1), axis.title.x = element_blank()) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05)), name = "Frequency")
+
+g2 <- ggplot(subset(CNS_df, Count > 10), aes(reorder(str_to_sentence(Name), Count), Count, fill = Meso)) + geom_bar(stat = "identity") + 
+  coord_flip() + scale_fill_manual(values = c("orange", "lightblue", "gray90"), name = "Region") +
+  scale_y_continuous(trans = "log10", expand = expansion(mult = c(0, 0.05))) + 
+  theme_classic(base_size = 16) + labs(x = "UBERON term", y = "Frequency (log scale)") +
+  theme(axis.text.y = element_text(size = 10), legend.position = "", 
+        panel.grid.major.x = element_line(color = "gray90", linewidth = 0.25))
+g3 <- ggplot(subset(CNS_df, Count <= 10), aes(reorder(str_to_sentence(Name), Count), Count, fill = Meso)) + geom_bar(stat = "identity") + 
+  coord_flip() + scale_fill_manual(values = c("orange", "lightblue", "gray90"), name = "Region") +
+  scale_y_continuous(breaks = seq(0,10,2), expand = expansion(mult = c(0, 0.05))) + 
+  theme_classic(base_size = 16) + labs(x = "UBERON term", y = "Frequency") +
+  theme(axis.text.y = element_text(size = 10), legend.position = c(0.7,0.1), legend.justification = c(0.5,0.5), 
+        panel.grid.major.x = element_line(color = "gray90", linewidth = 0.25))
+
+p <- ((wrap_elements(full = ((plot_spacer() | (g1 + labs(tag = "a                   ") + tag_theme)) + plot_layout(widths = c(1,5)))) / 
+    (g2 + labs(tag = "b") + tag_theme)) + plot_layout(heights = c(2.5,4))) | g3
+
+ggsave("figure/1_data_curation/3_all_annotated_regions.png", p, width = 11, height = 9)
+ggsave("figure/1_data_curation/3_all_annotated_regions.pdf", p, width = 11, height = 9)
+
+
+
+model_df <- read.csv(paste0("data/figure_data/", sub.project, "/4_annotated_CTX_HIP_model.csv"))
+model_df <- model_df[order(-model_df$n), ]
+model_df$Var1[model_df$Var1 == "Unknown"] <- "Undetermined"
+g1 <- ggplot(model_df[1:34,], aes(reorder(Var1, n), n)) + geom_bar(stat = "identity", fill = "gray92", color = "gray30") + 
+  coord_flip() + scale_y_continuous(trans = "log10", expand = expansion(mult = c(0, 0.05))) + 
+  theme_classic(base_size = 16) + labs(x = "Experimental model", y = "Frequency (log scale)") +
+  theme(axis.text.y = element_text(size = 10), panel.grid.major.x = element_line(color = "gray90", linewidth = 0.25))
+g2 <- ggplot(model_df[-1:-34,], aes(reorder(Var1, n), n)) + geom_bar(stat = "identity", fill = "gray92", color = "gray30") + 
+  coord_flip() + scale_y_continuous(expand = expansion(mult = c(0, 0.05))) + 
+  theme_classic(base_size = 16) + labs(x = "Experimental model", y = "Frequency") +
+  theme(axis.text.y = element_text(size = 10), panel.grid.major.x = element_line(color = "gray90", linewidth = 0.25))
+
+p <- g1 | g2
+
+ggsave("figure/1_data_curation/4_all_annotated_model.png", p, width = 11, height = 6)
+ggsave("figure/1_data_curation/4_all_annotated_model.pdf", p, width = 11, height = 6)
+
+
+
+treat_df <- read.csv(paste0("data/figure_data/", sub.project, "/4_annotated_treatment.csv"))
+treat_df$Var1 <- gsub("_", " ", treat_df$Var1)
+treat_df <- treat_df[order(-treat_df$Freq), ]
+g1 <- ggplot(treat_df[1:28,], aes(reorder(Var1, Freq), Freq)) + geom_bar(stat = "identity", fill = "gray92", color = "gray30") + 
+  coord_flip() + scale_y_continuous(trans = "log10", expand = expansion(mult = c(0, 0.05))) + 
+  theme_classic(base_size = 16) + labs(x = "Experimental treatment", y = "Frequency (log scale)") +
+  theme(axis.text.y = element_text(size = 10), panel.grid.major.x = element_line(color = "gray90", linewidth = 0.25))
+g2 <- ggplot(treat_df[-1:-28,], aes(reorder(Var1, Freq), Freq)) + geom_bar(stat = "identity", fill = "gray92", color = "gray30") + 
+  coord_flip() + scale_y_continuous(expand = expansion(mult = c(0, 0.05))) + 
+  theme_classic(base_size = 16) + labs(x = "Experimental treatment", y = "Frequency") +
+  theme(axis.text.y = element_text(size = 10), panel.grid.major.x = element_line(color = "gray90", linewidth = 0.25))
+
+p <- g1 | g2
+
+ggsave("figure/1_data_curation/5_all_annotated_treatment_non_WT_AD.png", p, width = 11, height = 5.6)
+ggsave("figure/1_data_curation/5_all_annotated_treatment_non_WT_AD.pdf", p, width = 11, height = 5.6)
+
 
