@@ -99,7 +99,7 @@ df_lisi <- read.csv("data/figure_data/3_scVI/AT_LOTKA_s2_3_2_lisi_summary.csv") 
          stratum_label = factor(ifelse(stratum == "ALL", "All", class_map[stratum]), c(class_levels, "All")))
 
 covs <- lapply(covs, function(cv) { if (cv$col %in% c("sample_hl", "GSE_hl")) cv$title <- paste0(cv$title, " (", n_highlight, " random)"); cv })
-rows <- lapply(covs, plot_row)
+rows <- lapply(covs, function(x) plot_row(x, "scvi"))
 
 # split into 4 figures (2 rows each) as saving one big figure is slow
 # heights: UMAP (height/width ~1.1) fills its cell, plus room for its legend (cell type legend is 6 lines)
@@ -108,9 +108,9 @@ fig_heights <- list(c(1, 1), c(1.4, 1.05), c(1.05, 1.05), c(1.1, 1.05))
 for (i in seq_along(fig_rows)) {
   p <- wrap_plots(rows[fig_rows[[i]]], ncol = 1, heights = fig_heights[[i]]) + plot_annotation(tag_levels = "a") & tag_theme # a, b per row
   h <- 3.5 * sum(fig_heights[[i]])
-  ggsave(paste0("figure/3_scVI/5_umap_lisi_", i, ".png"), p, width = 11, height = h)
+  ggsave(paste0("figure/3_scVI/1_umap_lisi_", i, ".png"), p, width = 11, height = h)
   print(i)
-  # ggsave(paste0("figure/3_scVI/5_umap_lisi_", i, ".pdf"), p, width = 11, height = h)
+  # ggsave(paste0("figure/3_scVI/1_umap_lisi_", i, ".pdf"), p, width = 11, height = h)
 }
 
 
