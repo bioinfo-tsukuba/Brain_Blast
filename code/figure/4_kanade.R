@@ -15,7 +15,9 @@ sub.project <- "4_kanade"
 
 ad_gene <- read.csv("data/original_data/4_kanade/0_human_GWAS_AD_associated_genes.csv")
 
-df_tra <- read.csv("data/figure_data/4_kanade/s3_1_4_trajectory_samples.csv")
+plot_genes <- c("Bin1", "Apoe", "C4b", "Mrc1", "Igf1", "Grm3")
+df_tra_ori <- read.csv("data/figure_data/4_kanade/AT_LOTKA_s3_1_4_trajectory_samples.csv")
+df_tra <- df_tra_ori[,c("Model", "age_weeks", "band", paste0("recon_", plot_genes))]
 # AGE_BREAKS = [-np.inf, 0, 4, 9, 44, 78, np.inf]
 # AGE_LABELS = ["Embryonic", "Postnatal", "Adolescent", "Adult", "Middle aged", "Aged"]
 df_tra$band_new <- "2-9"
@@ -23,28 +25,29 @@ df_tra$band_new[df_tra$band %in% c("9-13", "13-17", "17-26")] <- "9-26"
 df_tra$band_new[df_tra$band %in% c("26-35", "35-44")] <- "26-44"
 df_tra$band_new[df_tra$band %in% c("44-65", "65-78")] <- "44-78"
 df_tra$band_new[df_tra$band %in% c("78-105")] <- "78-105"
-df_tra <- df_tra %>% mutate(corr_pb = (R2sn_seed0+R2sn_seed1+R2sn_seed2)/3) %>% group_by(gene, band_new) %>%
+df_tra <- df_tra %>% pivot_longer(4:9, values_to = "corr_pb", names_to = "gene") %>%
+  mutate(gene = gsub("recon_", "", gene)) %>% group_by(gene, band_new) %>%
   mutate(Age = median(age_weeks))
-df_tra$gene <- factor(df_tra$gene, levels = c(c("Ank3", "Maf", "Apoe", "Erbb4", "Mrc1", "Igf1")))
+df_tra$gene <- factor(df_tra$gene, levels = plot_genes)
 
 
-g0_1 <- ggplot(subset(df_tra, gene %in% c("Ank3", "Maf", "Apoe"))) +
+g0_1 <- ggplot(subset(df_tra, gene %in% plot_genes[1:3])) +
   geom_boxplot(aes(reorder(band_new, Age), corr_pb, fill = Model, group = interaction(band_new, Model)),
                outlier.colour = NA, position = position_dodge(width = 0.7), width = 0.6) +
   facet_wrap(~gene, nrow = 1) + theme_minimal(base_size = 16) + theme(panel.grid.minor = element_blank()) +
   theme(axis.text.x = element_blank(), axis.title.x = element_blank(), legend.box.spacing = unit(0, "lines")) + 
-  scale_y_continuous(breaks = seq(0,5,2)) + 
-  coord_cartesian(ylim = c(0, 4.5)) + ylab("Corr. exp.") + theme(legend.position = "top")
-g0_2 <- ggplot(subset(df_tra, gene %in% c("Erbb4", "Mrc1", "Igf1"))) +
+  scale_y_continuous(breaks = seq(0,6,2)) + 
+  coord_cartesian(ylim = c(0, 6)) + ylab("Corr. exp.") + theme(legend.position = "top")
+g0_2 <- ggplot(subset(df_tra, gene %in% plot_genes[4:6])) +
   geom_boxplot(aes(reorder(band_new, Age), corr_pb, fill = Model, group = interaction(band_new, Model)),
                outlier.colour = NA, position = position_dodge(width = 0.7), width = 0.6) +
   facet_wrap(~gene, nrow = 1) + theme_minimal(base_size = 16) + theme(panel.grid.minor = element_blank()) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1), legend.position = "") + 
   scale_y_continuous(breaks = seq(0,3,1)) + theme(axis.text.x = element_text(size = 12)) +
-  coord_cartesian(ylim = c(0, 2.5)) + labs(y = "Corr. exp.", x = "Age (weeks)")
+  coord_cartesian(ylim = c(0, 3)) + labs(y = "Corr. exp.", x = "Age (weeks)")
 
-df_delta_tra <- subset(read.csv("data/figure_data/4_kanade/s3_1_4_cluster_profiles.csv"), K == 3)
-df_delta_tra$Cluster <- c("Cluster 3","Cluster 1","Cluster 2")[match(df_delta_tra$cluster, c(1,2,3))]
+df_delta_tra <- subset(read.csv("data/figure_data/4_kanade/AT_LOTKA_s3_1_4_cluster_profiles.csv"), K == 3)
+df_delta_tra$Cluster <- paste0("Cluster ", c(1,3,2)[df_delta_tra$cluster])
 g0_3 <- ggplot(df_delta_tra, aes(reorder(band, band_mid), delta_mean, color = Tissue)) + geom_hline(yintercept = 0) +
   geom_ribbon(aes(ymin = delta_mean - delta_sd, ymax = delta_mean + delta_sd, fill = Tissue, group = Tissue), color = NA, alpha = 0.1) +
   theme_classic(base_size = 16) + 
@@ -55,49 +58,60 @@ g0_3 <- ggplot(df_delta_tra, aes(reorder(band, band_mid), delta_mean, color = Ti
   labs(y = expression(Delta~"corr. exp. (AD - WT)"), x = "Age (weeks)") + theme(axis.text.x = element_text(size = 12))
 
 
-df_pc <- read.csv("data/figure_data/4_kanade/s3_1_4_cluster_genes.csv")
-df_tree <- read.csv("data/figure_data/4_kanade/s3_1_4_cluster_tree.csv")
+df_pc <- read.csv("data/figure_data/4_kanade/AT_LOTKA_s3_1_4_cluster_genes.csv")
+df_tree <- read.csv("data/figure_data/4_kanade/AT_LOTKA_s3_1_4_cluster_tree.csv")
 df_tree$height <- 1 + df_tree$height
 
 roots_k3 <- get_roots(3)
 nodes_k3 <- setNames(lapply(roots_k3, function(x) sort(get_leaves(x))), paste0("cluster", 1:3))
 genes_k3 <- lapply(nodes_k3, function(x) df_pc$gene[x + 1])
 
-roots_k9 <- get_roots(9)
-nodes_k9 <- setNames(lapply(roots_k9, function(x) sort(get_leaves(x))), paste0("cluster", 1:9))
-genes_k9 <- lapply(nodes_k9, function(x) df_pc$gene[x + 1])
-
 clu_col3 <- c("orange", "gray80", "skyblue")
 # clu_col9 <- c("#F6BC7D", "#D55E00", "#888888", "#AAAAAA", "#CCCCCC", "#E6E6E6", "#A8D7EF", "#4A9FCC", "#0072B2")
 df_pc$cluster <- sapply(df_pc$gene, function(g) which(sapply(genes_k3, function(x) g %in% x)))
 # df_pc$cluster9 <- c("2d", "2a", "2c", "3b", "1b", "3a", "2b", "1a", "3c")[match(df_pc$cluster, 1:9)]
-df_pc$cluster3 <- c("2", "3", "1")[match(df_pc$cluster, 1:3)]
+table(df_pc$cluster)
 
-g1 <- ggplot(df_pc, aes(pc_1, pc_2)) + geom_point(aes(color = cluster3), alpha = 0.8) +
+df_pc$cluster3 <- c("1", "2", "3")[match(df_pc$cluster, 1:3)]
+
+goi <- c("P2ry12", "Igf1", "C4b", "Cntn4", "Grm3", "Tmem119", "Mrc1", "Sema6d", "Lingo1")
+
+g1 <- ggplot(df_pc, aes(corr_pc_1, corr_pc_2)) + geom_point(aes(color = cluster3), alpha = 0.8) +
   geom_text_repel(aes(label = gene), subset(df_pc, gene %in% ad_gene$Mouse), max.overlaps = Inf, min.segment.length = 0, color = "red",
-                  nudge_x = subset(df_pc, gene %in% ad_gene$Mouse)$pc_1 * 0.5, nudge_y = subset(df_pc, gene %in% ad_gene$Mouse)$pc_2 * 0.1) +
-  geom_text_repel(aes(label = gene), subset(df_pc, gene %in% c("Erbb4", "Mrc1", "Igf1")), max.overlaps = Inf, min.segment.length = 0,
-                  nudge_x = subset(df_pc, gene %in% c("Erbb4", "Mrc1", "Igf1"))$pc_1 * 0.5, nudge_y = subset(df_pc, gene %in% ad_gene$Mouse)$pc_2 * 0.1) +
+                  nudge_x = subset(df_pc, gene %in% ad_gene$Mouse)$pc_1 * 0.5, 
+                  nudge_y = subset(df_pc, gene %in% ad_gene$Mouse)$pc_2 * 0.1) +
+  geom_text_repel(aes(label = gene), subset(df_pc, gene %in% goi), 
+                  max.overlaps = Inf, min.segment.length = 0,
+                  nudge_x = subset(df_pc, gene %in% goi)$pc_1 * 0.5, 
+                  nudge_y = subset(df_pc, gene %in% ad_gene$Mouse)$pc_2 * 0.1) +
   scale_color_manual(values = clu_col3, name = "Cluster") + theme_void(base_size = 16) + 
   theme(legend.position = "top", legend.box.spacing = unit(0, "lines")) +
-  pca_axis(df_pc, "pc_1", "pc_2", lab = "   ")
+  pca_axis(df_pc, "corr_pc_1", "corr_pc_2", lab = "   ")
+
+# g2 <- ggplot(df_pc, aes(raw_pc_1, raw_pc_2)) + geom_point(aes(color = cluster3), alpha = 0.8) +
+#   geom_text_repel(aes(label = gene), subset(df_pc, gene %in% ad_gene$Mouse), max.overlaps = Inf, min.segment.length = 0, color = "red",
+#                   nudge_x = subset(df_pc, gene %in% ad_gene$Mouse)$pc_1 * 0.5, nudge_y = subset(df_pc, gene %in% ad_gene$Mouse)$pc_2 * 0.1) +
+#   geom_text_repel(aes(label = gene), subset(df_pc, gene %in% c("Erbb4", "Mrc1", "Igf1")), max.overlaps = Inf, min.segment.length = 0,
+#                   nudge_x = subset(df_pc, gene %in% c("Erbb4", "Mrc1", "Igf1"))$pc_1 * 0.5, nudge_y = subset(df_pc, gene %in% ad_gene$Mouse)$pc_2 * 0.1) +
+#   scale_color_manual(values = clu_col3, name = "Cluster") + theme_void(base_size = 16) + 
+#   theme(legend.position = "top", legend.box.spacing = unit(0, "lines")) +
+#   pca_axis(df_pc, "raw_pc_1", "raw_pc_2", lab = "   ")
 
 
-
-n <- max(df_tree$n_leaves)  # 807
+n <- max(df_tree$n_leaves)  # 480
 merge <- cbind(to_hclust_id(df_tree$child_1), to_hclust_id(df_tree$child_2))
 hc <- structure(list(merge = merge, height = df_tree$height, order = get_order(tail(df_tree$node, 1)), 
                      labels = as.character(0:(n - 1)), method = "reconstructed", call = match.call(), dist.method = "unknown"),
                 class = "hclust")
 
-h3 <- 29
+h3 <- 16
 h9 <- 7.19
 col3 <- setNames(clu_col3, 1:3)
 # col9 <- setNames(clu_col9, c("1a", "1b", "2a", "2b", "2c", "2d", "3a", "3b", "3c"))
 
 dend <- as.dendrogram(hc)
 # dend <- reorder(dend, wts = match(df_pc$cluster, names(col9)), agglo.FUN = mean)
-dend <- reorder(dend, wts = match(df_pc$cluster, names(col3)[c(2,1,3)]), agglo.FUN = mean)
+dend <- reorder(dend, wts = match(df_pc$cluster, names(col3)[c(3,2,1)]), agglo.FUN = mean)
 # leaf9 <- df_pc$cluster9[as.integer(labels(dend)) + 1L]
 leaf9 <- df_pc$cluster3[as.integer(labels(dend)) + 1L]
 leaf3 <- substr(leaf9, 1, 1)
@@ -123,41 +137,43 @@ df_centers <- df_centers[match(names(col3), df_centers$cluster), ]
 df_cut <- data.frame(y = h3, label = "K=3")
 table(df_pc$cluster3)
 # 1   2   3 
-# 180 315 312 
+# 203 178  99 
 g2 <- ggplot(seg) + geom_segment(aes(x, y, xend = xend, yend = yend, color = color), linewidth = 0.5) +
   geom_segment(data = df_cut, aes(x = 0, xend = n, y = y, yend = y), inherit.aes = FALSE, linetype = "dashed") +
   geom_text(data = df_cut, aes(x = n - 10, y = y * 1.2, label = label), inherit.aes = FALSE, hjust = 0, vjust = 0) +
   scale_color_identity() + coord_flip() +
-  scale_x_continuous(breaks = df_centers$x, labels = c("Cluster 1\n(gene# = 180)", "2 (315)", "3 (312)")) +
-  ylim(1, 70) +
+  scale_x_continuous(breaks = df_centers$x, labels = c("Cluster 1\n(gene# = 203)", "2 (178)", "3 (99)")) +
+  ylim(1, 52) +
   theme_void() + theme(axis.text.y = element_text(size = 12, color = "black", margin = margin(t = 8)))
 
 
-df_go <- read.csv("data/figure_data/4_kanade/s3_1_4_cluster_go.csv")
+df_go <- read.csv("data/figure_data/4_kanade/AT_LOTKA_s3_1_4_cluster_go.csv")
 df_go <- subset(df_go, set %in% c("k3_cluster1", "k3_cluster2", "k3_cluster3"))
-df_go$Cluster <- c(1:3)[match(df_go$set, c("k3_cluster2", "k3_cluster3", "k3_cluster1"))]
-df_go <- df_go %>% filter(grepl("immu|activ|phago|cytok|inflam|autop|kill|death|scene|stres|chemot|maint|secre", name)) 
+df_go$Cluster <- c(1:3)[match(df_go$set, c("k3_cluster1", "k3_cluster3", "k3_cluster2"))]
+df_go <- df_go %>% filter(grepl("immu|activ|phago|cytok|inflam|autop|kill|death|scene|stres|interfe|lipid|chemot|maint|secre", name)) 
 df_go$ratio <- df_go$k / df_go$n_set
 target_go <- names(table(df_go$term))[table(df_go$term) > 1]
 set.seed(42)
-go_1 <- df_go %>% filter(!(term %in% target_go)) %>% group_by(Cluster) %>% 
-  group_by(Cluster) %>% mutate(Rank = rank(-ratio, ties.method = "random")) %>% filter(Rank %in% c(1, 5)) # fetch rank 1 and 5 to avoid retrieving similar GO
-go_2 <- df_go %>% filter(term %in% target_go) %>% group_by(term) %>% summarize(Rank = sum(ratio), Cluster = paste(Cluster, collapse = "")) %>%
-  group_by(Cluster) %>% filter(rank(-Rank, ties.method = "random") < 2)
-target_gos <- c(go_1$term[1:2], go_2$term[1], go_1$term[5:6], go_2$term[2], go_1$term[3:4])
+go_1 <- df_go %>% filter(!(term %in% target_go), grepl("negative|positive",name)) %>% group_by(Cluster) %>% 
+  group_by(Cluster) %>% mutate(Rank = rank(-ratio, ties.method = "random")) %>% 
+  filter(Rank %in% c(1, 3, 5, 7)) # fetch rank 1 and 5 to avoid retrieving similar GO
+go_2 <- df_go %>% filter(term %in% target_go) %>% group_by(term) %>% 
+  summarize(Rank = sum(ratio), Cluster = paste(Cluster, collapse = ""))
+target_gos <- c(go_1$term[-1], go_2$term, go_1$term[1])
 target_name <- df_go[!duplicated(df_go$term),][df_go[!duplicated(df_go$term),]$term %in% target_gos, ] |> select(name, term)
 target_name <- target_name$name[match(target_gos, target_name$term)]
 target_name
-# [1] "regulation of immune response"                    "response to cytokine"                             "cell activation"                                 
-# [4] "regulation of neurotransmitter secretion"         "regulation of cell killing"                       "regulation of secretion"                         
-# [7] "regulation of synapse structure or activity"      "regulation of transmembrane transporter activity"
-target_name[1] <- "regulation of\nimmune response"
-target_name[4] <- "regulation of\nneurotransmitter secretion"
-target_name[7] <- "regulation of synapse\nstructure or activity"
-target_name[8] <- "regulation of transmembrane\ntransporter activity"
+# [1] "positive regulation of immune system process" "negative regulation of immune system process"
+# [3] "positive regulation of cell activation"       "positive regulation of leukocyte activation" 
+# [5] "immune system process"                        "response to stress"                          
+# [7] "response to lipid"                            "negative regulation of programmed cell death"
+target_name <- c("P.R. of immune system process", 
+                 "N.R. of cytokine production", "N.R. of immune system process",
+                 "P.R. of cell activation", "Immune system process", 
+                 "Response to stress", "Response to lipid", "N.R. of programmed cell death")
 g3 <- ggplot(subset(df_go, term %in% target_gos), aes(as.character(Cluster), factor(term, target_gos))) + 
-  geom_point(aes(size = 0.25), shape = 21, fill = "white") + geom_point(aes(size = k/n_set)) + theme_minimal(base_size = 16) +
-  scale_y_discrete(labels = str_to_sentence(target_name)) + labs(x = "Cluster", size = "Gene ratio") +
+  geom_point(aes(size = 0.4), shape = 21, fill = "white") + geom_point(aes(size = k/n_set)) + theme_minimal(base_size = 16) +
+  scale_y_discrete(labels = target_name) + labs(x = "Cluster", size = "Gene ratio") +
   ggtitle("Enriched GO") + theme(axis.title.y = element_blank(), plot.title = element_text(size = 16, hjust = -5.5),
                                    legend.box.spacing = unit(0, "lines"))
 
@@ -172,39 +188,51 @@ base <- (((p2 / plot_spacer()) + plot_layout(heights = c(1.9, 1))) |
   plot_layout(widths = c(1, 1.05))
 
 p <- wrap_elements(full = base) +
-  inset_element(p3, left = 0.025, bottom = 0.025, right = 0.52, top = 1 / 2.4, align_to = "full", on_top = TRUE)
+  inset_element(p3, left = 0.025, bottom = 0.025, right = 0.48, top = 1 / 2.4, align_to = "full", on_top = TRUE)
 ggsave("figure/4_kanade/1_age_gene_summary.png", p, width = 11, height = 7.5)
 
 
-df_tra <- read.csv("data/figure_data/4_kanade/s3_1_4_trajectory_samples.csv")
+df_raw <- df_tra_ori[,c("Model", "age_weeks", "band", "scsn", paste0("raw_", plot_genes))]
+df_raw$band_new <- "2-9"
+df_raw$band_new[df_raw$band %in% c("9-13", "13-17", "17-26")] <- "9-26"
+df_raw$band_new[df_raw$band %in% c("26-35", "35-44")] <- "26-44"
+df_raw$band_new[df_raw$band %in% c("44-65", "65-78")] <- "44-78"
+df_raw$band_new[df_raw$band %in% c("78-105")] <- "78-105"
+df_raw <- df_raw %>% pivot_longer(5:10, values_to = "raw_pb", names_to = "gene") %>%
+  mutate(gene = gsub("raw_", "", gene)) %>% group_by(gene, band_new) %>%
+  mutate(Age = median(age_weeks))
+df_raw$gene <- factor(df_raw$gene, levels = plot_genes)
+df_tra <- df_tra_ori[,c("Model", "age_weeks", "band", "scsn", paste0("recon_", plot_genes))]
 df_tra$band_new <- "2-9"
 df_tra$band_new[df_tra$band %in% c("9-13", "13-17", "17-26")] <- "9-26"
 df_tra$band_new[df_tra$band %in% c("26-35", "35-44")] <- "26-44"
 df_tra$band_new[df_tra$band %in% c("44-65", "65-78")] <- "44-78"
 df_tra$band_new[df_tra$band %in% c("78-105")] <- "78-105"
-df_tra <- df_tra %>% mutate(corr_pb = (R2sn_seed0+R2sn_seed1+R2sn_seed2)/3) %>% group_by(gene, band_new) %>%
+df_tra <- df_tra %>% pivot_longer(5:10, values_to = "corr_pb", names_to = "gene") %>%
+  mutate(gene = gsub("recon_", "", gene)) %>% group_by(gene, band_new) %>%
   mutate(Age = median(age_weeks))
-df_tra$gene <- factor(df_tra$gene, levels = c("Ank3", "Maf", "Apoe", "Erbb4", "Mrc1", "Igf1"))
-g1 <- ggplot(subset(df_tra, gene %in% c("Ank3", "Maf", "Apoe"))) +
+df_tra$gene <- factor(df_tra$gene, levels = plot_genes)
+
+g1 <- ggplot(subset(df_tra, gene %in% plot_genes[1:3])) +
   geom_point(aes(age_weeks, corr_pb, color = Model), size = 0.5, alpha = 0.5) +
   facet_grid(~ gene + scsn) + theme_minimal(base_size = 16) + theme(panel.grid.minor = element_blank()) +
   scale_x_continuous(trans = "log10", name = "Age (week; log scale)") + ylab("Corrected expression                ") +
   guides(color = guide_legend(override.aes = list(size = 2, alpha = 1))) + 
   theme(axis.title.x = element_blank(), axis.text.x = element_blank()) +
   labs(tag = "a") + tag_theme
-g2 <- ggplot(subset(df_tra, gene %in% c("Erbb4", "Mrc1", "Igf1"))) +
+g2 <- ggplot(subset(df_tra, gene %in% plot_genes[4:6])) +
   geom_point(aes(age_weeks, corr_pb, color = Model), size = 0.5, alpha = 0.5) +
   facet_grid(~ gene + scsn) + theme_minimal(base_size = 16) + theme(panel.grid.minor = element_blank()) +
   scale_x_continuous(trans = "log10", name = "Age (week; log scale)") + ylab("") +
   guides(color = guide_legend(override.aes = list(size = 2, alpha = 1)))
-g3 <- ggplot(subset(df_tra, gene %in% c("Ank3", "Maf", "Apoe"))) +
+g3 <- ggplot(subset(df_raw, gene %in% plot_genes[1:3])) +
   geom_point(aes(age_weeks, raw_pb, color = Model), size = 0.5, alpha = 0.5) +
   facet_grid(~ gene + scsn) + theme_minimal(base_size = 16) + theme(panel.grid.minor = element_blank()) +
   scale_x_continuous(trans = "log10", name = "Age (week; log scale)") + ylab("Raw expression                  ") +
   guides(color = guide_legend(override.aes = list(size = 2, alpha = 1))) + 
   theme(axis.title.x = element_blank(), axis.text.x = element_blank()) +
   labs(tag = "b") + tag_theme 
-g4 <- ggplot(subset(df_tra, gene %in% c("Erbb4", "Mrc1", "Igf1"))) +
+g4 <- ggplot(subset(df_raw, gene %in% plot_genes[4:6])) +
   geom_point(aes(age_weeks, raw_pb, color = Model), size = 0.5, alpha = 0.5) +
   facet_grid(~ gene + scsn) + theme_minimal(base_size = 16) + theme(panel.grid.minor = element_blank()) +
   scale_x_continuous(trans = "log10", name = "Age (week; log scale)") + ylab("") +
@@ -215,8 +243,6 @@ p <- (g1 / g2 / g3 / g4)
 ggsave("figure/4_kanade/2_corrected_and_raw.png", p, width = 11, height = 9)
 
 
-
-df_um <- read.csv("data/figure_data/4_kanade/s3_1_4_batch_umap.csv")
 
 class_levels <- c("EN", "IN", "OPC", "AST", "MG", "ODC", "VC")
 class_colors <- setNames(c("#D55E00", "#0072B2", "#999999", "#009E73", "#CC79A7", "#56B4E9", "#E69F00"), class_levels)
@@ -232,7 +258,7 @@ sex_colors <- c(Female = "pink", Male = "skyblue", Mix = "lightgreen", Unknown =
 model_colors <- c(WT = "#00bfc4", AD = "#f8766d")
 class_map <- c(exc = "EN", inh = "IN", opc = "OPC", ast = "AST", mg = "MG", odc = "ODC", vascular = "VC", other = "Others")
 
-df <- read.csv("data/figure_data/4_kanade/s3_1_4_batch_umap.csv")
+df <- read.csv("data/figure_data/4_kanade/AT_LOTKA_s3_1_4_batch_umap.csv")
 colnames(df)[9:12] <- c("umap_pca_1", "umap_pca_2", "umap_Kanade_1", "umap_Kanade_2")
 df$Mesoregion_std <- "Both"
 df$Mesoregion_std[df$Tissue == "Cortex"] <- "CTX"
@@ -255,18 +281,9 @@ hl_gse <- sample(unique(df$GSE), n_highlight)
 df$sample_hl <- factor(ifelse(df$sample %in% hl_sample, df$sample, "Others"), c(hl_sample, "Others"))
 df$GSE_hl <- factor(ifelse(df$GSE %in% hl_gse, df$GSE, "Others"), c(hl_gse, "Others"))
 
-length(unique(df$sample)) # 1328
+length(unique(df$sample)) # 1338
 nrow(df) # 20000
 
-head(df, 2)
-# cell_id    sample      GSE Model scsn      Tissue age_weeks  Sex umap_raw_1
-# 1 GSM000003:10X43_1_TAGAGCACAGCTCA-1 GSM000003 GSE95315    WT   sc Hippocampus         5 Male    0.72243
-# 2 GSM000003:10X43_1_AGCTGCCTGTACGT-1 GSM000003 GSE95315    WT   sc Hippocampus         5 Male    0.44124
-# umap_raw_2 umap_R2sn_1 umap_R2sn_2 Mesoregion_std    Age_std sample_hl GSE_hl
-# 1     12.637      7.0577      8.3822           Both Adolescent    Others Others
-# 2     12.730      7.2659      8.3283           Both Adolescent    Others Others
-
-# column in df to color, LISI covariate name, row title, colors, gray (background) levels
 covs <- list(
   list(col = "sample_hl",      lisi = "sample",     title = "GSM",        colors = c(setNames(highlight_colors, hl_sample), Others = "gray90"), bg = "Others"),
   list(col = "GSE_hl",         lisi = "GSE",        title = "GSE",        colors = c(setNames(highlight_colors, hl_gse), Others = "gray90"), bg = "Others"),
@@ -280,18 +297,18 @@ set.seed(42)
 df <- df[sample(nrow(df)), ] # random drawing order so that no group is hidden behind another
 covs <- lapply(covs, function(cv) { if (cv$col %in% c("sample_hl", "GSE_hl")) cv$title <- paste0(cv$title, " (", n_highlight, " random)"); cv })
 
-g_gsm <- plot_row2(covs[[1]], "Kanade", add_guide = T, add_tag = "a") + plot_layout(widths = c(1,10))
+g_gsm <- plot_row2(covs[[1]], "Kanade", add_tag = "a") + plot_layout(widths = c(1,10))
 g_gse <- plot_row2(covs[[2]], "Kanade") + plot_layout(widths = c(1,10))
 g_scsn <- plot_row2(covs[[3]], "Kanade") + plot_layout(widths = c(1,10))
 g_tiss <- plot_row2(covs[[4]], "Kanade") + plot_layout(widths = c(1,10))
-g_sex <- plot_row2(covs[[5]], "Kanade", add_guide = T) + plot_layout(widths = c(1,10))
-g_age <- plot_row2(covs[[6]], "Kanade") + plot_layout(widths = c(1,10))
+g_sex <- plot_row2(covs[[5]], "Kanade") + plot_layout(widths = c(1,10))
+g_age <- plot_row2(covs[[6]], "Kanade", add_guide = T) + plot_layout(widths = c(1,10))
 g_mod <- plot_row2(covs[[7]], "Kanade") + plot_layout(widths = c(1,10))
 
 # mixing score median (point) and IQR (error bar) per class and all cells, PCA vs scVI
 emb_colors <- c(PCA = "gray80", Kanade = "gray30")
-df_lisi <- read.csv("data/figure_data/4_kanade/s3_2_1_batch_mixing.csv") %>% 
-  filter(layer %in% c("raw", "R2sn"), seed == 0) %>% 
+df_lisi <- read.csv("data/figure_data/4_kanade/AT_LOTKA_s3_2_1_batch_mixing.csv") %>% 
+  filter(layer %in% c("raw", "R2"), seed == 0) %>% 
   select(covariate, mixing_score_median, layer, mixing_score_q25, mixing_score_q75)
 df_lisi$embedding <- factor(ifelse(df_lisi$layer == "raw", "PCA", "Kanade"), c("PCA", "Kanade"))
 d <- df_lisi
@@ -304,20 +321,19 @@ g_mix <- ggplot(d, aes(covariate, mixing_score_median, color = embedding)) +
   scale_color_manual(values = emb_colors, name = NULL) +
   scale_x_discrete(drop = FALSE, labels = c("GSM", "GSE", "scsn", "Tissue", "Sex", "Age", "Model")) +
   scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.05))) +
-  labs(x = NULL, y = "Mixing score") +
-  theme_classic(base_size = 16) +
+  labs(x = NULL, y = "\nMixing score") + theme_classic(base_size = 16) +
   theme(legend.position = "top", legend.margin = margin(0, 0, 0, 0), legend.justification = c(1,0.5),
-        axis.text.x = element_text(angle = 45, hjust = 1)) + labs(tag = "b") + tag_theme
+        axis.text.x = element_text(angle = 45, hjust = 1)) + labs(tag = "\n\n\n\nb") + tag_theme
 
-p <- (wrap_elements(full = g_gsm) | wrap_elements(full = g_gse) | wrap_elements(full = g_scsn) | wrap_elements(full = g_tiss)) / 
-  ((wrap_elements(full = g_sex) | wrap_elements(full = g_age) | wrap_elements(full = g_mod) | g_mix) + plot_layout(widths = c(2.5,2.9,2.1,1.5))) +
-  plot_layout(heights = c(1.3,1))
-ggsave("figure/4_kanade/3_mix_score.png", p, width = 11, height = 7)
+p <- (wrap_elements(full = g_gsm) | wrap_elements(full = g_gse) | wrap_elements(full = g_scsn)) / 
+        (wrap_elements(full = g_tiss) | wrap_elements(full = g_sex) | wrap_elements(full = g_mod)) / 
+  (wrap_elements(full = g_age) | ((g_mix | plot_spacer()) + plot_layout(widths = c(4,1)))) + 
+  plot_layout(heights = c(1.5,1.5,1))
+ggsave("figure/4_kanade/3_mix_score.png", p, width = 11, height = 10)
 
 
 
-
-df_spec <- read.csv("data/figure_data/4_kanade/s3_1_4_design_samples.csv")
+df_spec <- read.csv("data/figure_data/4_kanade/AT_LOTKA_s3_1_4_design_samples.csv")
 df_spec$Tissue[df_spec$Tissue == "Cortex"] <- "CTX"
 df_spec$Tissue[df_spec$Tissue == "Hippocampus"] <- "HIP"
 df_spec_cnt <- df_spec %>% group_by(band, Tissue, Model) %>% 
@@ -334,7 +350,7 @@ g_heatmap <- df_spec_cnt %>% ggplot(aes(band, interaction(Tissue, Model))) +
   ggtitle("# of GSMs (that of GSE design = AD+WT)")
   
 
-df_gen <- read.csv("data/figure_data/4_kanade/s3_1_4_design_ad_genotype.csv")
+df_gen <- read.csv("data/figure_data/4_kanade/AT_LOTKA_s3_1_4_design_ad_genotype.csv")
 df_gen$band <- factor(df_gen$band, c("2-4","4-9","9-13","13-17","17-26","26-35","35-44","44-65","65-78","78-105"))
 df_gen <- df_gen %>% group_by(band) %>% mutate(rate = n_samples / sum(n_samples))
 

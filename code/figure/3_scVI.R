@@ -199,7 +199,8 @@ df_dom <- read.csv("data/figure_data/3_scVI/AT_LOTKA_s2_3_4_umap_dominant.csv") 
 set.seed(42)
 df_dom <- df_dom[sample(nrow(df_dom)), ]
 df_dom$dominant <- factor(df_dom$dominant, subtype_levels)
-df_dom$Model <- factor(df_dom$Model, c("WT", "AD"))
+df_dom$Model <- ifelse(df_dom$Model == "WT", "WT (25k cells)", "AD (25k cells)")
+df_dom$Model <- factor(df_dom$Model, c("WT (25k cells)", "AD (25k cells)"))
 
 g4 <- ggplot(df_dom, aes(umap_scvi_1, umap_scvi_2, color = dominant)) + geom_point(size = 0.1) +
   facet_wrap(~Model, ncol = 1, strip.position = "left") + theme_void(base_size = 16) +
@@ -208,13 +209,14 @@ g4 <- ggplot(df_dom, aes(umap_scvi_1, umap_scvi_2, color = dominant)) + geom_poi
 
 # per LISI decile (1 = least mixed) proportion of dominant subtype
 df_prop <- df_dom %>% count(Model, decile, dominant) %>% group_by(Model, decile) %>% mutate(frac = n / sum(n)) %>% ungroup()
+df_prop$Model <- gsub(" \\(25k cells\\)", "", df_prop$Model)
 g5 <- ggplot(df_prop, aes(factor(decile), frac, fill = dominant)) + geom_col(width = 0.9) +
-  facet_wrap(~Model, ncol = 1) +
+  facet_wrap(~factor(Model, c("WT", "AD")), ncol = 1) +
   scale_fill_manual(values = subtype_colors, name = "Dominant\nsubtype") +
   scale_y_continuous(labels = scales::percent, expand = c(0, 0)) +
   theme_minimal(base_size = 16) +
   theme(panel.grid = element_blank(), legend.key.size = unit(0.8, "lines"), legend.text = element_text(size = 11)) +
-  xlab("LISI decile (low → high mixing)") + ylab("Proportion") + labs(tag = "d") + tag_theme
+  xlab("WT/AD LISI decile\n(low → high mixing)") + ylab("Proportion") + labs(tag = "d") + tag_theme
 
 # per-sample proportion of dominant subtype in LISI decile 1, WT vs AD (Welch t-test)
 df_d1 <- read.csv("data/figure_data/3_scVI/AT_LOTKA_s2_3_4_dominant_composition_by_sample.csv") %>%
@@ -226,11 +228,11 @@ df_d1_p
 # # A tibble: 4 × 2
 # dominant           p
 # <fct>          <dbl>
-#   1 Homeostatic 1.91e- 3
-# 2 AD2         2.54e-10
-# 3 DAM2        2.62e-42
-# 4 AD1.c9      5.76e-20
-df_d1_p$label <- c("p=0.002", rep("p<0.001", 3))
+# 1 Homeostatic 9.29e- 6
+# 2 AD2         2.47e- 8
+# 3 DAM2        5.36e-46
+# 4 AD1.c9      4.01e-21
+df_d1_p$label <- "p<0.001" # even after bonferroni correction
 g6 <- ggplot(df_d1, aes(Model, proportion, fill = Model)) +
   geom_violin(color = NA, alpha = 0.5, scale = "width") +
   geom_jitter(aes(color = Model), width = 0.15, height = 0, size = 0.3, alpha = 0.4, color = "black") +
@@ -293,32 +295,32 @@ p3 <- (wrap_elements(full = g7) / g8) + plot_layout(heights = c(1, 0.9))
 ggsave("figure/3_scVI/3_decile_subtype_z.png", p3, width = 11, height = 9)
 
 
-
-marker_mg <- read.csv("data/figure_data/3_scVI/0_GreenGS_2024_MG_subtype.csv")
-marker <- lapply(marker_mg$Subtype, function(x) strsplit(marker_mg$geneSymbolmore1[marker_mg$Subtype == x], ",") |> unlist())
-names(marker) <- marker_mg$Subtype
-df_mg <- fread(cmd = "zcat data/figure_data/3_scVI/AT_LOTKA_s2_3_4_umap_marker_expression.csv.gz")[cell_id %in% df_ori$cell_id]
-marker$DAM2
-df_mg$Gene <- df_mg[[paste0("expr_", marker$DAM2[2])]]
-ggplot(df_mg, aes(umap_scvi_1, umap_scvi_2, color = Gene)) + geom_point(size = 0.5) + 
-  scale_color_viridis_c()
-
-marker$AD1.c9
-df_mg$Gene <- df_mg[[paste0("expr_", marker$AD1.c9[7])]]
-ggplot(df_mg, aes(umap_scvi_1, umap_scvi_2, color = Gene)) + geom_point(size = 0.5) + 
-  scale_color_viridis_c()
-
-marker$Homeostatic
-df_mg$Gene <- df_mg[[paste0("expr_", marker$Homeostatic[7])]]
-ggplot(df_mg, aes(umap_scvi_1, umap_scvi_2, color = Gene)) + geom_point(size = 0.5) + 
-  scale_color_viridis_c()
-
-marker$AD2
-df_mg$Gene <- df_mg[[paste0("expr_", marker$AD2[6])]]
-ggplot(df_mg, aes(umap_scvi_1, umap_scvi_2, color = Gene)) + geom_point(size = 0.5) + 
-  scale_color_viridis_c()
-
-
-
-
-
+# 
+# marker_mg <- read.csv("data/figure_data/3_scVI/0_GreenGS_2024_MG_subtype.csv")
+# marker <- lapply(marker_mg$Subtype, function(x) strsplit(marker_mg$geneSymbolmore1[marker_mg$Subtype == x], ",") |> unlist())
+# names(marker) <- marker_mg$Subtype
+# df_mg <- fread(cmd = "zcat data/figure_data/3_scVI/AT_LOTKA_s2_3_4_umap_marker_expression.csv.gz")[cell_id %in% df_ori$cell_id]
+# marker$DAM2
+# df_mg$Gene <- df_mg[[paste0("expr_", marker$DAM2[2])]]
+# ggplot(df_mg, aes(umap_scvi_1, umap_scvi_2, color = Gene)) + geom_point(size = 0.5) + 
+#   scale_color_viridis_c()
+# 
+# marker$AD1.c9
+# df_mg$Gene <- df_mg[[paste0("expr_", marker$AD1.c9[7])]]
+# ggplot(df_mg, aes(umap_scvi_1, umap_scvi_2, color = Gene)) + geom_point(size = 0.5) + 
+#   scale_color_viridis_c()
+# 
+# marker$Homeostatic
+# df_mg$Gene <- df_mg[[paste0("expr_", marker$Homeostatic[7])]]
+# ggplot(df_mg, aes(umap_scvi_1, umap_scvi_2, color = Gene)) + geom_point(size = 0.5) + 
+#   scale_color_viridis_c()
+# 
+# marker$AD2
+# df_mg$Gene <- df_mg[[paste0("expr_", marker$AD2[6])]]
+# ggplot(df_mg, aes(umap_scvi_1, umap_scvi_2, color = Gene)) + geom_point(size = 0.5) + 
+#   scale_color_viridis_c()
+# 
+# 
+# 
+# 
+# 

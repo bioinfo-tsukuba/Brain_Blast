@@ -2698,7 +2698,17 @@ plot_row2 <- function(cv, target, add_guide = F, add_tag = NULL) {
   title <- wrap_elements(full = grid::textGrob(cv$title, rot = 90, gp = grid::gpar(fontsize = 18, fontface = "bold")))
   if (!is.null(add_tag)) title <- title + labs(tag = add_tag) + tag_theme
   # UMAP legend is collected above the two UMAPs
-  umaps <- (plot_umap2(cv, "pca", add_guide) / (plot_umap2(cv, target, add_guide) + theme(legend.position = ""))) 
+  # if (grepl("Sex|Age", cv$title)) {
+  #   um1 <- plot_umap2(cv, "pca", add_guide) + theme(legend.position = "top") +
+  #     guides(color = guide_legend(nrow = 2, byrow = TRUE, size = 3, alpha = 1))
+  #   ht <- 1.2
+  # } else {
+  #   um1 <- plot_umap2(cv, "pca", add_guide) + theme(legend.position = "top")
+  #   ht <- 1.15
+  # }
+  ht <- 1.15
+  umaps <- (plot_umap2(cv, "pca", add_guide) / (plot_umap2(cv, target, add_guide) + theme(legend.position = ""))) +
+    plot_layout(heights = c(ht,1))
   (title | umaps)
 }
 

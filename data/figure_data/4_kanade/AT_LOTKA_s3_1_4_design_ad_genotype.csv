@@ -26,8 +26,8 @@ Cortex,44-65,44,65,53.479,True,MAPT_P301S,1,1,0.03125
 Cortex,65-78,65,78,71.204,False,5xFAD,1,1,1
 Cortex,78-105,78,105,90.499,False,APP;PS1,2,1,1
 Cortex,9-13,9,13,10.817,False,APOE4_KI,4,1,1
-Hippocampus,13-17,13,17,14.866,False,5xFAD,6,4,0.85714
-Hippocampus,13-17,13,17,14.866,False,AppNL-G-F,1,1,0.14286
+Hippocampus,13-17,13,17,14.866,False,5xFAD,9,4,0.9
+Hippocampus,13-17,13,17,14.866,False,AppNL-G-F,1,1,0.1
 Hippocampus,17-26,17,26,21.024,True,5xFAD,9,2,0.45
 Hippocampus,17-26,17,26,21.024,True,APOE4_KI,5,2,0.25
 Hippocampus,17-26,17,26,21.024,True,APP;PS1_KI,5,2,0.25
