@@ -1,3 +1,4 @@
+library(data.table)
 library(ggplot2)
 library(dplyr)
 library(patchwork)
@@ -143,9 +144,9 @@ for (i in seq_along(fig_rows)) {
 
 
 class_map <- c(exc = "EN", inh = "IN", opc = "OPC", ast = "AST", mg = "MG", odc = "ODC", vascular = "VC", other = "Others")
-df <- read.csv("data/figure_data/3_scVI/AT_LOTKA_s2_3_3_umap.csv")
+df_ori <- read.csv("data/figure_data/3_scVI/AT_LOTKA_s2_3_3_umap.csv")
 set.seed(42)
-df <- df[sample(nrow(df)), ]
+df <- df_ori[sample(nrow(df_ori)), ]
 df$Celltype <- class_map[df$class]
 df$Celltype <- factor(df$Celltype, class_map)
 df_lisi <- read.csv("data/figure_data/3_scVI/AT_LOTKA_s2_3_3_lisi_summary.csv")
@@ -290,3 +291,34 @@ g8 <- ggplot(df_rho_all, aes(rho, AD_group, color = Model)) +
 
 p3 <- (wrap_elements(full = g7) / g8) + plot_layout(heights = c(1, 0.9))
 ggsave("figure/3_scVI/3_decile_subtype_z.png", p3, width = 11, height = 9)
+
+
+
+marker_mg <- read.csv("data/figure_data/3_scVI/0_GreenGS_2024_MG_subtype.csv")
+marker <- lapply(marker_mg$Subtype, function(x) strsplit(marker_mg$geneSymbolmore1[marker_mg$Subtype == x], ",") |> unlist())
+names(marker) <- marker_mg$Subtype
+df_mg <- fread(cmd = "zcat data/figure_data/3_scVI/AT_LOTKA_s2_3_4_umap_marker_expression.csv.gz")[cell_id %in% df_ori$cell_id]
+marker$DAM2
+df_mg$Gene <- df_mg[[paste0("expr_", marker$DAM2[2])]]
+ggplot(df_mg, aes(umap_scvi_1, umap_scvi_2, color = Gene)) + geom_point(size = 0.5) + 
+  scale_color_viridis_c()
+
+marker$AD1.c9
+df_mg$Gene <- df_mg[[paste0("expr_", marker$AD1.c9[7])]]
+ggplot(df_mg, aes(umap_scvi_1, umap_scvi_2, color = Gene)) + geom_point(size = 0.5) + 
+  scale_color_viridis_c()
+
+marker$Homeostatic
+df_mg$Gene <- df_mg[[paste0("expr_", marker$Homeostatic[7])]]
+ggplot(df_mg, aes(umap_scvi_1, umap_scvi_2, color = Gene)) + geom_point(size = 0.5) + 
+  scale_color_viridis_c()
+
+marker$AD2
+df_mg$Gene <- df_mg[[paste0("expr_", marker$AD2[6])]]
+ggplot(df_mg, aes(umap_scvi_1, umap_scvi_2, color = Gene)) + geom_point(size = 0.5) + 
+  scale_color_viridis_c()
+
+
+
+
+

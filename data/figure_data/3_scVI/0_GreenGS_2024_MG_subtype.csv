@@ -1,0 +1,14 @@
+Celltype,Subtype,geneSymbolmore1,geneSymbolmore2,shortName,source,databasename
+Microglial cells,AD1.c10,"Cpm,Gpnmb,Apoe,P2ry12,Stard13,Cx3cr1,Eya2",,,https://www.nature.com/articles/s41586-024-07871-6#MOESM9,GreenGS.2024
+Microglial cells,AD1.c7,"Dscam,Socs6,Adamts17,Ipcef1",,,https://www.nature.com/articles/s41586-024-07871-6#MOESM9,GreenGS.2024
+Microglial cells,AD1.c9,"Dtna,Gldn,Tprg,Myo1e,Lpl,Spats2l,Itgax",,,https://www.nature.com/articles/s41586-024-07871-6#MOESM9,GreenGS.2024
+Microglial cells,AD2,"Foxp2,Dpp10,Grid2,Adgrb3,Ddx17,Nav2",,,https://www.nature.com/articles/s41586-024-07871-6#MOESM9,GreenGS.2024
+Microglial cells,DAM1,"Ctsb,9530003J23Rik,Fth1,Apoe,B2m,Timp2,Gm49369,Tyrobp,Cstb","Glul,Txnip,P2ry13,P2ry12,Tmem119,Cx3cr1,Serinc3,Tgfbr1",,https://www.nature.com/articles/s41586-024-07871-6#MOESM9,GreenGS.2024
+Microglial cells,DAM2,"Spp1,Cd9,Hif1a,Axl,Serpine2,Cadm1,Lpl,Cd52,Ank1,Cd63,Csf1,Clec7a,Itgax,Cst7,Gusb,Ctsz,Ctsa",,,https://www.nature.com/articles/s41586-024-07871-6#MOESM9,GreenGS.2024
+Microglial cells,Enhanced_redox,"Ftl1-ps1,Fth1,Rpl19,Apoe,C1qa,Rps6,C1qb,C1qc,Rps19",,,https://www.nature.com/articles/s41586-024-07871-6#MOESM9,GreenGS.2024
+Microglial cells,Homeostatic,"Sox5,P2ry12,Sh3rf3,Cx3cr1,Tmem163,Frmd4a,Syndig1",,,https://www.nature.com/articles/s41586-024-07871-6#MOESM9,GreenGS.2024
+Microglial cells,Inflammation,"Srgn,Gpr183,Cd83,Gpnmb,Nfkb1,Ccl4,Il1b,Ccl3",,,https://www.nature.com/articles/s41586-024-07871-6#MOESM9,GreenGS.2024
+Microglial cells,Interferon Response,"Ifi44l,Ifit3",,,https://www.nature.com/articles/s41586-024-07871-6#MOESM9,GreenGS.2024
+Microglial cells,Proliferating,"Top2a,Fanci,Hmmr,Brip1,Mki67,Arhgap11a",,,https://www.nature.com/articles/s41586-024-07871-6#MOESM9,GreenGS.2024
+Microglial cells,Stress,"Hsp90aa1,Fos,Gpr183,Srgn,Hspa1b,Hspa1b,Junb",,,https://www.nature.com/articles/s41586-024-07871-6#MOESM9,GreenGS.2024
+Microglial cells,Stress_response/anti-inflammatory,"Spp1,Tmem163,Ddit4",,,https://www.nature.com/articles/s41586-024-07871-6#MOESM9,GreenGS.2024
