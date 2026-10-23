@@ -58,6 +58,16 @@ g0_3 <- ggplot(df_delta_tra, aes(reorder(band, band_mid), delta_mean, color = Ti
   labs(y = expression(Delta~"corr. exp. (AD - WT)"), x = "Age (weeks)") + theme(axis.text.x = element_text(size = 12))
 
 
+
+load_df <- read.csv("data/figure_data/4_kanade/AT_LOTKA_s3_1_4_cluster_pca.csv")
+load_df %>% filter(data != "raw") %>% group_by(pc) %>% summarise(v = unique(var_explained))
+# # A tibble: 3 × 2
+# pc      v
+# <int>  <dbl>
+#   1     1 0.756 
+# 2     2 0.142 
+# 3     3 0.0472
+
 df_pc <- read.csv("data/figure_data/4_kanade/AT_LOTKA_s3_1_4_cluster_genes.csv")
 df_tree <- read.csv("data/figure_data/4_kanade/AT_LOTKA_s3_1_4_cluster_tree.csv")
 df_tree$height <- 1 + df_tree$height
@@ -86,16 +96,8 @@ g1 <- ggplot(df_pc, aes(corr_pc_1, corr_pc_2)) + geom_point(aes(color = cluster3
                   nudge_y = subset(df_pc, gene %in% ad_gene$Mouse)$pc_2 * 0.1) +
   scale_color_manual(values = clu_col3, name = "Cluster") + theme_void(base_size = 16) + 
   theme(legend.position = "top", legend.box.spacing = unit(0, "lines")) +
-  pca_axis(df_pc, "corr_pc_1", "corr_pc_2", lab = "   ")
+  pca_axis2(df_pc, "corr_pc_1", "corr_pc_2", lab = "   ", " (75.6%)", " (14.2%)")
 
-# g2 <- ggplot(df_pc, aes(raw_pc_1, raw_pc_2)) + geom_point(aes(color = cluster3), alpha = 0.8) +
-#   geom_text_repel(aes(label = gene), subset(df_pc, gene %in% ad_gene$Mouse), max.overlaps = Inf, min.segment.length = 0, color = "red",
-#                   nudge_x = subset(df_pc, gene %in% ad_gene$Mouse)$pc_1 * 0.5, nudge_y = subset(df_pc, gene %in% ad_gene$Mouse)$pc_2 * 0.1) +
-#   geom_text_repel(aes(label = gene), subset(df_pc, gene %in% c("Erbb4", "Mrc1", "Igf1")), max.overlaps = Inf, min.segment.length = 0,
-#                   nudge_x = subset(df_pc, gene %in% c("Erbb4", "Mrc1", "Igf1"))$pc_1 * 0.5, nudge_y = subset(df_pc, gene %in% ad_gene$Mouse)$pc_2 * 0.1) +
-#   scale_color_manual(values = clu_col3, name = "Cluster") + theme_void(base_size = 16) + 
-#   theme(legend.position = "top", legend.box.spacing = unit(0, "lines")) +
-#   pca_axis(df_pc, "raw_pc_1", "raw_pc_2", lab = "   ")
 
 
 n <- max(df_tree$n_leaves)  # 480
@@ -379,9 +381,9 @@ ad_group <- tribble(
   "PS2;APP;MAPT_P301L",            "Amyloid + Tau",
   "TauPS2APP",                     "Amyloid + Tau",
   
-  "APP;APOE3_KI",                  "Amyloid + risk\nmodifier",
-  "APP;APOE4_KI",                  "Amyloid + risk\nmodifier",
-  "J20;APOE4_KI",                  "Amyloid + risk\nmodifier",
+  "APP;APOE3_KI",                  "Amyloid + risk modifier",
+  "APP;APOE4_KI",                  "Amyloid + risk modifier",
+  "J20;APOE4_KI",                  "Amyloid + risk modifier",
   
   "MAPT_P301S;APOE3_KI",           "Tau + risk modifier",
   "MAPT_P301S;APOE4_KI",           "Tau + risk modifier",
@@ -398,14 +400,23 @@ df_gen <- df_gen |> left_join(ad_group, by = "Generalized_genotype_std")
 g_genbar <- df_gen %>% ggplot(aes(band, rate, fill = AD_group)) +
   geom_bar(stat = "identity") +
   scale_y_continuous(name = "Proportion", labels = scales::label_percent(accuracy = 1)) +
-  theme_minimal(base_size = 16) + labs(x = "Age (week)") +
+  theme_minimal(base_size = 16) + labs(x = "Age (week)", fill = "AD group") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1))
 
-
-df_spec <- df_spec %>% group_by(GSE, GSE_design, Tissue) %>% 
-  summarise(Age_min = min(age_weeks), Age_max = max(age_weeks))
+n_gsm <- df_spec %>% group_by(GSE_design) %>% summarise(n = length(GSM))
+n_gsm
+# # A tibble: 3 × 2
+# GSE_design     n
+# <chr>      <int>
+#   1 AD+WT        578
+# 2 AD_only      142
+# 3 WT_only      653
+df_spec <- df_spec %>% group_by(GSE, GSE_design, Tissue) %>% summarise(Age_min = min(age_weeks), Age_max = max(age_weeks))
+df_spec$GSE_design <- ifelse(df_spec$GSE_design == "AD+WT", "AD + WT (578)", 
+                             ifelse(df_spec$GSE_design == "AD_only", "AD only (142)", "WT only (GSM # = 653)"))
+df_spec$GSE_design <- factor(df_spec$GSE_design, c("WT only (GSM # = 653)", "AD + WT (578)", "AD only (142)"))
 g_desing <- ggplot(df_spec, aes(reorder(GSE, Age_max), color = GSE_design)) +
-  theme_classic(base_size = 16) +
+  theme_classic(base_size = 16) + 
   theme(axis.text.x = element_blank(), axis.ticks.x = element_blank()) +
   geom_segment(aes(y=Age_min,yend=Age_max,xend=GSE)) +
   geom_point(aes(y=Age_min), size = 0.5) + geom_point(aes(y=Age_max), size = 0.5) +
@@ -420,29 +431,69 @@ ggsave("figure/4_kanade/4_genotype_spec.png", p, width = 11, height = 6)
 ggsave("figure/4_kanade/4_genotype_spec.pdf", p, width = 11, height = 6)
 
 
-df_val <- read.csv("data/figure_data/4_kanade/s3_2_2_summary.csv")
 
-df_delta <- df_val %>%
-  filter(comparison %in%
-           c("delta_sn_vs_R0", "delta_sn_vs_sc"))
+df_pc <- read.csv("data/figure_data/4_kanade/AT_LOTKA_s3_1_4_cluster_genes.csv")
+roots_k3 <- get_roots(3)
+nodes_k3 <- setNames(lapply(roots_k3, function(x) sort(get_leaves(x))), paste0("cluster", 1:3))
+genes_k3 <- lapply(nodes_k3, function(x) df_pc$gene[x + 1])
+clu_col3 <- c("orange", "gray80", "skyblue")
+df_pc$cluster <- sapply(df_pc$gene, function(g) which(sapply(genes_k3, function(x) g %in% x)))
+df_pc$cluster3 <- c("1", "2", "3")[match(df_pc$cluster, 1:3)]
+df_pc$cluster_k3 <- ifelse(df_pc$cluster_k3 == 1, 1, ifelse(df_pc$cluster_k3 == 2, 3, 2))
+df_pc$cluster_k3_raw <- ifelse(df_pc$cluster_k3_raw == 1, 3, ifelse(df_pc$cluster_k3_raw == 2, 2, 1))
+df_cm <- df_pc %>% group_by(cluster_k3, cluster_k3_raw) %>% summarise(n = length(gene)) %>%
+  group_by(cluster_k3_raw) %>% mutate(ratio = n / sum(n))
 
-ggplot(df_delta,
-       aes(n_genes, gsm_rho_median,
-           group = factor(seed))) +
-  geom_hline(yintercept = 0,
-             linetype = "dashed", color = "gray60") +
-  geom_line(alpha = 0.3) +
-  geom_point(alpha = 0.4) +
-  stat_summary(
-    aes(group = 1),
-    fun = median, geom = "line",
-    color = "#0072B2", linewidth = 1.2
-  ) +
-  facet_grid(scsn ~ comparison) +
-  scale_x_continuous(
-    breaks = sort(unique(df_delta$n_genes)), trans = "log10"
-  ) +
-  theme_minimal(base_size = 15) +
-  labs(x = "Number of top HVGs",
-       y = "Difference in Spearman rho")
+table(df_pc$cluster_k3)
+# 1   2   3 
+# 203 178  99 
+table(df_pc$cluster_k3_raw)
+# 1   2   3 
+# 114 154 212 
+df_val <- read.csv("data/figure_data/4_kanade/AT_LOTKA_s3_2_2_summary.csv")
+df_val <- df_val %>% filter(comparison %in% c("raw_vs_R0", "raw_vs_R2"), seed == 0, scsn == "all")
+
+load_df <- read.csv("data/figure_data/4_kanade/AT_LOTKA_s3_1_4_cluster_pca.csv")
+load_df %>% filter(data == "raw") %>% group_by(pc) %>% summarise(v = unique(var_explained))
+# # A tibble: 3 × 2
+# pc     v
+# <int> <dbl>
+#   1     1 0.380
+# 2     2 0.253
+# 3     3 0.124
+
+g1 <- ggplot(df_val, aes(factor(n_genes, c(480, 2000)), gsm_rho_median, color = comparison, ymin = gsm_rho_q25, ymax = gsm_rho_q75)) +
+  geom_point(position = position_dodge(width = 0.7)) + 
+  geom_errorbar(width = 0.1, position = position_dodge(width = 0.7), linewidth = 0.75) +
+  theme_minimal(base_size = 16) + scale_color_discrete(labels = c("Recon.", "Corr.")) +
+  labs(x = "# of genes", y = expression("Median Spearman"~rho), color = "Raw vs") +
+  theme(legend.position = c(1,1), legend.justification = c(1,1)) + ggtitle("") + ylim(0.3,0.7)
+
+g2 <- ggplot(df_pc, aes(raw_pc_1, raw_pc_2, shape = as.character(cluster_k3_raw))) + 
+  geom_point(aes(color = as.character(cluster_k3)), alpha = 0.8, size = 2.5) +
+  scale_color_manual(values = clu_col3, name = "Kanade-derived\ncluster") + theme_void(base_size = 16) +
+  scale_shape_discrete(name = "Raw expression-\nderived cluster") +
+  theme(legend.position = "right", legend.box.spacing = unit(0, "lines")) +
+  pca_axis2(df_pc, "raw_pc_1", "raw_pc_2", lab = "  ", " (38.0%)", " (25.3%)") + ggtitle("")
+
+g3 <- ggplot(df_cm, aes(cluster_k3, factor(cluster_k3_raw, 3:1), fill = ratio, label = n)) + 
+  geom_tile() + geom_text(aes(color = ifelse(ratio < 0.6, "white", "black"))) + 
+  scale_fill_viridis_c(option = "E", limits = c(0,1), breaks = seq(0,1,0.5), labels = c(0,0.5,1)) + 
+  scale_color_identity() + theme_minimal(base_size = 16) + scale_x_continuous(position = "top") +
+  theme(axis.title.x = element_text(vjust = 0), axis.text.x = element_text(vjust = 0)) +
+  labs(fill = "Ratio", x = "Kanade cluster", y = "Raw-expr. cluster") +
+  coord_fixed() + theme(legend.position = "top", legend.box.spacing = unit(0, "lines")) + 
+  guides(fill = guide_colorbar(direction = "horizontal", barheight = unit(0.5, "lines"), 
+                               barwidth = unit(5, "lines")))
+
+
+p <- ((wrap_elements(full = g1) | (wrap_elements(full = g2)) | g3) + 
+        plot_layout(widths = c(0.7,1.2,0.6))) + 
+  plot_annotation(tag_levels = "a") &
+  theme(plot.tag = element_text(face = 'bold', size = 20))
+
+ggsave("figure/4_kanade/5_raw_pca.png", p, width = 11, height = 3.5)
+ggsave("figure/4_kanade/5_raw_pca.pdf", p, width = 11, height = 3.5)
+
+
 

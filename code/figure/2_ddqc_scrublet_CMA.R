@@ -100,9 +100,25 @@ g3 <- ggplot() +
                      labels = c("Sex info. in GEO" = "in GEO", "Sex info. in paper" = "in paper", "No evidence" = "No evidence")) +
   scale_x_discrete(labels = setNames(sus_n$label, sus_n$Sex)) +
   guides(color = guide_legend(override.aes = list(size = 2, alpha = 1)), size = "none") +
-  labs(x = "Sex (# of GSMs)", y = "\nChr.Y/Chr.X gene # ratio", color = "Annotation\nevidence") +
-  theme_minimal(base_size = 16)
+  labs(x = "Sex (# of GSMs)", y = "\nChr.Y/Chr.X gene # ratio", color = "  Annotation\n  evidence") +
+  theme_minimal(base_size = 16) +
+  theme(legend.title = element_text(size = 14),
+    legend.box.spacing = unit(0, "lines"),
+    legend.margin = margin(0, 0, 0, 0),
+    legend.position = "right"
+  )
 
+
+p_male <- read.csv("data/figure_data/2_ddqc_scrublet_CMA/AT_LOTKA_p_male_scsn.csv")
+
+g3.1 <- ggplot() +
+  geom_histogram(aes(log10(Y_X_ratio_feature_count + 1e-5)), plot_df |> filter(Sex == "Unknown")) +
+  geom_line(aes(log10_YX, p_male * 200, color = scsn), p_male, linewidth = 1) +
+  scale_x_continuous(breaks = -5:-2, labels = parse(text = paste0("10^", -5:-2))) +
+  scale_y_continuous(name = "\nUnknown sex #", sec.axis = sec_axis(~ . / 200, name = "P(male)")) +
+  coord_cartesian(xlim = c(-5, -1.3)) + theme_minimal(base_size = 16) +
+  xlab(expression(log[10]*"(Y/X + "*10^-5*")")) +
+  theme(legend.position = c(0, 1), legend.justification = c(0,1))
 
 
 df_scsn <- read.csv("data/figure_data/2_ddqc_scrublet_CMA/AT_LOTKA_s2_2_1_malat1_neat1_mt_summary.csv")
@@ -135,6 +151,7 @@ g1 <- g1 + labs(tag = "a") + tag_theme
 g4 <- g4 + labs(tag = "b") + tag_theme
 g2 <- g2 + labs(tag = "c") + tag_theme
 g3 <- g3 + labs(tag = "d") + tag_theme
+g3.1 <- g3.1 + labs(tag = "e") + tag_theme
 
 
 # CMA (CellMarkerAccordion) cell-type annotation
@@ -228,15 +245,15 @@ g_count <- ggplot(sample_order, aes(sample, n_cells_main, group = 1)) +
   theme_minimal(base_size = 16) + theme(axis.text.x = element_blank(), axis.title.x = element_blank(), panel.grid = element_blank()) +
   labs(y = "Cell #")
 
-g0 <- ((g_prop + labs(tag = "h") + tag_theme) | ((g_count / g_bar) + plot_layout(heights = c(1,1.75))))
+g0 <- ((g_prop + labs(tag = "i") + tag_theme) | ((g_count / g_bar) + plot_layout(heights = c(1,1.75))))
 
 
 p1 <- wrap_elements(full = (g1 | g4 | g5 | g6) + plot_layout(widths = c(2,1,1,1))) /
-  ((g2 | g3) + plot_layout(widths = c(2, 1))) + plot_layout(heights = c(1,0.6))
+  ((g2 | g3 | wrap_elements(full = g3.1)) + plot_layout(widths = c(1.3, 0.7, 1.75))) + plot_layout(heights = c(1,0.6))
 
-p2 <- (((wrap_elements(full = g2_circle + labs(tag = "e") + tag_theme) | 
-           (g1_bar + labs(tag = "f") + tag_theme)) + plot_layout(widths = c(1, 3))) /
-         ((wrap_elements(full = g_umi + labs(tag = "g") + tag_theme) | 
+p2 <- (((wrap_elements(full = g2_circle + labs(tag = "f") + tag_theme) | 
+           (g1_bar + labs(tag = "g") + tag_theme)) + plot_layout(widths = c(1, 3))) /
+         ((wrap_elements(full = g_umi + labs(tag = "h") + tag_theme) | 
              wrap_elements(full = g0)) + 
             plot_layout(widths = c(1, 2.5))))  +
   plot_layout(heights = c(1,1.3)) +

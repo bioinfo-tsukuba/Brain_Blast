@@ -2791,6 +2791,17 @@ pca_axis <- function(d, x, y, lab) {
        annotate("text", x = x0 - 0.04 * diff(rx), y = y0, label = paste0(lab, "PC2"), angle = 90, hjust = 0, vjust = 0, size = 3.5))
 }
 
+pca_axis2 <- function(d, x, y, lab, l1, l2) {
+  rx <- range(d[[x]]); ry <- range(d[[y]]); len <- 0.2
+  x0 <- rx[1] - 0.12 * diff(rx); y0 <- ry[1] - 0.02 * diff(ry)
+  list(annotate("segment", x = x0, y = y0, xend = x0 + len * diff(rx), yend = y0, linewidth = 0.3,
+                arrow = arrow(length = unit(0.2, "lines"), type = "closed")),
+       annotate("segment", x = x0, y = y0, xend = x0, yend = y0 + len * diff(ry), linewidth = 0.3,
+                arrow = arrow(length = unit(0.2, "lines"), type = "closed")),
+       annotate("text", x = x0, y = y0 - 0.04 * diff(ry), label = paste0(lab, "PC1", l1), hjust = 0, vjust = 1, size = 3.5),
+       annotate("text", x = x0 - 0.04 * diff(rx), y = y0, label = paste0(lab, "PC2", l2), angle = 90, hjust = 0, vjust = 0, size = 3.5))
+}
+
 
 # child ID → hclust形式
 # leaf: 負数、内部ノード: 結合行番号（正数）
