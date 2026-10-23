@@ -10,7 +10,8 @@ macrophage mg -> other) applies even before the s2_1_1 outputs are relabelled; t
 cell_type.tsv.gz class differs from the table is reported in the cache manifest.
 
 Stages (run in order; `all` runs cache, train, umap, lisi and plot for every --classes; an existing output is never
-overwritten without --overwrite):
+overwritten without --overwrite; `all` without --overwrite builds only the missing count caches and reuses the
+others, `all --overwrite` rebuilds the count cache of every --classes too):
 
   cache    one pass over every sample with status "ok" in 1_1_gsm_summary.tsv (as s2_3_1); per class: at most
            --per-sample cells of the class per sample (0 = all), random; seed per sample and class =
@@ -506,6 +507,10 @@ def main():
         return stage_summary(a)
     per_class = {"train": stage_train, "umap": stage_umap, "lisi": stage_lisi, "plot": stage_plot}
     missing = [c for c in a.classes if not counts_path(c).exists()]
+    if a.stage == "all" and (a.overwrite or missing):
+        print(f"=== cache {' '.join(a.classes if a.overwrite else missing)} ===", flush=True)
+        stage_cache(argparse.Namespace(**{**vars(a), "classes": a.classes if a.overwrite else missing}))
+        missing = []
     if missing:
         sys.exit(f"no count cache for {missing}: run the cache stage first")
     for cls in a.classes:

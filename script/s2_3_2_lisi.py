@@ -1,4 +1,4 @@
-"""Mixing of each metadata covariate within each cell class after the s2_3_1 integration, measured with LISI (local
+"""s2_3_2: Mixing of each metadata covariate within each cell class after the s2_3_1 integration, measured with LISI (local
 inverse Simpson index; Korsunsky et al. 2019, Harmony) on the scVI latent and on the unintegrated PCA baseline, and
 whether cells keep neighbours of their own CMA cell type (CL_ID) and class.
 

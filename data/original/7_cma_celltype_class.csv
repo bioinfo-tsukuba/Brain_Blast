@@ -19,7 +19,7 @@ pvalb GABAergic cortical interneuron,CL:4023018,inh,11,20,11,True,True,True
 sncg GABAergic cortical interneuron,CL:4023015,inh,14,36,25,True,True,True
 sst GABAergic cortical interneuron,CL:4023017,inh,,2,2,False,False,False
 sst chodl GABAergic cortical interneuron,CL:4023121,inh,8,40,33,True,True,True
-macrophage,CL:0000235,mg,,2,2,False,False,False
+macrophage,CL:0000235,other,,2,2,False,False,False
 microglial cell,CL:0000129,mg,27,61,46,True,True,True
 perivascular macrophage,CL:0000881,other,67,213,179,True,True,True
 oligodendrocyte,CL:0000128,odc,69,207,169,True,True,True
@@ -33,6 +33,6 @@ neuron,CL:0000540,other,2,11,9,False,True,True
 progenitor cell,CL:0011026,other,,2,2,False,False,False
 radial glial cell,CL:0000681,other,1,1,,False,False,False
 endothelial cell,CL:0000115,vascular,132,223,118,True,True,True
-kidney cortex artery cell,CL:1001045,vascular,,2,2,False,False,False
+kidney cortex artery cell,CL:1001045,other,,2,2,False,False,False
 pericyte,CL:0000669,vascular,1,1,,False,False,False
 vascular leptomeningeal cell (Mmus),CL:4023056,vascular,55,152,129,True,True,True

@@ -18,6 +18,7 @@ test/
 data/original/bfm_ddqc_doublet/
 data/processed/
 tools/
+tex/
 _STARtmp
 reports/
 data/figure/s2_3_1_umap.csv
@@ -29,3 +30,6 @@ data/figure/s2_3_2_lisi_per_cell.csv
 data/figure/s2_3_2_lisi_per_cell.csv
 data/figure/s2_3_4_umap_dominant.csv
 data/figure/s2_3_4_dominant_composition_by_sample.csv
+REPORT.md
+data/figure/s3_1_4_delta_estimates.csv
+data/figure/s2_3_4_umap_marker_expression.csv.gz

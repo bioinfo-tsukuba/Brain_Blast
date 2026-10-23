@@ -1,7 +1,7 @@
 {
   "script": "script/s2_3_3_scVI_only.py",
-  "script_sha256": "5ef467d21555620acc0694d8caaa718a63439a0a0d6d540b194225a5fed1a565",
-  "git_commit": "7737b955b401b1a3437fd65d8fc7ea16efb34fc6-dirty",
+  "script_sha256": "1704f0b1ced0f1b6ba97cbb819172855c9009178c3c8cc3ac2650f40de798e96",
+  "git_commit": "895e5eaedcc8910836c096ee880105823c843b98-dirty",
   "versions": {
     "python": "3.12.0",
     "scvi": "1.5.1",
@@ -24,59 +24,60 @@
   },
   "stages": {
     "figure_csv": {
-      "finished_at": "2026-10-19T07:48:43",
+      "finished_at": "2026-10-22T19:09:17",
       "argv": [
         "script/s2_3_3_scVI_only.py",
         "summary",
-        "--overwrite"
+        "--n-hvg",
+        "2000"
       ],
-      "run_name": "hvg1000_latent30_seed0",
+      "run_name": "hvg2000_latent30_seed0",
       "seed": 0,
       "umap_cells_per_class": 10000,
       "rule": "default_rng([seed, CLASSES.index(class)]).choice(n, umap_cells, replace=False), sorted",
       "classes": {
         "exc": {
-          "n_cells_run": 749700,
+          "n_cells_run": 759259,
           "n_cells_written": 10000
         },
         "inh": {
-          "n_cells_run": 751405,
+          "n_cells_run": 760855,
           "n_cells_written": 10000
         },
         "ast": {
-          "n_cells_run": 607794,
+          "n_cells_run": 612708,
           "n_cells_written": 10000
         },
         "mg": {
-          "n_cells_run": 495054,
+          "n_cells_run": 497329,
           "n_cells_written": 10000
         },
         "odc": {
-          "n_cells_run": 501732,
+          "n_cells_run": 505823,
           "n_cells_written": 10000
         },
         "opc": {
-          "n_cells_run": 339676,
+          "n_cells_run": 342049,
           "n_cells_written": 10000
         },
         "vascular": {
-          "n_cells_run": 354277,
+          "n_cells_run": 360164,
           "n_cells_written": 10000
         }
       },
       "n_cells": 70000,
       "outputs": {
-        "data/figure/s2_3_3_lisi_summary.csv": "cdf99fb6635a2c12c596fb17682034a8bd5056f075d57f7c0ef95ca348d61734",
-        "data/figure/s2_3_3_umap.csv": "f23e17c0530db28f07f7457b080801b7082452b51e42043ccd14110fa2737fa2"
+        "data/figure/s2_3_3_lisi_summary.csv": "e441ac593bcca7bfc8dde4b481909f2fca11bd794ae1bf5ef1f35cd4cb5ebb31",
+        "data/figure/s2_3_3_umap.csv": "89f446647f74bc1c10d94dea7a700848dc82b4a9421ff4ccd905810c41483725"
       },
-      "elapsed_sec": 8.112959623336792,
-      "self_peak_rss_gb": 1.2195,
-      "largest_child_peak_rss_gb": 0.668956
+      "elapsed_sec": 8.565000772476196,
+      "self_peak_rss_gb": 1.20728,
+      "largest_child_peak_rss_gb": 0.668396
     }
   },
   "imports": {
     "s2_3_1_scVI.py": "9a3523f70781b6a5a408db37f547dc9c15d10e4f14838cc52b98be9d138a23bf",
-    "s2_3_2_lisi.py": "308c64ae30857317fd0734482e7dc344678057c8478a589561edcb0aa403791e"
+    "s2_3_2_lisi.py": "1386a4ff4718510898e05739357a46058c07d9e24ce767aa40f263ee87da145a"
   },
-  "class_table_sha256": "a70a4fd7f11d534d2b68933e34dbba9b3b7e28c06fceed70a562d783b50c7be7"
+  "class_table_sha256": "d3c7e7c11cba36b23a798e9a90bdb8755587a593c4049d613142345cae3bf122"
 }

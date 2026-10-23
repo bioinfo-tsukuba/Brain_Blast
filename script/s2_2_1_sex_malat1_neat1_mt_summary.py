@@ -28,6 +28,13 @@ data/figure/s2_2_1_malat1_neat1_mt_summary.csv    - one row per sample
                                                      N_mt_genes, Mean_mt_percent, Median_mt_percent, scsn
   <gene>_n_features: features merged into the gene (0: absent -> NaN); <gene>_detected_frac: cells with count > 0;
   mt percent = 100 * mt count / cell total (= Seurat PercentageFeatureSet(pattern = "^mt-")), mean / median over cells
+data/figure/s2_2_1_p_male_scsn.csv               - P(male) curve vs log10 Y/X ratio, per scsn (line for plots)
+                                                     columns: scsn, log10_YX, p_male
+  log10_YX = log10(Y_X_ratio_sum_norm_count + 1e-5); per scsn a 2-class Gaussian with tied variance is fitted to the
+  samples labelled Male / Female (class means, pooled variance, prior = Male fraction); p_male = posterior of Male on
+  a grid of log10_YX (P_MALE_GRID). Same model as s3_1_1 stage_sex (fig/sex_gmm.png), but fitted on all s2_2_1
+  samples (s3_1_1 uses only Kanade-eligible samples). Samples with NaN ratio are dropped.
+  --p-male-only: recompute only this file from the existing sex / malat1 summaries (no sample reading)
 data/figure/s2_2_1_failed.csv                     - samples that could not be summarized, columns: GSM (= sample), error
 """
 
@@ -54,6 +61,8 @@ OUT = REPO / "data/figure"
 SCALE_FACTOR = 1e4
 CHROMS = ["X", "Y"]
 GENES = ["Malat1", "Neat1"]
+YX_PSEUDO = 1e-5
+P_MALE_GRID = np.round(np.arange(-5.1, -1.0 + 1e-9, 0.01), 2)
 
 
 def load_sex_genes():
@@ -163,6 +172,31 @@ def write_csv(df, path):
     os.replace(tmp, path)
 
 
+def p_male_curve(sex, scsn):
+    """Tied-variance 2-Gaussian posterior P(male) on P_MALE_GRID per scsn (fit on Male / Female labelled samples)."""
+    y = sex[sex["Chromosome"] == "Y"].copy()
+    y["scsn"] = y["GSM"].map(scsn)
+    y = y[y["Y_X_ratio_sum_norm_count"].notna()]
+    y["log10_YX"] = np.log10(y["Y_X_ratio_sum_norm_count"] + YX_PSEUDO)
+    rows = []
+    for sc, d in y.groupby("scsn"):
+        xm, xf = d.loc[d["Sex"] == "Male", "log10_YX"], d.loc[d["Sex"] == "Female", "log10_YX"]
+        mu_m, mu_f = xm.mean(), xf.mean()
+        var = (((xm - mu_m) ** 2).sum() + ((xf - mu_f) ** 2).sum()) / (len(xm) + len(xf) - 2)
+        w_m = len(xm) / (len(xm) + len(xf))
+        lm = np.log(w_m) - (P_MALE_GRID - mu_m) ** 2 / (2 * var)
+        lf = np.log(1 - w_m) - (P_MALE_GRID - mu_f) ** 2 / (2 * var)
+        rows.append(pd.DataFrame({"scsn": sc, "log10_YX": P_MALE_GRID, "p_male": 1 / (1 + np.exp(lf - lm))}))
+        x = d["log10_YX"].to_numpy()
+        pm = 1 / (1 + np.exp(np.log(1 - w_m) - (x - mu_f) ** 2 / (2 * var) - np.log(w_m) + (x - mu_m) ** 2 / (2 * var)))
+        k = d["Sex"].isin(["Male", "Female"]).to_numpy()
+        agree = ((pm[k] >= 0.5) == (d["Sex"].to_numpy()[k] == "Male")).mean()
+        print(f"P(male) {sc}: n_male={len(xm)} n_female={len(xf)} mean_male={mu_m:.3f} mean_female={mu_f:.3f} "
+              f"sd_tied={np.sqrt(var):.3f} weight_male={w_m:.3f} known-label agreement={agree:.1%} "
+              f"p=0.5 at log10_YX={(mu_m + mu_f) / 2 + var * np.log((1 - w_m) / w_m) / (mu_m - mu_f):.3f}", flush=True)
+    return pd.concat(rows, ignore_index=True)
+
+
 def apply_sample_sex(ok, summ):
     """Override Sex with the per-sample table for the samples it lists (checked against GSM and library tag)."""
     ss = pd.read_csv(SAMPLE_SEX, dtype=str)
@@ -217,7 +251,14 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--gsm", nargs="+", help="only these samples (output files get suffix _subset)")
+    ap.add_argument("--p-male-only", action="store_true",
+                    help="only recompute s2_2_1_p_male_scsn.csv from the existing summaries")
     args = ap.parse_args()
+    if args.p_male_only:
+        mnm = pd.read_csv(OUT / "s2_2_1_malat1_neat1_mt_summary.csv")
+        curve = p_male_curve(pd.read_csv(OUT / "s2_2_1_sex_summary.csv"), mnm.set_index("GSM")["scsn"])
+        write_csv(curve, OUT / "s2_2_1_p_male_scsn.csv")
+        raise SystemExit(0)
     for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
         os.environ.setdefault(v, "1")
 
@@ -252,5 +293,7 @@ if __name__ == "__main__":
         out = pd.DataFrame([mnm[s] for s in order])
         out["scsn"] = out["GSM"].map(targets["scsn"])
         write_csv(out, OUT / f"s2_2_1_malat1_neat1_mt_summary{suffix}.csv")
+        write_csv(p_male_curve(pd.concat([sex[s] for s in order]).assign(Sex=lambda d: d["GSM"].map(targets["Sex"])),
+                               targets["scsn"]), OUT / f"s2_2_1_p_male_scsn{suffix}.csv")
     write_csv(pd.DataFrame(sorted(failed), columns=["GSM", "error"]), OUT / f"s2_2_1_failed{suffix}.csv")
     print(f"{len(order)} samples summarized; {len(failed)} failed")

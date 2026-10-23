@@ -1,0 +1,150 @@
+{
+ "script": "script/s3_1_5_mesh_arc.py",
+ "script_sha256": "6ca56066c686d1e4826d3df4e805aa40d20f0470c74ed3c4a9e0973d2c8f2876",
+ "finished_at": "2026-10-20T09:17:51",
+ "argv": [
+  "script/s3_1_5_mesh_arc.py",
+  "tables"
+ ],
+ "query": {
+  "bg_query": "microglia*[tiab]",
+  "gene_query": "microglia*[tiab] AND \"{gene}\"[tiab]",
+  "pdat": [
+   "1800/01/01",
+   "2026/10/01"
+  ],
+  "mesh": "desc2026.gz",
+  "run": "2026-10-19 23:35"
+ },
+ "mesh_url": "https://nlmpubs.nlm.nih.gov/projects/mesh/MESH_FILES/xmlmesh/desc2026.gz",
+ "params": {
+  "min_papers": 3,
+  "min_genes": 10,
+  "tracks": {
+   "function": [
+    "G03",
+    "G04",
+    "G12"
+   ],
+   "context": [
+    "A08",
+    "A11"
+   ]
+  },
+  "exclude": [
+   "D017628"
+  ],
+  "n_cap": 20,
+  "k_seg": 9,
+  "min_sup": 3,
+  "min_mg": 1.5,
+  "per_seg": 3,
+  "n_perm": 10000,
+  "seed": 0
+ },
+ "info": {
+  "n_bg_papers_with_mesh": 62084,
+  "n_covered_genes": 245,
+  "n_genes": 807,
+  "n_terms": {
+   "context": 131,
+   "function": 79
+  },
+  "arc_start_deg": 70.85,
+  "arc_gap_deg": 24.58,
+  "n_papers_covered_genes": 10940,
+  "frac_papers_multi_gene": 0.1932
+ },
+ "inputs": {
+  "data/figure/s3_1_4_cluster_genes.csv": "40bccfc7b695f20262225cb59656995e26ba3efa2a5d6a102559524a87f1d9c8",
+  "data/figure/s3_1_4_cluster_tree.csv": "0104249dfd3e6c06ee699b32ec49cd6930581d43b2e26e776be98998a5cee30b",
+  "data/processed/s3_kanade/ref/mesh/desc2026.gz": "ccd4d0d33bebfd4c836a59e7dd0c635b1d4e20c4f5a6abc55e2eb0ba4c8716dd",
+  "data/processed/s3_kanade/ref/pubmed/mesh_desc.tsv": "6274e69651c78c6edd8d29a3eca52e489dfd5aaa37b1494847e5f235a7fa425a",
+  "data/processed/s3_kanade/ref/pubmed/bg_pmid.txt": "52b7a264fe8909665f89d1760067923c82ad46f8ad9775daa5e37ffddaf49ad1",
+  "data/processed/s3_kanade/ref/pubmed/pmid_mesh.tsv.gz": "9d6293bd26f6c7d8b80c7f795ba783e6a4fb73da7adc68ccff1e03a8ea817173",
+  "data/processed/s3_kanade/ref/pubmed/gene_pmid.tsv": "a297be5ca814167686d499fa341bb092d8ba05b98cc0c7e2c5f7a055a641e9a6",
+  "data/processed/s3_kanade/ref/pubmed/gene_count.tsv": "75e112f98400514ef7a22ce8c3d429f3b7bded427165803e5c4d1315cf2ebefc",
+  "data/processed/s3_kanade/ref/pubmed/query.json": "883493a1d6295a401be54c2b8d05e663d3808514be7a2b4db79ed552ea5deb41"
+ },
+ "outputs": {
+  "s3_1_5_arc_genes.csv": {
+   "rows": 807,
+   "description": "Ring panel: one row per gene of s3_1_4_cluster_genes (807), sorted along the arc. theta = atan2(pc_2, pc_1) in degrees, theta_rel = from the arc start, s = rank along the arc in (0, 1); k9 = K = 9 cut of the Ward tree (scipy fcluster label), seg / seg_name = arc-ordered K9 cluster (K3 + letter); n_papers = microglia papers with MeSH mentioning the gene; covered = n_papers >= 3 (drawn opaque, others faint).",
+   "columns": [
+    "gene",
+    "cluster",
+    "cluster_k3",
+    "pc_1",
+    "pc_2",
+    "theta",
+    "theta_rel",
+    "s",
+    "n_papers",
+    "covered",
+    "k9",
+    "seg",
+    "seg_name"
+   ]
+  },
+  "s3_1_5_seg_info.csv": {
+   "rows": 9,
+   "description": "One row per K9 cluster (seg = column order of the heatmap / arc order): genes, covered genes, arc range, median theta and median PC1 / PC2 (label anchor), K8 clusters it contains.",
+   "columns": [
+    "seg",
+    "seg_name",
+    "k9",
+    "k3",
+    "n_genes",
+    "n_covered",
+    "s_lo",
+    "s_hi",
+    "theta_mid",
+    "pc1_med",
+    "pc2_med",
+    "k8_clusters"
+   ]
+  },
+  "s3_1_5_segments.csv": {
+   "rows": 1890,
+   "description": "Heatmap: K9 cluster x MeSH term (function = G03/G04/G12, context = A08/A11). f_seg / f_rest = weighted (w = min(n_papers, 20)) mean fraction of a covered gene's microglia papers with the term, in / outside the cluster; p0 = fraction of all microglia papers; ratio_mg = f_seg / p0 (heatmap colour, log2); lift = f_seg / f_rest; support = covered genes with the term (heatmap number); eligible = support >= 3 and ratio_mg >= 1.5; genes = top 6 by fraction; p = one-sided permutation p of f_seg - f_rest (10000 permutations of the cluster labels over the covered genes, genes as independent units = each paper assumed to be about one gene), p_adj = BH within track over all cluster x term cells.",
+   "columns": [
+    "seg",
+    "seg_name",
+    "ui",
+    "name",
+    "track",
+    "p0",
+    "f_seg",
+    "f_rest",
+    "support",
+    "genes",
+    "ratio_mg",
+    "lift",
+    "eligible",
+    "p",
+    "p_adj"
+   ]
+  },
+  "s3_1_5_labels.csv": {
+   "rows": 52,
+   "description": "Labels: eligible terms, top 3 by lift per track x cluster. Ring labels and heatmap rows = track function (rows ordered by seg, then lift; first occurrence of a term).",
+   "columns": [
+    "seg",
+    "seg_name",
+    "ui",
+    "name",
+    "track",
+    "p0",
+    "f_seg",
+    "f_rest",
+    "support",
+    "genes",
+    "ratio_mg",
+    "lift",
+    "eligible",
+    "p",
+    "p_adj"
+   ]
+  }
+ }
+}

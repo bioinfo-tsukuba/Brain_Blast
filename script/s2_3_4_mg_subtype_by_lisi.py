@@ -44,6 +44,10 @@ Figure data (subtypes with >= --min-markers up genes in the cache only; rebuilt 
 --figure-data-only re-creates them without re-running the analysis):
   data/figure/s2_3_4_umap_dominant.csv      --umap-n WT + --umap-n AD cells (uniform random, seed), scVI UMAP,
                                             dominant = argmax z over these subtypes (no threshold; z_max kept)
+  data/figure/s2_3_4_umap_marker_expression.csv.gz  ALL microglia, one row/cell: metadata, scVI UMAP,
+                                            and expr_<gene> = log1p(CP10k) for every UP marker used for subtype
+                                            scoring (union across subtypes; DOWN genes are not used in scoring).
+                                            Library size is calculated over ALL genes in counts.h5ad, matching scores.
   data/figure/s2_3_4_sample_rho.csv         per-sample (GSM_k) Spearman rho, long format (fig 5, all these subtypes)
   data/figure/s2_3_4_sample_rho_summary.csv by Model / AD_group, GSE = test unit (as D_sample_rho_summary.csv)
   data/figure/s2_3_4_decile_lines.csv       A_decile_curves.csv rows of these subtypes (fig 2)
@@ -53,9 +57,12 @@ Figure data (subtypes with >= --min-markers up genes in the cache only; rebuilt 
                                             dominant label among the sample's cells in that decile (zeros kept)
 Environment: /data01/iharuto/miniconda3/envs/cell-io-venv
 Usage: python script/s2_3_4_mg_subtype_by_lisi.py [--run hvg1000_latent30_seed0]
+Export only the cell x UMAP x marker-expression CSV from an existing run:
+       python script/s2_3_4_mg_subtype_by_lisi.py --marker-expression-only
 """
 
 import argparse
+import gzip
 import json
 import sys
 import time
@@ -519,6 +526,66 @@ def plots(fig_dir, curves, comp, conc, sr, gc, subs, strata):
 
 
 # -------------------------------------------------------------------------------------------------- figure data
+def export_umap_marker_expression(cells, um, audit, dest, chunk_size=2048):
+    """Export all cells x (scVI UMAP, subtype-scoring UP markers) as gzipped CSV.
+
+    expr_<gene> matches the subtype score input: log1p(raw UMI / all-gene library size * 1e4).
+    Write in chunks so the entire cell-by-gene matrix does not need to fit in memory.
+    """
+    import anndata as ad
+    import scipy.sparse as sp
+
+    genes = sorted({g.strip() for v in audit["up_present"].dropna() for g in str(v).split(",") if g.strip()})
+    if not genes:
+        sys.exit("marker_audit.csv has no available UP marker genes")
+    if not cells.index.equals(um.index):
+        sys.exit("cell_scores.csv.gz and umap.csv cell order differ")
+
+    adata = ad.read_h5ad(MG / "counts.h5ad", backed="r")
+    try:
+        if not adata.obs_names.equals(cells.index):
+            sys.exit("counts.h5ad and cell_scores.csv.gz cell order differ")
+        pos = adata.var_names.get_indexer(genes)
+        if (pos < 0).any():
+            sys.exit(f"UP markers missing from counts.h5ad: {[genes[i] for i in np.where(pos < 0)[0]]}")
+
+        metadata_cols = ["sample", "GSE", "Model", "genotype", "AD_group", "scsn", "Mesoregion",
+                         "Age", "Age_std", "lisi", "decile", "dominant"]
+        # Write atomically to avoid leaving a truncated file if interrupted.
+        tmp = dest.with_name(dest.name + ".tmp")
+        try:
+            with gzip.open(tmp, "wt", encoding="utf-8", newline="") as f:
+                for start in range(0, len(cells), chunk_size):
+                    stop = min(start + chunk_size, len(cells))
+                    block = adata.X[start:stop]  # raw counts over ALL cached genes
+                    library = np.asarray(block.sum(axis=1)).ravel().astype(np.float64)
+                    marker_counts = block[:, pos]
+                    if sp.issparse(marker_counts):
+                        marker_counts = marker_counts.toarray()
+                    marker_counts = np.asarray(marker_counts, dtype=np.float64)
+                    with np.errstate(divide="ignore", invalid="ignore"):
+                        expr = np.log1p(marker_counts / library[:, None] * 1e4)
+                    c = cells.iloc[start:stop]
+                    u = um.iloc[start:stop]
+                    t = c[metadata_cols].copy()
+                    t.insert(0, "cell_id", c.index.to_numpy())
+                    t.insert(2, "GSM", u["GSM"].to_numpy())
+                    t["umap_scvi_1"] = pd.to_numeric(u["umap_scvi_1"]).to_numpy()
+                    t["umap_scvi_2"] = pd.to_numeric(u["umap_scvi_2"]).to_numpy()
+                    # Place UMAP coordinates before gene-expression columns.
+                    t = t[[*t.columns[:3], "umap_scvi_1", "umap_scvi_2", *t.columns[3:-2]]]
+                    values = pd.DataFrame(expr, index=c.index, columns=[f"expr_{g}" for g in genes])
+                    pd.concat([t, values], axis=1).to_csv(f, index=False, header=(start == 0),
+                                                          float_format="%.6g")
+            tmp.replace(dest)
+        except BaseException:
+            tmp.unlink(missing_ok=True)
+            raise
+    finally:
+        adata.file.close()
+    print(f"marker expression: {len(cells)} cells x {len(genes)} UP genes -> {dest}", flush=True)
+
+
 def figure_data(out, a):
     """Figure tables for subtypes with >= a.min_markers up genes present, from the outputs already in `out`."""
     audit = pd.read_csv(out / "marker_audit.csv")
@@ -526,6 +593,7 @@ def figure_data(out, a):
     files = {k: FIG_DIR / f"s2_3_4_{k}.csv" for k in ["umap_dominant", "sample_rho", "sample_rho_summary",
                                                        "decile_lines", "dominant_composition",
                                                        "dominant_composition_by_sample"]}
+    files["umap_marker_expression"] = FIG_DIR / "s2_3_4_umap_marker_expression.csv.gz"
     kept = [f.name for f in files.values() if f.exists() and not a.overwrite]
     if len(kept) == len(files):
         print(f"kept existing figure data {kept} (use --overwrite)")
@@ -590,6 +658,8 @@ def figure_data(out, a):
                      usecols=["cell_id", "GSM", "umap_scvi_1", "umap_scvi_2"])
     if not um.index.equals(cells.index):
         sys.exit("umap.csv and cell_scores.csv.gz cell order differ")
+    if "umap_marker_expression" in files:
+        export_umap_marker_expression(cells, um, audit, files["umap_marker_expression"])
     rng = np.random.default_rng([a.seed, 34])
     pick = np.concatenate([rng.choice(np.where(cells.Model == m)[0], min(a.umap_n, int((cells.Model == m).sum())),
                                       replace=False) for m in MODELS])
@@ -656,10 +726,27 @@ def main():
     p.add_argument("--umap-n", type=int, default=25000, help="cells per Model in s2_3_4_umap_dominant.csv")
     p.add_argument("--figure-data-only", action="store_true",
                    help="only (re)build data/figure/s2_3_4_* from an existing run output")
+    p.add_argument("--marker-expression-only", action="store_true",
+                   help="export only cell x scVI UMAP x UP-marker expression CSV from an existing run")
     p.add_argument("--overwrite", action="store_true")
     a = p.parse_args()
     out = OUT_ROOT / a.run
     fig_dir = out / "fig"
+    if a.marker_expression_only:
+        if not (out / "manifest.json").exists():
+            sys.exit(f"{out} has no finished run")
+        dest = FIG_DIR / "s2_3_4_umap_marker_expression.csv.gz"
+        if dest.exists() and not a.overwrite:
+            print(f"kept existing {dest} (use --overwrite)")
+            return
+        FIG_DIR.mkdir(parents=True, exist_ok=True)
+        cells = pd.read_csv(out / "cell_scores.csv.gz", index_col="cell_id", keep_default_na=False,
+                            na_values=[""], dtype={"Age": str})
+        um = pd.read_csv(MG / a.run / "umap.csv", index_col="cell_id", dtype=str, keep_default_na=False,
+                         usecols=["cell_id", "GSM", "umap_scvi_1", "umap_scvi_2"])
+        audit = pd.read_csv(out / "marker_audit.csv")
+        export_umap_marker_expression(cells, um, audit, dest)
+        return
     if a.figure_data_only:
         if not (out / "manifest.json").exists():
             sys.exit(f"{out} has no finished run")
