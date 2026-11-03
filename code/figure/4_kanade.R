@@ -189,6 +189,22 @@ D <- read.csv("~/Projects/Brain_Blast/data/figure_data/4_kanade/AT_LOTKA_s3_1_4_
 D$cluster <- ifelse(D$layer == "R0", c(3,2,1)[D$cluster], c(1,3,2)[D$cluster])
 sigcols <- paste0("sig_", TERMS)
 
+# 有意判定を GSE クラスタロバストな BH-FDR q (p_gse 由来, < 0.05) に置き換えた版 (upset 用)
+df_lmm <- read.csv("data/processed_data/4_kanade/AT_LOTKA_lmm_coef.csv")
+# 元の q は Bonferroni (m = 32250) なので、GSE ロバストな p_gse に対し 層 x 項 ごとに BH (FDR) をかけ直す
+df_lmm <- df_lmm %>% group_by(layer, term) %>% mutate(q_bh = p.adjust(p_gse, method = "BH")) %>% ungroup()
+Q_TERMS <- c(age = "age", AD = "AD", age.AD = "age:AD", Hipp = "Hipp", age.Hipp = "age:Hipp",
+             Hipp.AD = "Hipp:AD", age.Hipp.AD = "age:Hipp:AD", sn = "sn")
+D <- do.call(rbind, lapply(c("R0", "R2"), function(l) {
+  d <- filter(D, layer == l)
+  q <- filter(df_lmm, layer == ifelse(l == "R0", "raw", l))
+  for (t in TERMS) {
+    qt <- q$q_bh[q$term == Q_TERMS[[t]]][match(d$gene, q$gene[q$term == Q_TERMS[[t]]])]
+    d[[paste0("sig_", t)]] <- as.integer(!is.na(qt) & qt < 0.05)
+  }
+  d$n_sig_terms <- rowSums(d[sigcols]); d
+}))
+
 
 p1 <- wrap_elements(full = g0_3 + labs(tag = "c") + tag_theme)
 p2 <- wrap_elements(full = (g0_1 + labs(tag = "a") + tag_theme) / g0_2)
@@ -205,24 +221,24 @@ g4 <- wrap_elements(full = plot_layer(filter(D, layer == "R2"), "R2"))
 p5 <- g4 + labs(tag = "e") + tag_theme
 
 # AD-risk genes: age:AD interaction coefficient (LMM) forest plot
-df_lmm <- read.csv("data/processed_data/4_kanade/AT_LOTKA_lmm_coef.csv")
 # shape_raw = FALSE: 色 = その層の cluster, 形 = q<0.05 (塗り/白抜き)           (図1)
 # shape_raw = TRUE : 色 = Kanade 由来 cluster (R2), 形 = raw 由来 cluster (R0) (b と同じ ●▲■),
 #                    q<0.05 は塗りつぶし/白抜き                              (図5)
-plot_ad_int <- function(layer, ytext = 14, legend_inside = FALSE, shape_raw = FALSE, legend_x = .9) {
+plot_ad_int <- function(layer, ytext = 14, legend_inside = FALSE, shape_raw = FALSE, legend_x = .9, legend_low = FALSE) {
   coef_layer <- if (layer == "R0") "raw" else layer
   cl_of <- function(l, nm) distinct(filter(D, layer == l), gene, cluster) %>% rename(!!nm := cluster)
   df <- df_lmm %>%
     filter(layer == coef_layer, term == "age:AD", gene %in% ad_gene$Mouse) %>%
     left_join(cl_of(if (shape_raw) "R2" else layer, "cluster"), by = "gene") %>%
     { if (shape_raw) left_join(., cl_of("R0", "cluster_raw"), by = "gene") else . } %>%
-    mutate(cluster = factor(cluster, levels = 1:3), sig = q < 0.05,
-           lo = coef - 1.96 * se, hi = coef + 1.96 * se) %>%
+    mutate(cluster = factor(cluster, levels = 1:3), sig = q_bh < 0.05,   # GSE ロバスト SE / BH(FDR) q
+           lo = coef - 1.96 * se_gse, hi = coef + 1.96 * se_gse) %>%
     arrange(cluster, coef) %>% mutate(gene = factor(gene, gene))
   th <- list(theme_classic(base_size = 16), theme(axis.title.x = element_text(size = 14)),
              theme(legend.title = element_text(size = 13), legend.text = element_text(size = 12),
                    legend.background = element_blank(), axis.text.y = element_text(size = ytext)),
-             if (legend_inside) theme(legend.position = c(legend_x, 1), legend.justification = c(1, 1), legend.title = element_blank())
+             if (legend_inside && legend_low) theme(legend.position = c(.02, .02), legend.justification = c(0, 0), legend.title = element_blank())
+             else if (legend_inside) theme(legend.position = c(legend_x, 1), legend.justification = c(1, 1), legend.title = element_blank())
              else theme(legend.position = c(.98, .98), legend.justification = c(1, 1)))
   g <- ggplot(df, aes(coef, gene, color = cluster)) +
     geom_vline(xintercept = 0, linetype = 2, color = "gray50") +
@@ -231,8 +247,8 @@ plot_ad_int <- function(layer, ytext = 14, legend_inside = FALSE, shape_raw = FA
     scale_y_discrete(limits = rev) + labs(x = "Age:AD coef. (±95% CI)", y = NULL) + th
   if (!shape_raw) {
     return(g + geom_point(aes(shape = sig, size = sig)) +
-      scale_shape_manual(values = c(`FALSE` = 1, `TRUE` = 16), labels = c("q \u2265 0.05", "q < 0.05"), name = NULL) +
-      scale_size_manual(values = c(`FALSE` = 2, `TRUE` = 3), labels = c("q \u2265 0.05", "q < 0.05"), name = NULL))
+      scale_shape_manual(values = c(`FALSE` = 1, `TRUE` = 16), limits = c(FALSE, TRUE), labels = c("q \u2265 0.05", "q < 0.05"), name = NULL) +
+      scale_size_manual(values = c(`FALSE` = 2, `TRUE` = 3), limits = c(FALSE, TRUE), labels = c("q \u2265 0.05", "q < 0.05"), name = NULL))
   }
   df$cluster_raw <- factor(df$cluster_raw, levels = 1:3)
   df$fillkey <- ifelse(df$sig, as.character(df$cluster), "ns")   # 有意: Kanade色で塗る / 非有意: 白抜き
@@ -242,7 +258,7 @@ plot_ad_int <- function(layer, ytext = 14, legend_inside = FALSE, shape_raw = FA
     scale_fill_manual(values = c(CL, ns = "white"), limits = c("ns", "1", "2", "3"), breaks = c("ns", "1"), labels = c("q \u2265 0.05", "q < 0.05"), name = NULL,
                       guide = guide_legend(override.aes = list(shape = 21, colour = "black", fill = c("white", "black"))))
 }
-g5 <- plot_ad_int("R2", legend_inside = TRUE, legend_x = .99)
+g5 <- plot_ad_int("R2", legend_inside = TRUE, legend_low = TRUE)
 p6 <- wrap_elements(full = g5 + labs(tag = "f") + tag_theme)
 
 FIG_H <- 11; H_TOP <- 3; H_BOT <- 1.25
