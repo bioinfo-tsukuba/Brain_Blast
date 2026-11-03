@@ -1,29 +1,29 @@
-"""s3_1_4: origin of data/processed/s3_kanade/analysis/lmm/lmm_coef.csv (read by s3_1_4_figure_csv.py upset).
+"""s3_1_4: gene x age/AD LMM on the 480 selected genes (origin of analysis/lmm/lmm_coef.csv read by s3_1_4_figure_csv.py upset).
 
-The LMM  expr ~ log10(age) * Tissue * Model + (1 | GSM)  (REML, per gene x layer raw / R2) is fitted by
-test/gene_age_lmm/s2_fit.py from the sufficient statistics of test/gene_age_lmm/s1_suffstats.py; it writes
-test/gene_age_lmm/lmm_coef.csv. This script runs s2_fit.py and copies the result to data/processed. Without --run
-it only copies the existing file. Usage (tools/kanade-env):
-  python script/s3_1_4_run_lmm.py [--run] [--overwrite]
+Model  expr ~ log10(age) * Tissue * Model + sn + (1 | GSM)  (REML, per gene x layer raw / R2), GSE-robust (CR1) SE as sensitivity.
+Everything lives under script/ and data/processed/s3_kanade/analysis/lmm/ (no dependence on test/). Stages, run in this order:
+  suffstats           s3_1_4_lmm_suffstats.py          cell-level per sample x gene n / mean / SSW (reads the 3 seed result.h5ad, ~5 GB; slow)
+  fit                 s3_1_4_lmm_fit.py                -> lmm_coef.csv
+  clusters            s3_1_4_lmm_clusters.py           cluster x effect-pattern tables (needs data/figure/s3_1_4_cluster_genes.csv)
+  fig_gse_robust      s3_1_4_lmm_fig_gse_robust.py     -> gse_robust.png
+  fig_upset           s3_1_4_lmm_fig_upset.py          -> upset_{raw,R2}.png  (R version: s3_1_4_lmm_fig_upset.R, needs s3_1_4_figure_csv.py upset)
+  go                  s3_1_4_lmm_go.py                 -> go_sig_genes.csv
+  check_statsmodels   s3_1_4_lmm_check_statsmodels.py  fit vs statsmodels MixedLM (2 genes)
+  validate_correction s3_1_4_lmm_validate_correction.py -> gene_validation.csv, logo_R2sig.csv (stdout = report; slow)
+Usage (tools/kanade-env):  python script/s3_1_4_run_lmm.py [stage ...]    default stages: fit clusters fig_gse_robust fig_upset go
 """
-import argparse
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[1]
-SRC = REPO / "test/gene_age_lmm/lmm_coef.csv"
-DST = REPO / "data/processed/s3_kanade/analysis/lmm/lmm_coef.csv"
+HERE = Path(__file__).resolve().parent
+STAGES = ["suffstats", "fit", "clusters", "fig_gse_robust", "fig_upset", "go", "check_statsmodels", "validate_correction"]
+DEFAULT = ["fit", "clusters", "fig_gse_robust", "fig_upset", "go"]
 
-p = argparse.ArgumentParser()
-p.add_argument("--run", action="store_true", help="re-run test/gene_age_lmm/s2_fit.py first")
-p.add_argument("--overwrite", action="store_true")
-a = p.parse_args()
-if a.run:
-    subprocess.run([sys.executable, str(REPO / "test/gene_age_lmm/s2_fit.py")], check=True)
-if DST.exists() and not a.overwrite:
-    sys.exit(f"{DST} exists; use --overwrite")
-DST.parent.mkdir(parents=True, exist_ok=True)
-shutil.copy2(SRC, DST)
-print(f"{SRC} -> {DST}")
+todo = sys.argv[1:] or DEFAULT
+bad = [s for s in todo if s not in STAGES]
+if bad:
+    sys.exit(f"unknown stage {bad}; choose from {STAGES}")
+for s in todo:
+    print(f"=== {s} ===", flush=True)
+    subprocess.run([sys.executable, str(HERE / f"s3_1_4_lmm_{s}.py")], check=True, cwd=HERE.parent)

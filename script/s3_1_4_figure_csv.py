@@ -575,7 +575,7 @@ LMM_COEF = REPO / "data/processed/s3_kanade/analysis/lmm/lmm_coef.csv"  # made b
 
 
 def stage_upset(a):
-    """Data for test/gene_age_lmm/s6_upset.py (upset_raw.png / upset_R2.png): per gene x layer, significance
+    """Data for script/s3_1_4_lmm_fig_upset.py (upset_raw.png / upset_R2.png): per gene x layer, significance
     (q < 0.05, Bonferroni, GSM random effect only) of each LMM term + the cluster used for the bar fill."""
     outputs = {}
     C = pd.read_csv(FIGDIR / f"{PREFIX}cluster_genes.csv")[["gene", "cluster_k3", "cluster_k3_raw"]].set_index("gene")
@@ -589,7 +589,7 @@ def stage_upset(a):
         sig.insert(1, "cluster", C.loc[sig.index, cf].to_numpy())
         sig["n_sig_terms"] = sig.filter(like="sig_").sum(axis=1)
         parts.append(sig.reset_index())
-    write(pd.concat(parts), "upset_R0_R2", "UpSet input (test/gene_age_lmm/s6_upset.py): one row per gene x layer "
+    write(pd.concat(parts), "upset_R0_R2", "UpSet input (script/s3_1_4_lmm_fig_upset.py): one row per gene x layer "
           "(R0 = raw_pb layer 'raw' in lmm_coef, coloured by cluster_k3_raw; R2 coloured by cluster_k3); sig_<term> = 1 "
           "if LMM q < 0.05 (GSM random effect only). Intersection = the sig_* pattern.", outputs, a.overwrite)
 
