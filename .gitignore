@@ -1,5 +1,6 @@
 # to avoid export data which are typically huge
 data/original_data/**
+.claude
 
 # except for summarized metadata file
 !data/original_data/1_dataset_curation/

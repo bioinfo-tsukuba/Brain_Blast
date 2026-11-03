@@ -13,7 +13,7 @@ source("code/function/figure_function.R")
 sub.project <- "4_kanade"
 
 
-ad_gene <- read.csv("data/original_data/4_kanade/0_human_GWAS_AD_associated_genes.csv")
+ad_gene <- read.csv("data/original_data/4_kanade/0_ad_risk_human.csv")
 
 plot_genes <- c("Bin1", "Apoe", "C4b", "Mrc1", "Igf1", "Grm3")
 df_tra_ori <- read.csv("data/figure_data/4_kanade/AT_LOTKA_s3_1_4_trajectory_samples.csv")
@@ -176,8 +176,19 @@ target_name <- c("P.R. of immune system process",
 g3 <- ggplot(subset(df_go, term %in% target_gos), aes(as.character(Cluster), factor(term, target_gos))) + 
   geom_point(aes(size = 0.4), shape = 21, fill = "white") + geom_point(aes(size = k/n_set)) + theme_minimal(base_size = 16) +
   scale_y_discrete(labels = target_name) + labs(x = "Cluster", size = "Gene ratio") +
-  ggtitle("Enriched GO") + theme(axis.title.y = element_blank(), plot.title = element_text(size = 16, hjust = -5.5),
+  ggtitle("Enriched GO") + theme(axis.title.y = element_blank(), plot.title = element_text(size = 16, hjust = -15),
                                    legend.box.spacing = unit(0, "lines"))
+
+
+TERMS <- c("age", "AD", "age.AD", "Hipp", "age.Hipp", "Hipp.AD", "age.Hipp.AD", "sn")
+NCOL  <- 18
+CL    <- c("1" = "orange", "2" = "gray80", "3" = "skyblue")
+
+D <- read.csv("~/Projects/Brain_Blast/data/figure_data/4_kanade/AT_LOTKA_s3_1_4_upset_R0_R2.csv")
+# R2: Kanade 由来 cluster_k3 -> c(1,3,2) / R0: raw 由来 cluster_k3_raw -> c(3,2,1)  (b, c の振り直しと同じ)
+D$cluster <- ifelse(D$layer == "R0", c(3,2,1)[D$cluster], c(1,3,2)[D$cluster])
+sigcols <- paste0("sig_", TERMS)
+
 
 p1 <- wrap_elements(full = g0_3 + labs(tag = "c") + tag_theme)
 p2 <- wrap_elements(full = (g0_1 + labs(tag = "a") + tag_theme) / g0_2)
@@ -185,13 +196,64 @@ p3 <- (wrap_elements(full = (g1 + labs(tag = "b") + tag_theme)) | wrap_elements(
 p4 <- g3 + labs(tag = "d") + tag_theme
 p <- ((p2 / p3) + plot_layout(heights = c(1.75,1)) | (p1 / g3)) + plot_layout(widths = c(2,1))
 
+F_D_H <- 0.85; F_SPARE_H <- 0.3  # d の高さ / f が上に伸びる空き
 base <- (((p2 / plot_spacer()) + plot_layout(heights = c(1.9, 1))) |
-           ((p1 / ((plot_spacer() | p4) + plot_layout(widths = c(1.42,5)))) + plot_layout(heights = c(1, 1)))) + 
+           ((p1 / ((plot_spacer() | p4) + plot_layout(widths = c(1.42,5))) / plot_spacer()) + plot_layout(heights = c(1, F_D_H, F_SPARE_H)))) + 
   plot_layout(widths = c(1, 1.05))
 
-p <- wrap_elements(full = base) +
-  inset_element(p3, left = 0.025, bottom = 0.025, right = 0.48, top = 1 / 2.4, align_to = "full", on_top = TRUE)
-ggsave("figure/4_kanade/1_age_gene_summary.png", p, width = 11, height = 7.5)
+g4 <- wrap_elements(full = plot_layer(filter(D, layer == "R2"), "R2"))
+p5 <- g4 + labs(tag = "e") + tag_theme
+
+# AD-risk genes: age:AD interaction coefficient (LMM) forest plot
+df_lmm <- read.csv("data/processed_data/4_kanade/AT_LOTKA_lmm_coef.csv")
+# shape_raw = FALSE: 色 = その層の cluster, 形 = q<0.05 (塗り/白抜き)           (図1)
+# shape_raw = TRUE : 色 = Kanade 由来 cluster (R2), 形 = raw 由来 cluster (R0) (b と同じ ●▲■),
+#                    q<0.05 は塗りつぶし/白抜き                              (図5)
+plot_ad_int <- function(layer, ytext = 14, legend_inside = FALSE, shape_raw = FALSE, legend_x = .9) {
+  coef_layer <- if (layer == "R0") "raw" else layer
+  cl_of <- function(l, nm) distinct(filter(D, layer == l), gene, cluster) %>% rename(!!nm := cluster)
+  df <- df_lmm %>%
+    filter(layer == coef_layer, term == "age:AD", gene %in% ad_gene$Mouse) %>%
+    left_join(cl_of(if (shape_raw) "R2" else layer, "cluster"), by = "gene") %>%
+    { if (shape_raw) left_join(., cl_of("R0", "cluster_raw"), by = "gene") else . } %>%
+    mutate(cluster = factor(cluster, levels = 1:3), sig = q < 0.05,
+           lo = coef - 1.96 * se, hi = coef + 1.96 * se) %>%
+    arrange(cluster, coef) %>% mutate(gene = factor(gene, gene))
+  th <- list(theme_classic(base_size = 16), theme(axis.title.x = element_text(size = 14)),
+             theme(legend.title = element_text(size = 13), legend.text = element_text(size = 12),
+                   legend.background = element_blank(), axis.text.y = element_text(size = ytext)),
+             if (legend_inside) theme(legend.position = c(legend_x, 1), legend.justification = c(1, 1), legend.title = element_blank())
+             else theme(legend.position = c(.98, .98), legend.justification = c(1, 1)))
+  g <- ggplot(df, aes(coef, gene, color = cluster)) +
+    geom_vline(xintercept = 0, linetype = 2, color = "gray50") +
+    geom_errorbarh(aes(xmin = lo, xmax = hi), height = 0, linewidth = 0.6) +
+    scale_color_manual(values = CL, guide = "none") +
+    scale_y_discrete(limits = rev) + labs(x = "Age:AD coef. (±95% CI)", y = NULL) + th
+  if (!shape_raw) {
+    return(g + geom_point(aes(shape = sig, size = sig)) +
+      scale_shape_manual(values = c(`FALSE` = 1, `TRUE` = 16), labels = c("q \u2265 0.05", "q < 0.05"), name = NULL) +
+      scale_size_manual(values = c(`FALSE` = 2, `TRUE` = 3), labels = c("q \u2265 0.05", "q < 0.05"), name = NULL))
+  }
+  df$cluster_raw <- factor(df$cluster_raw, levels = 1:3)
+  df$fillkey <- ifelse(df$sig, as.character(df$cluster), "ns")   # 有意: Kanade色で塗る / 非有意: 白抜き
+  g$data <- df
+  g + geom_point(aes(shape = cluster_raw, fill = fillkey), size = 3, stroke = 0.9) +
+    scale_shape_manual(values = c(`1` = 21, `2` = 24, `3` = 22), guide = "none") +   # b の ●▲■ に対応する塗り可能な形
+    scale_fill_manual(values = c(CL, ns = "white"), limits = c("ns", "1", "2", "3"), breaks = c("ns", "1"), labels = c("q \u2265 0.05", "q < 0.05"), name = NULL,
+                      guide = guide_legend(override.aes = list(shape = 21, colour = "black", fill = c("white", "black"))))
+}
+g5 <- plot_ad_int("R2", legend_inside = TRUE, legend_x = .99)
+p6 <- wrap_elements(full = g5 + labs(tag = "f") + tag_theme)
+
+FIG_H <- 11; H_TOP <- 3; H_BOT <- 1.25
+spare_in <- FIG_H * H_TOP / (H_TOP + H_BOT) * F_SPARE_H / (1 + F_D_H + F_SPARE_H)  # 空き(inch)
+f_top <- (FIG_H * H_BOT / (H_TOP + H_BOT) + spare_in) / FIG_H
+p <- (wrap_elements(full = base) +
+  inset_element(p3, left = 0.025, bottom = 0.025, right = 0.48, top = 1 / 2.4, align_to = "full", on_top = TRUE)) /
+  ((p5 | plot_spacer()) + plot_layout(widths = c(2.2, 1))) + plot_layout(heights = c(H_TOP, H_BOT))
+p <- wrap_elements(full = p) +
+  inset_element(p6, left = 0.665, bottom = 0, right = 1, top = f_top, align_to = "full", on_top = TRUE)
+ggsave("figure/4_kanade/1_age_gene_summary.png", p, width = 11, height = FIG_H)
 
 
 df_raw <- df_tra_ori[,c("Model", "age_weeks", "band", "scsn", paste0("raw_", plot_genes))]
@@ -473,27 +535,36 @@ g2 <- ggplot(df_pc, aes(raw_pc_1, raw_pc_2, shape = as.character(cluster_k3_raw)
   geom_point(aes(color = as.character(cluster_k3)), alpha = 0.8, size = 2.5) +
   scale_color_manual(values = clu_col3, name = "Kanade-derived\ncluster") + theme_void(base_size = 16) +
   scale_shape_discrete(name = "Raw expression-\nderived cluster") +
-  theme(legend.position = "right", legend.box.spacing = unit(0, "lines")) +
+  theme(legend.position = "right", legend.box.spacing = unit(0, "lines"),
+        legend.title = element_text(size = 13), legend.text = element_text(size = 12),
+        legend.key.size = unit(0.9, "lines"), legend.spacing.y = unit(0.2, "lines")) +
   pca_axis2(df_pc, "raw_pc_1", "raw_pc_2", lab = "  ", " (38.0%)", " (25.3%)") + ggtitle("")
 
+G3_LEG_B <- -10  # Ratio 凡例の下の余白(pt)。負にすると凡例とヒートマップが近づく
 g3 <- ggplot(df_cm, aes(cluster_k3, factor(cluster_k3_raw, 3:1), fill = ratio, label = n)) + 
   geom_tile() + geom_text(aes(color = ifelse(ratio < 0.6, "white", "black"))) + 
   scale_fill_viridis_c(option = "E", limits = c(0,1), breaks = seq(0,1,0.5), labels = c(0,0.5,1)) + 
-  scale_color_identity() + theme_minimal(base_size = 16) + scale_x_continuous(position = "top") +
+  scale_color_identity() + theme_minimal(base_size = 13) + scale_x_continuous(position = "top") +
   theme(axis.title.x = element_text(vjust = 0), axis.text.x = element_text(vjust = 0)) +
   labs(fill = "Ratio", x = "Kanade cluster", y = "Raw-expr. cluster") +
-  coord_fixed() + theme(legend.position = "top", legend.box.spacing = unit(0, "lines")) + 
+  coord_fixed() + theme(legend.position = "top", legend.box.spacing = unit(0, "lines"), legend.margin = margin(t = 0, b = G3_LEG_B)) + 
   guides(fill = guide_colorbar(direction = "horizontal", barheight = unit(0.5, "lines"), 
                                barwidth = unit(5, "lines")))
+g4 <- wrap_elements(full = plot_layer(filter(D, layer == "R0"), "R0", log_y = TRUE, legend_title = "Raw-derived cluster"))
 
-
-p <- ((wrap_elements(full = g1) | (wrap_elements(full = g2)) | g3) + 
-        plot_layout(widths = c(0.7,1.2,0.6))) + 
+H5_TOP <- 2.9; H5_BOT <- 4.25; H5_GAP <- 0.3  # inch。GAP は c(ヒートマップ)と e の間の空き
+FIG5_H <- H5_TOP + H5_BOT
+p <- (((wrap_elements(full = g1) | (wrap_elements(full = g2)) | g3) + 
+        plot_layout(widths = c(0.8,1.12,0.5))) / ((g4 | plot_spacer()) + plot_layout(widths = c(2.2, 1)))) +
+  plot_layout(heights = c(H5_TOP, H5_BOT)) +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = 'bold', size = 20))
+p <- wrap_elements(full = p) +
+  inset_element(plot_ad_int("R0", ytext = 11, legend_inside = TRUE, shape_raw = TRUE) + labs(tag = "e") + tag_theme, left = 0.665, bottom = 0, right = 1,
+                top = (H5_BOT - H5_GAP) / FIG5_H, align_to = "full", on_top = TRUE)
 
-ggsave("figure/4_kanade/5_raw_pca.png", p, width = 11, height = 3.5)
-ggsave("figure/4_kanade/5_raw_pca.pdf", p, width = 11, height = 3.5)
+ggsave("figure/4_kanade/5_raw_pca.png", p, width = 11, height = FIG5_H)
+ggsave("figure/4_kanade/5_raw_pca.pdf", p, width = 11, height = FIG5_H)
 
 
 

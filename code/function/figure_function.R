@@ -2816,3 +2816,53 @@ get_order <- function(id) {
   c(get_order(df_tree$child_1[i]),
     get_order(df_tree$child_2[i]))
 }
+
+
+
+plot_layer <- function(d, layer, log_y = FALSE, legend_title = "Cluster") {
+  cl_name <- if (layer == "R0") "cluster_k3_raw" else "cluster_k3"
+  d <- d %>% mutate(key = do.call(paste, c(across(all_of(sigcols)), sep = "")),
+                    cluster = factor(cluster, levels = 1:3))
+  n_none <- sum(d$n_sig_terms == 0)
+  cnt <- d %>% count(key, cluster, .drop = FALSE) %>% complete(key, cluster, fill = list(n = 0))
+  none_key <- strrep("0", length(TERMS))
+  top <- cnt %>% filter(key != none_key) %>% group_by(key) %>% summarise(tot = sum(n), .groups = "drop") %>%
+    filter(tot > 0) %>% arrange(desc(tot)) %>% slice_head(n = NCOL)
+  keys <- c(top$key, none_key)
+  cnt <- cnt %>% filter(key %in% keys) %>% mutate(x = match(key, keys))
+  tot <- cnt %>% group_by(x) %>% summarise(tot = sum(n), .groups = "drop")
+  nx <- length(keys)
+  # 対数軸用: 線形のまま積み上げ(cluster 1 が最上段)てから高さを求める。下端は軸下限 0.5 に丸める
+  cnt_log <- cnt %>% filter(n > 0) %>% arrange(x, desc(cluster)) %>% group_by(x) %>%
+    mutate(ymax = cumsum(n), ymin = pmax(ymax - n, .5)) %>% ungroup()
+  
+  pb <- ggplot(cnt, aes(x, n, fill = cluster)) +
+    (if (log_y) geom_rect(data = cnt_log, aes(xmin = x - .31, xmax = x + .31, ymin = ymin, ymax = ymax, fill = cluster),
+                          inherit.aes = FALSE, colour = "white", linewidth = .3)
+     else geom_col(width = .62, colour = "white", linewidth = .3)) +
+    geom_text(data = tot, aes(x, tot, label = tot), inherit.aes = FALSE, vjust = -.4) +
+    scale_fill_manual(values = CL, name = legend_title, drop = FALSE) +
+    scale_x_continuous(limits = c(.5, nx + .5), expand = c(0, 0)) +
+    (if (log_y) scale_y_log10(limits = c(.5, max(tot$tot) * 6), breaks = c(1, 10, 100), expand = c(0, 0))
+     else scale_y_continuous(expand = expansion(mult = c(0, .2)))) +
+    labs(y = "Gene #", x = NULL) +
+    theme_classic(base_size = 16) + guides(fill = guide_legend(nrow = 1)) +
+    theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), 
+          legend.position = if (log_y) c(.72, .85) else c(.5, .8))
+  
+  sizes <- colSums(d[sigcols])
+  grid <- expand.grid(x = seq_len(nx), t = seq_along(TERMS)) %>%
+    mutate(on = mapply(function(x, t) substr(keys[x], t, t) == "1", x, t))
+  segs <- grid %>% filter(on) %>% group_by(x) %>% filter(n() > 1) %>% summarise(lo = min(t), hi = max(t), .groups = "drop")
+  pm <- ggplot(grid, aes(x, t)) +
+    geom_point(aes(colour = on), size = 3.2) +
+    geom_segment(data = segs, aes(x = x, xend = x, y = lo, yend = hi), inherit.aes = FALSE, linewidth = .8, colour = "#222222") +
+    annotate("label", x = nx, y = (length(TERMS) + 1) / 2, label = "none", label.size = 0, size = 3.3) +
+    scale_colour_manual(values = c(`TRUE` = "#222222", `FALSE` = "#dddddd"), guide = "none") +
+    scale_x_continuous(limits = c(.5, nx + .5), expand = c(0, 0)) +
+    scale_y_reverse(breaks = seq_along(TERMS), labels = sprintf("%s (%d)", sub("^age", "Age", gsub("\\.", ":", TERMS)), sizes[sigcols])) +
+    labs(x = NULL, y = NULL) + theme_void(base_size = 16) +
+    theme(axis.text.y = element_text(hjust = 1, margin = margin(r = 4), size = 12))
+  
+  (pb / pm) + plot_layout(heights = c(1, 1.5))
+}
