@@ -193,6 +193,11 @@ sigcols <- paste0("sig_", TERMS)
 df_lmm <- read.csv("data/processed_data/4_kanade/AT_LOTKA_lmm_coef.csv")
 # 元の q は Bonferroni (m = 32250) なので、GSE ロバストな p_gse に対し 層 x 項 ごとに BH (FDR) をかけ直す
 df_lmm <- df_lmm %>% group_by(layer, term) %>% mutate(q_bh = p.adjust(p_gse, method = "BH")) %>% ungroup()
+# raw / corrected(R2) の p_gse と BH 補正後の q を表として出力
+df_lmm %>% filter(term != "Intercept") %>%
+  transmute(data = ifelse(layer == "raw", "raw", "corrected"), gene, term, coef, se_gse, p_gse, q_bh) %>%
+  arrange(data, term, p_gse) %>%
+  write.csv("data/figure_data/4_kanade/1_lmm_p_gse_bh.csv", row.names = FALSE)
 Q_TERMS <- c(age = "age", AD = "AD", age.AD = "age:AD", Hipp = "Hipp", age.Hipp = "age:Hipp",
              Hipp.AD = "Hipp:AD", age.Hipp.AD = "age:Hipp:AD", sn = "sn")
 D <- do.call(rbind, lapply(c("R0", "R2"), function(l) {
