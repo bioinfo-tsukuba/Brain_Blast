@@ -4,6 +4,7 @@ Reads only (never rewrites) the s3_1_1-3 outputs under data/processed/s3_kanade/
 output dir data/figure/ (env var S3_FIGURE_DIR overrides, use /tmp for tests). An existing output is refused unless
 --overwrite. Usage (tools/kanade-env):
   python script/s3_1_4_figure_csv.py tables [--overwrite]   # everything except the cell UMAP (~1 min)
+  python script/s3_1_4_figure_csv.py upset  [--overwrite]   # UpSet input from data/processed/s3_kanade/analysis/lmm/lmm_coef.csv
   python script/s3_1_4_figure_csv.py umap   [--overwrite]   # cell UMAP raw vs R2, seed 0 (reads result.h5ad)
 
 Panels -> files (all s3_1_4_<name>.csv; columns described in s3_1_4_manifest.json):
@@ -569,6 +570,30 @@ def stage_umap(a):
                              "n_cells": int(len(pick)), "outputs": outputs})
 
 
+UPSET_TERMS = ["age", "AD", "age:AD", "Hipp", "age:Hipp", "Hipp:AD", "age:Hipp:AD", "sn"]
+LMM_COEF = REPO / "data/processed/s3_kanade/analysis/lmm/lmm_coef.csv"  # made by script/s3_1_4_run_lmm.py
+
+
+def stage_upset(a):
+    """Data for test/gene_age_lmm/s6_upset.py (upset_raw.png / upset_R2.png): per gene x layer, significance
+    (q < 0.05, Bonferroni, GSM random effect only) of each LMM term + the cluster used for the bar fill."""
+    outputs = {}
+    C = pd.read_csv(FIGDIR / f"{PREFIX}cluster_genes.csv")[["gene", "cluster_k3", "cluster_k3_raw"]].set_index("gene")
+    R = pd.read_csv(LMM_COEF)
+    parts = []
+    for layer, name, cf in [("raw", "R0", "cluster_k3_raw"), ("R2", "R2", "cluster_k3")]:
+        d = R[(R.layer == layer) & R.term.isin(UPSET_TERMS)]
+        sig = d.assign(s=d.q < .05).pivot(index="gene", columns="term", values="s")[UPSET_TERMS].astype(int)
+        sig.columns = [f"sig_{t}" for t in UPSET_TERMS]
+        sig.insert(0, "layer", name)
+        sig.insert(1, "cluster", C.loc[sig.index, cf].to_numpy())
+        sig["n_sig_terms"] = sig.filter(like="sig_").sum(axis=1)
+        parts.append(sig.reset_index())
+    write(pd.concat(parts), "upset_R0_R2", "UpSet input (test/gene_age_lmm/s6_upset.py): one row per gene x layer "
+          "(R0 = raw_pb layer 'raw' in lmm_coef, coloured by cluster_k3_raw; R2 coloured by cluster_k3); sig_<term> = 1 "
+          "if LMM q < 0.05 (GSM random effect only). Intersection = the sig_* pattern.", outputs, a.overwrite)
+
+
 def stage_tables(a):
     FIGDIR.mkdir(parents=True, exist_ok=True)
     outputs = {}
@@ -592,11 +617,11 @@ def stage_tables(a):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("stage", choices=["tables", "umap"])
+    p.add_argument("stage", choices=["tables", "umap", "upset"])
     p.add_argument("--overwrite", action="store_true")
     a = p.parse_args()
     FIGDIR.mkdir(parents=True, exist_ok=True)
-    {"tables": stage_tables, "umap": stage_umap}[a.stage](a)
+    {"tables": stage_tables, "umap": stage_umap, "upset": stage_upset}[a.stage](a)
 
 
 if __name__ == "__main__":
