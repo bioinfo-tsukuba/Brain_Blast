@@ -12,3 +12,7 @@ explorer/public/data/
 explorer/.pytest_cache/
 **/__pycache__/
 explorer/data/
+
+# GitHub Actions (must live at repo root)
+!.github/
+!.github/**
