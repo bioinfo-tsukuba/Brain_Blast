@@ -5,8 +5,8 @@
  "n_cells": 20000,
  "n_genes": 2000,
  "condition_counts": {
-  "WT": 12188,
-  "AD": 7812
+  "Model 1": 12188,
+  "Model 2": 7812
  },
  "embedding": {
   "name": "Kanade UMAP (R2; paper figure, s3_1_4_batch_umap)",

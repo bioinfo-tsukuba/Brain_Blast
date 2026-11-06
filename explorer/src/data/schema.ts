@@ -62,7 +62,7 @@ export const CATEGORICAL_FIELDS = [
 ] as const;
 export type CatField = (typeof CATEGORICAL_FIELDS)[number];
 export const FIELD_LABELS: Record<string, string> = {
-  condition: 'Condition (WT/AD)', cell_type: 'Cell type', cluster: 'Cluster', sample_id: 'Sample ID', sex: 'Sex',
+  condition: 'Model', cell_type: 'Cell type', cluster: 'Cluster', sample_id: 'Sample ID', sex: 'Sex',
   tissue: 'Tissue', genotype: 'Genotype / model', gse_id: 'Study (GSE)', technology: 'Technology',
   age_weeks: 'Age (weeks)',
 };

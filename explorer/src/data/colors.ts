@@ -7,7 +7,7 @@ const hex = (h: string) => h;
 
 const CAT = ['#4e79a7', '#f28e2b', '#59a14f', '#e15759', '#b07aa1', '#76b7b2', '#edc948', '#9c755f', '#ff9da7', '#bab0ac',
   '#1b9e77', '#7570b3', '#a6761d', '#666666'];
-export const COND_COLORS: Record<string, string> = { WT: '#4e79a7', AD: '#e15759' };
+export const COND_COLORS: Record<string, string> = { WT: '#4e79a7', AD: '#e15759', 'Model 1': '#4e79a7', 'Model 2': '#e15759' };
 export const CMAPS = {
   viridis: chroma.interpolateViridis, magma: chroma.interpolateMagma, plasma: chroma.interpolatePlasma,
   inferno: chroma.interpolateInferno, cividis: chroma.interpolateCividis, turbo: chroma.interpolateTurbo,

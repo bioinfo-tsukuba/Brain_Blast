@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a DEMO dataset from real data with deliberate perturbation / anonymisation (NOT measured data):
- - metadata: age_weeks, sex and condition (WT/AD; the app needs it) kept; every other column is replaced by
-   anonymous labels (Region 1.., GSE 1.., Sample 1.., Genotype 1.. numbered by decreasing frequency)
+ - metadata: age_weeks, sex kept; condition -> Model 1/2 (random assignment, then --frac-model=20% shuffled);
+   every other column -> anonymous labels (Region 1.., GSE 1.., ... in random order)
  - genes: renamed Gene 1.. in decreasing order of variance (var_input), written in that order
  - UMAP xy: + N(0, sigma^2) noise
  - each gene's expression codes: a random `frac` of cells permuted among themselves
@@ -12,14 +12,14 @@ from pathlib import Path
 import numpy as np
 from kx_format import *
 
-KEEP = ["condition", "age_weeks", "sex"]
-ANON = {"tissue": "Region", "gse_id": "GSE", "sample_id": "Sample", "technology": "Type", "genotype": "Genotype",
+KEEP = ["age_weeks", "sex"]
+ANON = {"condition": "Model", "tissue": "Region", "gse_id": "GSE", "sample_id": "Sample", "technology": "Type", "genotype": "Genotype",
         "cell_type": "Cell type", "cluster": "Cluster"}
 
-def anonymise(vals, prefix):
-    """None stays None; other labels -> 'prefix k', k=1.. by decreasing frequency."""
-    from collections import Counter
-    order = [v for v, _ in Counter(v for v in vals if v is not None).most_common()]
+def anonymise(vals, prefix, rng):
+    """None stays None; other labels -> 'prefix k', k=1.. in RANDOM order (frequency order would reveal WT vs AD)."""
+    order = sorted({v for v in vals if v is not None}, key=str)
+    order = [order[i] for i in rng.permutation(len(order))]
     mp = {v: f"{prefix} {k + 1}" for k, v in enumerate(order)}
     return [None if v is None else mp[v] for v in vals]
 
@@ -36,6 +36,7 @@ def main():
     ap.add_argument("--input", default=str(root / "public/data"))
     ap.add_argument("--output", default=str(root / "public/demo"))
     ap.add_argument("--frac", type=float, default=0.5)
+    ap.add_argument("--frac-model", type=float, default=0.2, help="fraction of Model labels shuffled")
     ap.add_argument("--noise-sd", type=float, default=1.0)
     ap.add_argument("--seed", type=int, default=42)
     a = ap.parse_args()
@@ -47,7 +48,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
 
     # metadata
-    anon = {k: anonymise([c.get(k) for c in cells], pre) for k, pre in ANON.items()}
+    anon = {k: anonymise([c.get(k) for c in cells], pre, rng) for k, pre in ANON.items()}
+    anon["condition"] = shuffle_subset(np.array(anon["condition"], dtype=object), a.frac_model, rng)
     new_cells = []
     for i in range(N):
         d = {"cell_id": f"demo:{i:05d}", "original_cell_id": f"DEMO{i:05d}"}

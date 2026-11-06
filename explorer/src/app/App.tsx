@@ -30,7 +30,7 @@ export default function App() {
       <header>
         <div>
           <h1>{m?.title ?? 'Kanade UMAP Explorer'}</h1>
-          <div className="sub">{m ? `Mouse microglia | WT vs AD | ${m.n_cells.toLocaleString()} cells | ${m.n_genes.toLocaleString()} genes` : 'Loading…'}</div>
+          <div className="sub">{m ? `Mouse microglia | ${Object.keys(m.condition_counts).join(' vs ')} | ${m.n_cells.toLocaleString()} cells | ${m.n_genes.toLocaleString()} genes` : 'Loading…'}</div>
         </div>
         <nav>
           <a href="#/" className={!downloads ? 'on' : ''}>Explore</a>
