@@ -5,5 +5,5 @@
     - [Fig2](https://github.com/bioinfo-tsukuba/Brain_Blast/blob/hamming_261014/figure/2_ddqc_scrublet_CMA/3_sex_scsn_CMA_result.png)
     - [Fig3](https://github.com/bioinfo-tsukuba/Brain_Blast/blob/hamming_261014/figure/3_scVI/2_mixing_score.png)
     - [Fig4](https://github.com/bioinfo-tsukuba/Brain_Blast/blob/hamming_261014/figure/4_kanade/1_age_gene_summary.png)
-- Exploring GEX 🔍
+- ⚠️DEMO VERSION ONLY⚠️ Exploring GEX [🔍](https://bioinfo-tsukuba.github.io/Brain_Blast/)
 
