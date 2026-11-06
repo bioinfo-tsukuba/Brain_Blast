@@ -1,0 +1,5 @@
+# Ignore everything except README and this file
+*
+!.gitignore
+!README.md
+!metadata_workflow_faithful.svg
