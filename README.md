@@ -1,4 +1,4 @@
-![](metadata_workflow_faithful.svg)
+![](workflow.svg)
 
 - bioRxiv 📃
     - [Fig1](https://github.com/bioinfo-tsukuba/Brain_Blast/blob/hamming_261014/figure/1_data_curation/1_curation_annotation_results.png)
