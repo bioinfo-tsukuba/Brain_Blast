@@ -33,7 +33,7 @@
   "strategy": "shuffled_demo"
  },
  "provenance": {
-  "source": "DEMO derived from real data: 50% of each metadata column and each gene shuffled, UMAP + N(0,1.0^2) noise. Not for biological interpretation.",
+  "source": "DEMO derived from real data: labels anonymised, 50% of each gene's cells shuffled, UMAP + N(0,1.0^2) noise. Not for biological interpretation.",
   "umap_key": "perturbed",
   "normalization": "log1p CP10k"
  }
