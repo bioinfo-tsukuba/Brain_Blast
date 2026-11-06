@@ -1,6 +1,6 @@
-# Kanade UMAP Explorer
+# GEXplorer
 
-Static (no backend) WebGL explorer of a precomputed Kanade UMAP: 20,000 cells (10k WT + 10k AD), 2,000 HVGs, 4-bit decile expression.
+Static (no backend) WebGL explorer of a precomputed UMAP: 20,000 cells (10k WT + 10k AD), 2,000 HVGs, 4-bit decile expression.
 Not deployed. The Data & Downloads page is intentionally "TBD".
 
 ## Run locally
@@ -25,7 +25,7 @@ Python tests: `python -m pytest scripts/tests`. Demo regeneration: `python scrip
   --sample-column sample --age-unit weeks --seed 42
 python scripts/validate_data.py public/data
 ```
-Use `--embedding-key X_umap` for an obsm embedding. For signed Kanade R2 colouring use `--expression-layer R2 --quantization pooled-all`.
+Use `--embedding-key X_umap` for an obsm embedding. For signed R2 colouring use `--expression-layer R2 --quantization pooled-all`.
 The converter writes to a temp dir and replaces `public/data` only after validation.
 
 Real build used here: seed0 `result.h5ad`. Cells and UMAP (`umap_R2_1/2`) come from the paper-figure file `data/s3_1_4_batch_umap.csv` (20,000 cells, WT 12,188 / AD 7,812). Without `--cells-csv`, the converter instead samples `--n-per-condition` cells per condition (GSM-stratified, seed 42). Colouring is `raw_logcp10k_hvg` detected-positive deciles.

@@ -80,7 +80,8 @@ def main():
 
     cc = {}
     for c in new_cells: cc[c["condition"]] = cc.get(c["condition"], 0) + 1
-    m.update(is_demo=True, condition_counts=cc,
+    m.update(title="GEXplorer", is_demo=True, condition_counts=cc, embedding={**m["embedding"], "name": "UMAP"},
+             expression={**m["expression"], "scope": f"pooled_all_{N}_cells"},
              provenance=dict(source=f"DEMO derived from real data: labels anonymised, {a.frac:.0%} of each gene's cells shuffled, UMAP + N(0,{a.noise_sd}^2) noise. Not for biological interpretation.",
                              umap_key="perturbed", normalization=m.get("provenance", {}).get("normalization")),
              sampling=dict(seed=a.seed, strategy="shuffled_demo"))

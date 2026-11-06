@@ -1,4 +1,4 @@
-"""Shared quantisation / packing / schema helpers for the Kanade UMAP Explorer (no anndata needed)."""
+"""Shared quantisation / packing / schema helpers for the GEXplorer (no anndata needed)."""
 from __future__ import annotations
 import json, math
 from pathlib import Path
@@ -26,7 +26,7 @@ def quantize_gene(values: np.ndarray, mode: str) -> np.ndarray:
     if mode == "detected-positive":
         if np.any(v[finite] < 0):
             raise ValueError("detected-positive requires a non-negative layer with true zero semantics; "
-                             "use pooled-all for signed (e.g. Kanade R2) values")
+                             "use pooled-all for signed (e.g. R2) values")
         codes[finite & (v == 0)] = 0
         use = finite & (v > 0)
     else:

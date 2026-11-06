@@ -46,7 +46,7 @@ def main():
     (out / "embedding.bin").write_bytes(xy.astype("<f4").tobytes())
     (out / "cells.json").write_text(json.dumps(cells))
     (out / "genes.json").write_text(json.dumps(genes))
-    manifest = dict(schema_version=SCHEMA_VERSION, title="Kanade UMAP Explorer", is_demo=True, n_cells=n, n_genes=a.n_genes,
+    manifest = dict(schema_version=SCHEMA_VERSION, title="GEXplorer", is_demo=True, n_cells=n, n_genes=a.n_genes,
         condition_counts={"WT": a.n_per_condition, "AD": a.n_per_condition},
         embedding=dict(name="SYNTHETIC demo embedding", file="embedding.bin", dtype="float32", shape=[n, 2], order="cell-major_xy"),
         cells_file="cells.json", genes_file="genes.json",

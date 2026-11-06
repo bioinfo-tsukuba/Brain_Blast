@@ -46,7 +46,7 @@ def main():
     ap.add_argument("--embedding-cols", default="umap1,umap2")
     ap.add_argument("--cells-csv", help="use exactly the cells (and order) of this CSV (column --cells-id-col) instead of sampling")
     ap.add_argument("--cells-id-col", default="cell_id")
-    ap.add_argument("--embedding-name", default="Kanade UMAP")
+    ap.add_argument("--embedding-name", default="UMAP")
     ap.add_argument("--genes-file", help="one gene per line (or TSV with header, first column)")
     ap.add_argument("--expression-layer", required=True, help="layer name, or 'X'")
     ap.add_argument("--quantization", required=True, choices=MODES)
@@ -58,7 +58,7 @@ def main():
     ap.add_argument("--celltype-column"); ap.add_argument("--cluster-column"); ap.add_argument("--genotype-column", default="Genotype")
     ap.add_argument("--orig-id-column", default="barcode")
     ap.add_argument("--n-per-condition", type=int, default=10000); ap.add_argument("--allow-small", action="store_true")
-    ap.add_argument("--seed", type=int, default=42); ap.add_argument("--title", default="Kanade UMAP Explorer")
+    ap.add_argument("--seed", type=int, default=42); ap.add_argument("--title", default="GEXplorer")
     ap.add_argument("--source-note", default="TBD"); ap.add_argument("--normalization", default="TBD")
     a = ap.parse_args()
     import anndata as ad
