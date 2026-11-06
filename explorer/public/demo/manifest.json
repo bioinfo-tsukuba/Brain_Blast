@@ -1,0 +1,40 @@
+{
+ "schema_version": 1,
+ "title": "Kanade UMAP Explorer",
+ "is_demo": true,
+ "n_cells": 20000,
+ "n_genes": 2000,
+ "condition_counts": {
+  "WT": 12188,
+  "AD": 7812
+ },
+ "embedding": {
+  "name": "Kanade UMAP (R2; paper figure, s3_1_4_batch_umap)",
+  "file": "embedding.bin",
+  "dtype": "float32",
+  "shape": [
+   20000,
+   2
+  ],
+  "order": "cell-major_xy"
+ },
+ "cells_file": "cells.json",
+ "genes_file": "genes.json",
+ "expression": {
+  "source_layer": "raw_logcp10k_hvg",
+  "quantization": "detected-positive",
+  "scope": "pooled_WT_AD_20000_cells",
+  "dtype": "packed_uint4",
+  "genes_per_chunk": 32,
+  "missing_code": 15
+ },
+ "sampling": {
+  "seed": 42,
+  "strategy": "shuffled_demo"
+ },
+ "provenance": {
+  "source": "DEMO derived from real data: 50% of each metadata column and each gene shuffled, UMAP + N(0,1.0^2) noise. Not for biological interpretation.",
+  "umap_key": "perturbed",
+  "normalization": "log1p CP10k"
+ }
+}

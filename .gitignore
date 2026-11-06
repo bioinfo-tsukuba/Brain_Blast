@@ -3,3 +3,12 @@
 !.gitignore
 !README.md
 !workflow.svg
+# explorer (web app): track source + the perturbed DEMO; never real data / build output
+!explorer/
+!explorer/**
+explorer/node_modules/
+explorer/dist/
+explorer/public/data/
+explorer/.pytest_cache/
+**/__pycache__/
+explorer/data/

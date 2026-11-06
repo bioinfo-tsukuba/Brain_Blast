@@ -1,0 +1,24 @@
+# OPT-IN deployment: manual dispatch only. Publishes dist/ (never .h5ad inputs).
+# public/data is git-ignored; this workflow therefore deploys the synthetic DEMO only.
+# Before publishing real data, obtain explicit approval for visualised AND downloadable static artifacts.
+name: deploy-pages
+on: workflow_dispatch
+permissions: { contents: read, pages: write, id-token: write }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test && npm run lint
+      - run: VITE_BASE=/${{ github.event.repository.name }}/ npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4
