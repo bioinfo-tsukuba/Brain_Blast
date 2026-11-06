@@ -74,34 +74,57 @@ export default function UmapPlot(p: Props) {
       if (applying.current) return;
       props.current.sync?.listeners.forEach((fn) => fn(cameraView, plot));
     });
-    const sync = props.current.sync;
-    const setter = (v: Float32Array | number[], src: unknown) => {
-      if (src === plot) return;
-      applying.current = true;
-      plot.set({ cameraView: v, pointSize: sizeForView(v) }, { preventEvent: true } as any);
-      applying.current = false;
-    };
-    sync?.listeners.add(setter);
     const ro = new ResizeObserver(() => plot.set({ width: el.clientWidth, height: el.clientHeight }));
     ro.observe(el);
     const move = (e: MouseEvent) => { lastMouse.current = [e.clientX, e.clientY]; };
     el.addEventListener('mousemove', move);
-    return () => { ro.disconnect(); el.removeEventListener('mousemove', move); sync?.listeners.delete(setter); plot.destroy(); sp.current = null; };
+    return () => { ro.disconnect(); el.removeEventListener('mousemove', move); plot.destroy(); sp.current = null; };
   }, []);
   const lastMouse = useRef<[number, number] | null>(null);
 
-  // data / colours
+  // (re)register the shared-camera listener whenever the sync group changes (Link zoom/pan toggle)
   useEffect(() => {
+    const sync = p.sync;
+    if (!sync) return;
+    const setter = (v: Float32Array | number[], src: unknown) => {
+      const plot = sp.current;
+      if (!plot || src === plot) return;
+      applying.current = true;
+      plot.set({ cameraView: v, pointSize: sizeForView(v) }, { preventEvent: true } as any);
+      applying.current = false;
+    };
+    sync.listeners.add(setter);
+    return () => { sync.listeners.delete(setter); };
+  }, [p.sync]);
+
+  // data / colours
+  // regl-scatterplot rejects draw() while a previous draw is in flight, which would silently drop
+  // the update (new palette, stale per-point values). Serialise: always (re)draw the latest props.
+  const drawing = useRef(false);
+  const dirty = useRef(false);
+  const redraw = useRef<() => void>(() => {});
+  redraw.current = () => {
     const plot = sp.current;
     if (!plot) return;
-    const n = p.coords.length / 2;
+    if (drawing.current) { dirty.current = true; return; }
+    const q = props.current;
+    const n = q.coords.length / 2;
     const x = new Float32Array(n), y = new Float32Array(n), a = new Float32Array(n), v = new Float32Array(n);
-    for (let i = 0; i < n; i++) { x[i] = p.coords[2 * i]; y[i] = p.coords[2 * i + 1]; a[i] = p.spec.idx[i]; v[i] = p.mask[i]; }
+    for (let i = 0; i < n; i++) { x[i] = q.coords[2 * i]; y[i] = q.coords[2 * i + 1]; a[i] = q.spec.idx[i]; v[i] = q.mask[i]; }
+    drawing.current = true; dirty.current = false;
     applying.current = true;
-    plot.set({ pointColor: p.spec.palette as any, colorBy: 'valueA', opacityBy: 'valueB', opacity: [0, 0.9] } as any);
-    // keep camera across redraws
-    plot.draw({ x, y, valueA: a, valueB: v } as any).then(() => { applying.current = false; plot.select(p.selected.filter((i) => p.mask[i]), { preventEvent: true }); });
-  }, [p.coords, p.spec, p.mask]);
+    plot.set({ pointColor: q.spec.palette as any, colorBy: 'valueA', opacityBy: 'valueB', opacity: [0, 0.9] } as any);
+    const done = () => {
+      drawing.current = false;
+      if (dirty.current) { redraw.current(); return; }
+      applying.current = false;
+      if (sp.current !== plot) return; // destroyed while drawing
+      const c = props.current;
+      plot.select(c.selected.filter((i) => c.mask[i]), { preventEvent: true });
+    };
+    plot.draw({ x, y, valueA: a, valueB: v } as any).then(done, done);
+  };
+  useEffect(() => { redraw.current(); }, [p.coords, p.spec, p.mask]);
 
   useEffect(() => {
     const plot = sp.current;
